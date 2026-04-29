@@ -22,7 +22,12 @@ python3 src/sae/main.py lhs-sampler --provider AWS --n-samples 45 --seed 46
 
 To start optimization execution:
 ```
-python3 src/sae/main.py main start --lhs-file data/lhs_samples.csv --fe 95 --provider AWS
+python3 src/sae/main.py main start --lhs-file data/lhs_samples.csv --fe 95 --provider AWS \
+    --crossover-seed 42 \
+    --mutation-seed 99 \
+    --ranking-seed 7 \
+    --parent-sampler-seed 123 \
+    --random-forest-state-seed 42
 ```
 
 To resume the optimization execution after real measuraments:
@@ -34,6 +39,11 @@ python3 src/sae/main.py main resume --provider AWS --checkpoint logs/checkpoints
 Same examples with baseliens and ablation studies:
 ```
 python3 src/sae/main.py model-only start --lhs-file data/lhs_samples.csv --fe 95 --provider AWS
+    --crossover-seed 42 \
+    --mutation-seed 99 \
+    --ranking-seed 7 \
+    --parent-sampler-seed 123 \
+    --random-forest-state-seed 42
 ```    
 
 ```
@@ -42,7 +52,7 @@ python3 src/sae/main.py model-only resume --provider AWS --checkpoint logs/check
 ```
 
 ```
-python3 src/sae/main.py ablation-a1 start --lhs-file data/lhs_samples.csv --fe 45+40 --provider AWS
+python3 src/sae/main.py ablation-a1 start --lhs-file data/lhs_samples.csv --fe 95 --provider AWS
 ```
 
 ```

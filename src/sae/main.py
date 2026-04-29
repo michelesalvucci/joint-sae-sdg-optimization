@@ -12,6 +12,11 @@ def compile_args(parser_p):
     start_p.add_argument("--lhs-file", required=True, metavar="CSV")
     start_p.add_argument("--fe", type=int, required=True, metavar="N")
     start_p.add_argument("--provider", required=True, choices=["AWS", "AZURE"])
+    start_p.add_argument("--crossover-seed", type=int, default=42, metavar="N")
+    start_p.add_argument("--mutation-seed", type=int, default=99, metavar="N")
+    start_p.add_argument("--ranking-seed", type=int, default=7, metavar="N")
+    start_p.add_argument("--parent-sampler-seed", type=int, default=123, metavar="N")
+    start_p.add_argument("--random-forest-state-seed", type=int, default=42, metavar="N")
 
     resume_p = mode.add_parser("resume")
     resume_p.add_argument("--checkpoint", required=True, metavar="PKL")
@@ -58,7 +63,14 @@ if __name__ == "__main__":
         exit(0)
 
     if args.mode == "start":
-        algorithm.start(lhs_sampled_file=Path(args.lhs_file), FE=args.fe)
+        algorithm.start(lhs_sampled_file=Path(args.lhs_file), FE=args.fe,
+                        crossover_seed=args.crossover_seed,
+                        mutation_seed=args.mutation_seed,
+                        ranking_seed=args.ranking_seed,
+                        parent_sampler_seed=args.parent_sampler_seed,
+                        random_forest_state_seed=args.random_forest_state_seed,
+                        provider=args.provider,
+        )
     else:
         algorithm.resume(
             checkpoint_file=Path(args.checkpoint),

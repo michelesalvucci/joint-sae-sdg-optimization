@@ -5,7 +5,7 @@ import pandas as pd
 import sys
 from monitoring.run_logger import RunLogger
 from monitoring.chart_tracker import ChartTracker
-from generation import N_P, Generation, Individual
+from generation_manager import N_P, GenerationManager, Individual
 from monitoring.file_manager import write_candidates_to_csv, write_pareto_front_to_csv
 from surrogate_models import SurrogateModel
 sys.path.append(str(Path(__file__).resolve().parent))
@@ -17,7 +17,7 @@ _CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "chec
 _MAX_CONSECUTIVE_NO_CANDIDATES = 25
 
 
-class SaeAlgorithm[T: Generation, U: SurrogateModel]:
+class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
     def __init__(self, state: dict = {}) -> None:
         self.state = state
@@ -33,13 +33,15 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
         with open(path, "rb") as f:
             self.state = pickle.load(f)
 
-    def start(self, lhs_sampled_file: Path, FE: int, provider: str = "AWS"):
+    def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
+              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS",):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
         """
         run_logger = RunLogger()
-        generation = self.generation()
+        generation_manager = self.generation_manager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
+                                             parent_sampler_seed=parent_sampler_seed)
         cumulative_cost = 0.0
 
         # Algorithm 1 - 1: Set fe=0
@@ -65,14 +67,14 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
                 cumulative_cost += row['cost']
 
         # Algorithm 1 - 4: Models=BuildSurrogate(Traindata)
-        surrogate_models = self.surrogate_model()
+        surrogate_models = self.surrogate_model(random_forest_state_seed)
         surrogate_models.initial_design(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
 
         pareto_front = []
         for i in population:
             is_dominated = True
             for j in population:
-                if i != j and generation.assess_pareto_dominance(i, j):
+                if i != j and generation_manager.assess_pareto_dominance(i, j):
                     is_dominated = False
                     break
             if not is_dominated:
@@ -86,7 +88,7 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
             surrogate_evals=surrogate_models.surrogate_eval_count,
         )
 
-        worst_observation: Individual = generation.assess_worst_observation(None, population)
+        worst_observation: Individual = generation_manager.assess_worst_observation(None, population)
 
         self.state.update({
             "fe": fe,
@@ -98,6 +100,7 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
             "run_logger": run_logger,
             "chart_tracker": chart_tracker,
             "generation": 0,
+            "generation_manager": generation_manager,
             "pareto_front": pareto_front,
             "consecutive_no_candidates": 0,
             "worst_observation": worst_observation
@@ -163,7 +166,7 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
             self._terminate()
 
     def iteration(self):
-        generation = self.generation()
+        generation_manager: GenerationManager = self.state["generation_manager"]
         run_logger: RunLogger = self.state["run_logger"]
         chart_tracker: ChartTracker = self.state["chart_tracker"]
         surrogate_models: U = self.state["surrogate"]
@@ -176,7 +179,7 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
         run_logger.bump_generation()
 
         # Algorithm 1 - 9: CM=GenerateOffsprings(P);
-        offspring: list[Individual] = generation.generate_offspring(population)
+        offspring: list[Individual] = generation_manager.generate_offspring(population)
         # Algorithm 1 - 10: CM=EvaluateRF(Models, CM);
         rf_evaluated_offspring = self.__offspring_surrogate_evaluation(offspring, surrogate_models)
         run_logger.log_surrogate_predictions(fe, rf_evaluated_offspring)
@@ -188,20 +191,20 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
         # Not needed in the present implementation
 
         # Algorithm 1 - 13: (FO)=CalculateFitness_objectives(Q);
-        FO: list[(Individual, float)] = generation.calculate_fitness_objectives(Q_tmp_population)
+        FO: list[(Individual, float)] = generation_manager.calculate_fitness_objectives(Q_tmp_population)
 
         # Algorithm 1 - 14: (FC)=CalculateFitness_constraints(Q);
-        FC: list[(Individual, float)] = generation.calculate_fitness_constraints(Q_tmp_population) 
+        FC: list[(Individual, float)] = generation_manager.calculate_fitness_constraints(Q_tmp_population) 
 
         # Algorithm 1 - 15: R=ImprovedStochasticRanking(FO, FC, fe, FE)
         # Algorithm 2
-        R = generation.ranking(Q_tmp_population, FO, FC, fe, self.state["FE"])
+        R = generation_manager.ranking(Q_tmp_population, FO, FC, fe, self.state["FE"])
 
         # Algorithm 1 - 16: if |Q| > P then  17: POP=Q(R(1:P));  18: end if
         population =  R[:N_P] if len(R) > N_P else R
 
         # Update worst observation
-        worst_observation: Individual = generation.assess_worst_observation(self.state["worst_observation"], population)
+        worst_observation: Individual = generation_manager.assess_worst_observation(self.state["worst_observation"], population)
 
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
@@ -266,7 +269,7 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
 
             population (T)
         """
-        generation = self.generation()
+        generation = self.state["generation_manager"]
 
         # Clone population
         Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost) for ind in population]
@@ -312,8 +315,9 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
 
         for candidate in offspring:
             """
-                Important point, random forest should try to predict unfeasible as well (Gu et al., 2022)
-                in order to learn the boundary between feasible and unfeasible and not distort the learning with death penalties, but we will not consider for selection candidates that are predicted as unfeasible.
+                Important point, RF should try to predict unfeasible as well (Gu et al., 2022)
+                in order to learn the boundary between feasible and unfeasible and not distort the learning with death penalties, 
+                but we will not consider for selection candidates that are predicted as unfeasible.
             """
             _p_acc = surrogate_models.predict_accuracy(candidate.config)
             _p_run = surrogate_models.predict_runtime(candidate.config)
@@ -351,11 +355,13 @@ class SaeAlgorithm[T: Generation, U: SurrogateModel]:
         # Write the pareto front to a CSV file
         write_pareto_front_to_csv(self.state["pareto_front"])
     
-    def surrogate_model(self) -> U:
-        return SurrogateModel()
+    def surrogate_model(self, random_state: int) -> U:
+        return SurrogateModel(random_state=random_state)
     
-    def generation(self) -> T:
-        return Generation()
+    def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
+                   parent_sampler_seed: int) -> T:
+        return GenerationManager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
+                                 parent_sampler_seed=parent_sampler_seed)
     
     def __init_configuration_set(self, row: pd.Series, provider: str = "AWS") -> ConfigurationSet:
         if provider == "AWS":

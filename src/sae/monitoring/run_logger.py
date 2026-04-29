@@ -5,7 +5,7 @@ from pathlib import Path
 
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
-from generation import Individual
+from generation_manager import Individual
 
 
 _SRC_DIR = Path(__file__).resolve().parent.parent.parent

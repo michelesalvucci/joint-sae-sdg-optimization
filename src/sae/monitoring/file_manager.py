@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 sys.path.append(str(Path(__file__).resolve().parent))
-from generation import Individual
+from generation_manager import Individual
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from mock_oracle.real_run import real_run_median
 
@@ -44,10 +44,11 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
             "cost": cost,
         })
 
-    CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "data" / "candidates"
+    CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "candidates"
     CANDIDATES_DATA_DIR.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv", index=False)
     print(f"Candidates for generation {generation} saved to ", CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv")
+    return CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv"
 
 
 def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:

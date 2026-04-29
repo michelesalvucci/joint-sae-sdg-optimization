@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from sae.generation import Individual
+from sae.generation_manager import Individual
 
 
 def read_pareto_front(csv_path: str | Path) -> list[Individual]:

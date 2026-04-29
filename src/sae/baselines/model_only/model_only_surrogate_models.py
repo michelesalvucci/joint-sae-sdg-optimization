@@ -10,7 +10,7 @@ from surrogate_models import SurrogateModel
 
 class ModelOnlyRandomForestSurrogate(SurrogateModel):
 
-    def __init__(self, random_state: int = 42) -> None:
+    def __init__(self, random_state) -> None:
         super().__init__(random_state=random_state)
 
     @override

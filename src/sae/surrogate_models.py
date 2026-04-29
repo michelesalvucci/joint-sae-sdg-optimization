@@ -5,7 +5,7 @@ from sklearn.ensemble import RandomForestRegressor
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import ConfigurationSet
-from generation import Individual
+from generation_manager import Individual
 
 K = 100   # k: number of CARTs, as in Gu et al. (2022, p. 2706)
 # Splitting tolerance factors (min_impurity_decrease = T_* * σ²), as in Gu et al (2022, p. 2706)
@@ -22,7 +22,7 @@ class SurrogateModel:
       - one predicting *cost*      (USD)
     """
 
-    def __init__(self, random_state: int = 42) -> None:
+    def __init__(self, random_state) -> None:
         self._rf_accuracy = RandomForestRegressor(
             n_estimators=K,
             random_state=random_state,

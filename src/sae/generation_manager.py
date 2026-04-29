@@ -34,7 +34,31 @@ class Individual:
         self.cost = cost
 
 
-class Generation:
+class GenerationManager:
+
+    def __init__(self, crossover_seed: int, mutation_seed: int, ranking_seed: int, parent_sampler_seed: int) -> None:
+        self.crossover_rng = random.Random(crossover_seed)
+        self.mutation_rng = random.Random(mutation_seed)
+        self.ranking_rng = random.Random(ranking_seed)
+        self.parent_sampler_rng = random.Random(parent_sampler_seed)
+
+    def __getstate__(self) -> dict:
+        return {
+            "crossover_rng": self.crossover_rng.getstate(),
+            "mutation_rng": self.mutation_rng.getstate(),
+            "ranking_rng": self.ranking_rng.getstate(),
+            "parent_sampler_rng": self.parent_sampler_rng.getstate(),
+        }
+
+    def __setstate__(self, state: dict) -> None:
+        self.crossover_rng = random.Random()
+        self.crossover_rng.setstate(state["crossover_rng"])
+        self.mutation_rng = random.Random()
+        self.mutation_rng.setstate(state["mutation_rng"])
+        self.ranking_rng = random.Random()
+        self.ranking_rng.setstate(state["ranking_rng"])
+        self.parent_sampler_rng = random.Random()
+        self.parent_sampler_rng.setstate(state["parent_sampler_rng"])
 
     def generate_offspring(self, population: list[Individual]) -> list[Individual]:
         if not population:
@@ -46,15 +70,15 @@ class Generation:
 
         def mutate(genes: list[int]) -> list[int]:
             mutated = genes.copy()
-            if random.random() < P_M:
-                gene_index = random.randrange(len(mutated))
-                mutated[gene_index] = random.randrange(self.GENE_RANGES[gene_index])
+            if self.mutation_rng.random() < P_M:
+                gene_index = self.mutation_rng.randrange(len(mutated))
+                mutated[gene_index] = self.mutation_rng.randrange(self.GENE_RANGES[gene_index])
             return mutated
 
         while len(offspring) < target_size:
-            first_parent, second_parent = random.sample(parent_genes, 2) if len(parent_genes) > 1 else (parent_genes[0], parent_genes[0])
+            first_parent, second_parent = self.parent_sampler_rng.sample(parent_genes, 2) if len(parent_genes) > 1 else (parent_genes[0], parent_genes[0])
 
-            if random.random() < P_C:
+            if self.crossover_rng.random() < P_C:
                 first_child_genes, second_child_genes = self._two_point_crossover(first_parent, second_parent)
             else:
                 first_child_genes, second_child_genes = first_parent.copy(), second_parent.copy()
@@ -169,7 +193,7 @@ class Generation:
                 swap = False
 
                 """ Original Algorithm 2"""
-                U = random.uniform(0, 1)
+                U = self.ranking_rng.uniform(0, 1)
                 # Algorithm 2 - 6: if U(0,1)>>P(i) then
                 if U > P_i:
                     # Algorithm 2 -7: if SU  j >SU  j+1 then
@@ -300,7 +324,7 @@ class Generation:
         is swapped to produce two offspring. Pc = 1.
         """
         n = len(g1)
-        pt1, pt2 = sorted(random.sample(range(n + 1), 2))
+        pt1, pt2 = sorted(self.crossover_rng.sample(range(n + 1), 2))
         child1 = g1[:pt1] + g2[pt1:pt2] + g1[pt2:]
         child2 = g2[:pt1] + g1[pt1:pt2] + g2[pt2:]
         return child1, child2

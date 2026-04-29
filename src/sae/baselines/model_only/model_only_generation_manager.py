@@ -4,12 +4,12 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
-from generation import Generation
+from generation_manager import GenerationManager
 from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
 
 
-class ModelOnlyGeneration(Generation):
+class ModelOnlyGenerationManager(GenerationManager):
 
     @override
     @property
