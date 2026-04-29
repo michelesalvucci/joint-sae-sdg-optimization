@@ -8,69 +8,46 @@ from generation import Individual
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from mock_oracle.real_run import real_run_median
 
-# TODO: to be converted to Pandas
 def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Path:
-    header = [
-        "num_inference_steps",
-        "resolution",
-        "scheduler",
-        "scheduler_value",
-        "num_generated_images",
-        "generator_instance_type",
-        "generator_instance_type_value",
-        "evaluator_instance_type",
-        "evaluator_instance_type_value",
-        "pricing_strategy",
-        "pricing_strategy_value",
-        "compute_units",
-        "storage_type",
-        "storage_type_value",
-        "feasible",
-        "violation_score",
-        "pred_accuracy",
-        "pred_runtime",
-        "pred_cost",
-        "accuracy",
-        "runtime",
-        "cost"
-    ]
-    with open(f"data/candidates_evaluated_{int(generation)}.csv", "w", encoding="utf-8") as f:
-        f.write(",".join(header))
+    rows = []
+    for individual in candidates:
+        config = individual.config
+        feasible = config.compute_feasibility()
+        # Oracle prediction, Only for simulation (can leave it), actual implementation should perform real run and write actual values
+        if feasible:
+            accuracy, runtime, cost, _, _, _ = real_run_median(individual.config, fe_start=0)
+        else:
+            accuracy, runtime, cost = None, None, None
 
-        for individual in candidates:
-            # Oracle prediction, Only for simulation (can leave it), actual implementation should perform real run and write actual values
-            if individual.config.compute_feasibility():
-                accuracy, runtime, cost, _, _, _ = real_run_median(individual.config, fe_start=0)
- 
-            f.write("\n")
-            config = individual.config
-            row = [
-                str(config.get_num_inference_steps()),
-                str(config.get_resolution()),
-                str(config._scheduler),
-                str(config.get_scheduler()),
-                str(config.get_num_generated_images()),
-                str(config.generator_instance_type),
-                str(config.get_generator_instance_type()),
-                str(config.evaluator_instance_type),
-                str(config.get_evaluator_instance_type()),
-                str(config._pricing_strategy),
-                str(config.get_pricing_strategy()),
-                str(config.get_compute_units()),
-                str(config._storage_type),
-                str(config.get_storage_type()),
-                str(config.compute_feasibility()),
-                str(config.constraint_violations_score()),
-                str(individual.accuracy),
-                str(individual.runtime),
-                str(individual.cost),
-                str(accuracy),
-                str(runtime),
-                str(cost)
-            ]
-            f.write(",".join(row))
+        rows.append({
+            "num_inference_steps": config.get_num_inference_steps(),
+            "resolution": config.get_resolution(),
+            "scheduler": config._scheduler,
+            "scheduler_value": config.get_scheduler(),
+            "num_generated_images": config.get_num_generated_images(),
+            "generator_instance_type": config.generator_instance_type,
+            "generator_instance_type_value": config.get_generator_instance_type(),
+            "evaluator_instance_type": config.evaluator_instance_type,
+            "evaluator_instance_type_value": config.get_evaluator_instance_type(),
+            "pricing_strategy": config._pricing_strategy,
+            "pricing_strategy_value": config.get_pricing_strategy(),
+            "compute_units": config.get_compute_units(),
+            "storage_type": config._storage_type,
+            "storage_type_value": config.get_storage_type(),
+            "feasible": feasible,
+            "violation_score": config.constraint_violations_score(),
+            "pred_accuracy": individual.accuracy,
+            "pred_runtime": individual.runtime,
+            "pred_cost": individual.cost,
+            "accuracy": accuracy,
+            "runtime": runtime,
+            "cost": cost,
+        })
 
-    return Path(f"data/candidates_evaluated_{int(generation)}.csv").resolve()
+    CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "data" / "candidates"
+    CANDIDATES_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv", index=False)
+    print(f"Candidates for generation {generation} saved to ", CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv")
 
 
 def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
@@ -90,8 +67,7 @@ def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
             "runtime": ind.runtime,
             "cost": ind.cost
         })
-    pareto_df = pd.DataFrame(pareto_data)
     LOG_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "final_results"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    pareto_df.to_csv(LOG_DIR / "final_pareto_front.csv", index=False)
+    pd.DataFrame(pareto_data).to_csv(LOG_DIR / "final_pareto_front.csv", index=False)
     print("Final Pareto front saved to ", LOG_DIR / "final_pareto_front.csv")
