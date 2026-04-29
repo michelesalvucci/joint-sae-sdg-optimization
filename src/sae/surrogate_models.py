@@ -1,0 +1,186 @@
+from pathlib import Path
+import numpy as np
+from sklearn.ensemble import RandomForestRegressor
+
+import sys
+sys.path.append(str(Path(__file__).resolve().parent))
+from entity.configuration_set import ConfigurationSet
+from generation import Individual
+
+K = 100   # k: number of CARTs, as in Gu et al. (2022, p. 2706)
+# Splitting tolerance factors (min_impurity_decrease = T_* * σ²), as in Gu et al (2022, p. 2706)
+T_ACC = 1e-4
+T_RUN = 2.5e-5 # Runtime tends to have higher variance (even in log1p space), so using the same T for both targets can underfit the runtime forest.
+T_COST = 1e-4#2.5e-5
+
+
+class SurrogateModel:
+    """
+        Surrogate model composed of three Random Forests:
+      - one predicting *accuracy*  (mAP-like metric, [0, 1])
+      - one predicting *runtime*   (wall-clock seconds)
+      - one predicting *cost*      (USD)
+    """
+
+    def __init__(self, random_state: int = 42) -> None:
+        self._rf_accuracy = RandomForestRegressor(
+            n_estimators=K,
+            random_state=random_state,
+        )
+        self._rf_runtime = RandomForestRegressor(
+            n_estimators=K,
+            random_state=random_state,
+        )
+        self._rf_cost = RandomForestRegressor(
+            n_estimators=K,
+            random_state=random_state,
+        )
+
+        self._X: list[list[float]] = []
+        self._y_accuracy: list[float] = []
+        self._y_runtime: list[float] = []
+        self._y_cost: list[float] = []
+        self._is_trained: bool = False
+        self._surrogate_eval_count: int = 0
+
+    @property
+    def surrogate_eval_count(self) -> int:
+        """Total number of configurations evaluated by the surrogate (predict calls)."""
+        return self._surrogate_eval_count
+
+    def initial_design(self, individuals: list[Individual]) -> None:
+        self._X = []
+        self._y_accuracy = []
+        self._y_runtime = []
+        self._y_cost = []
+
+        for ind in individuals:
+            self._X.append(self._config_to_features(ind.config))
+            self._y_accuracy.append(ind.accuracy)
+            self._y_runtime.append(ind.runtime)
+            self._y_cost.append(ind.cost)
+
+        self._fit()
+
+    def retrain(self, individuals: list[Individual]) -> None:
+        for ind in individuals:
+            self._X.append(self._config_to_features(ind.config))
+            self._y_accuracy.append(ind.accuracy)
+            self._y_runtime.append(ind.runtime)
+            self._y_cost.append(ind.cost)
+
+        self._fit()
+
+    def predict_accuracy(self, configuration: ConfigurationSet) -> float:
+        self._check_trained()
+        self._surrogate_eval_count += 1
+        x = np.array([self._config_to_features(configuration)])
+        return float(self._rf_accuracy.predict(x)[0])
+
+    def predict_runtime(self, configuration: ConfigurationSet) -> float:
+        self._check_trained()
+        x = np.array([self._config_to_features(configuration)])
+        pred = float(self._rf_runtime.predict(x)[0])
+        return float(max(0.0, np.expm1(pred)))
+
+    def predict_cost(self, configuration: ConfigurationSet) -> float:
+        self._check_trained()
+        x = np.array([self._config_to_features(configuration)])
+        pred = float(self._rf_cost.predict(x)[0])
+        return float(max(0.0, np.expm1(pred)))
+
+    def get_rmse(self) -> tuple[float, float, float]:
+        """
+        Compute RMSE of all surrogates on the current training set.
+
+        This gives an estimate of model uncertainty used in the correction:
+            acc_lcb  = predicted_accuracy - rmse_accuracy
+            run_lcb  = predicted_runtime  + rmse_runtime
+            cost_lcb = predicted_cost     + rmse_cost
+
+        Returns
+        -------
+        tuple[float, float, float]
+            (rmse_accuracy, rmse_runtime, rmse_cost)
+        """
+        self._check_trained()
+        X        = np.array(self._X)
+        y_acc    = np.array(self._y_accuracy)
+        y_run    = np.array(self._y_runtime)
+        y_cost   = np.array(self._y_cost)
+        pred_acc = self._rf_accuracy.predict(X)
+        pred_run = self._rf_runtime.predict(X)
+        pred_cost = self._rf_cost.predict(X)
+        rmse_acc = float(np.sqrt(np.mean((pred_acc - y_acc) ** 2)))
+        # rmse_run = float(np.sqrt(np.mean((pred_run - y_run) ** 2)))
+        # rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost) ** 2)))
+        y_run_t = np.log1p(np.maximum(0.0, y_run))
+        rmse_run = float(np.sqrt(np.mean((pred_run - y_run_t) ** 2)))
+        y_cost_t = np.log1p(np.maximum(0.0, y_cost))
+        rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
+        return rmse_acc, rmse_run, rmse_cost
+
+    def _fit(self) -> None:
+        X = np.array(self._X)
+        y_acc = np.array(self._y_accuracy)
+        y_run = np.array(self._y_runtime)
+        y_cost = np.array(self._y_cost)
+
+        # Splitting tolerance (min_impurity_decrease)
+        t_acc = T_ACC * float(np.var(y_acc))  # t = T * σ²
+        y_run_t = np.log1p(np.maximum(0.0, y_run))
+        t_run = T_RUN * float(np.var(y_run_t))  # t = T * σ²
+        y_cost_t = np.log1p(np.maximum(0.0, y_cost))
+        t_cost = T_COST * float(np.var(y_cost_t))  # t = T * σ²
+        self._rf_accuracy.set_params(min_impurity_decrease=t_acc)
+        self._rf_runtime.set_params(min_impurity_decrease=t_run)
+        self._rf_cost.set_params(min_impurity_decrease=t_cost)
+
+        self._rf_accuracy.fit(X, y_acc)
+        self._rf_runtime.fit(X, y_run_t)
+        self._rf_cost.fit(X, y_cost_t)
+        self._is_trained = True
+
+    def _check_trained(self) -> None:
+        if not self._is_trained:
+            raise RuntimeError(
+                "The surrogate has not been trained yet. Call initial_design first."
+            )
+        
+    def _config_to_features(self, cfg: ConfigurationSet) -> list[float]:
+        cfg_cls = type(cfg)
+
+        # One-hot-encoding of not-ordered categorical variables
+        sched_oh = [0.0, 0.0, 0.0, 0.0]
+        sched_oh[ConfigurationSet._SCHED_STR_TO_IDX[cfg.get_scheduler()]] = 1.0
+
+        # Integer encoding of ordered categorical variables
+        num_inference_steps_idx = cfg_cls._num_inference_steps_values.index(cfg.get_num_inference_steps())
+        resolution_idx = cfg_cls._resolution_values.index(cfg.get_resolution())
+        num_generated_images_idx = cfg_cls._num_generated_images_values.index(cfg.get_num_generated_images())
+
+        gen_inst_oh = [0.0, 0.0, 0.0, 0.0, 0.0]
+        gen_inst_oh[cfg_cls._INSTANCE_TYPE_STR_TO_IDX[cfg.get_generator_instance_type()]] = 1.0
+
+        eval_inst_oh = [0.0, 0.0, 0.0, 0.0, 0.0]
+        eval_inst_oh[cfg_cls._INSTANCE_TYPE_STR_TO_IDX[cfg.get_evaluator_instance_type()]] = 1.0
+
+        pricing_oh = [0.0, 0.0]
+        pricing_oh[cfg_cls._PRICING_STRATEGY_STR_TO_IDX[cfg.get_pricing_strategy()]] = 1.0
+
+        compute_units_idx = cfg_cls._compute_values.index(cfg.get_compute_units())
+
+        storage_oh = [0.0, 0.0, 0.0, 0.0]
+        storage_oh[cfg_cls._STORAGE_TYPE_STR_TO_IDX[cfg.get_storage_type()]] = 1.0
+
+        return [
+            float(num_inference_steps_idx),
+            float(resolution_idx),
+            *sched_oh,
+            *gen_inst_oh,
+            *eval_inst_oh,
+            *pricing_oh,
+            float(compute_units_idx),
+            *storage_oh,
+            float(num_generated_images_idx),
+        ]

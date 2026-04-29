@@ -1,0 +1,307 @@
+import math
+from pathlib import Path
+import random
+
+import sys
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from entity.configuration_set import ConfigurationSet
+from entity.configuration_set_aws import ConfigurationSetAWS
+
+# Cross probability
+P_C = 1  # Gu et al. 2022, p. 2706 NP
+# Mutation probability
+P_M = 0.4  # Gu et al. 2022, p. 2706 NP
+# Population size
+N_P: int = 45
+
+class Individual:
+
+    config: ConfigurationSet
+    accuracy: float = 0.0
+    runtime: float = 0.0
+    cost: float = 0.0
+
+    def __init__(
+        self,
+        config: ConfigurationSet,
+        accuracy: float = 0.0,
+        runtime: float = 0.0,
+        cost: float = 0.0
+    ):
+        self.config = config
+        self.accuracy = accuracy
+        self.runtime = runtime
+        self.cost = cost
+
+
+class Generation:
+
+    def generate_offspring(self, population: list[Individual]) -> list[Individual]:
+        if not population:
+            return []
+
+        target_size = len(population)
+        parent_genes = [self._encode_chromosome(individual.config) for individual in population]
+        offspring: list[Individual] = []
+
+        def mutate(genes: list[int]) -> list[int]:
+            mutated = genes.copy()
+            if random.random() < P_M:
+                gene_index = random.randrange(len(mutated))
+                mutated[gene_index] = random.randrange(self.GENE_RANGES[gene_index])
+            return mutated
+
+        while len(offspring) < target_size:
+            first_parent, second_parent = random.sample(parent_genes, 2) if len(parent_genes) > 1 else (parent_genes[0], parent_genes[0])
+
+            if random.random() < P_C:
+                first_child_genes, second_child_genes = self._two_point_crossover(first_parent, second_parent)
+            else:
+                first_child_genes, second_child_genes = first_parent.copy(), second_parent.copy()
+
+            for child_genes in (first_child_genes, second_child_genes):
+                corrected_genes = self._correct_genes(mutate(child_genes))
+                candidate = self._decode_chromosome(corrected_genes)
+                offspring.append(Individual(config=candidate))
+                if len(offspring) == target_size:
+                    break
+
+        return offspring
+
+    def calculate_fitness_objectives(self, tmp_population: list[Individual]) -> list[float]:
+        """
+        SPEA2 system (Gu et al., 2022, p. 2703)
+        tmp_population: P + Q
+        """
+
+        k: int = int(math.sqrt(len(tmp_population)))  # Gu et al. 2022, p. 2703
+
+        def s(i: Individual) -> float:
+            """
+            Strength value - Equation 5
+            S(i) =|{j|j ∈ P+Q ∧ i ≻ j }|,
+            Number of individuals which is dominated by i in the combined population P+Q.
+            """
+            return len([j for j in tmp_population if self.assess_pareto_dominance(i, j)])
+
+        def r(i: Individual) -> float:
+            """
+            Raw fitness - Equation 4
+            R(i) =  Sum j∈P+Q,j≻i  S(j),
+            """
+            r_sum = 0.0
+            for j in tmp_population:
+                if self.assess_pareto_dominance(j, i):
+                    r_sum += s(j)
+            return r_sum
+
+        def sigma(k: int, i: Individual) -> float:
+            """
+            Euclidean distance from i to the k-th nearest neighbor
+            """
+            accuracies = [ind.accuracy for ind in tmp_population]
+            runtimes = [ind.runtime for ind in tmp_population]
+            costs = [ind.cost for ind in tmp_population]
+        
+            max_a, min_a = max(accuracies), min(accuracies)
+            max_r, min_r = max(runtimes), min(runtimes)
+            max_c, min_c = max(costs), min(costs)
+            distances = []
+
+            for j in tmp_population:
+                if i is j:
+                    continue
+                    
+                # Normalization
+                diff_a = (i.accuracy - j.accuracy) / (max_a - min_a) if max_a != min_a else 0
+                diff_r = (i.runtime - j.runtime) / (max_r - min_r) if max_r != min_r else 0
+                diff_c = (i.cost - j.cost) / (max_c - min_c) if max_c != min_c else 0
+                
+                # Distance calculation
+                dist = math.sqrt(diff_a**2 + diff_r**2 + diff_c**2)
+                distances.append(dist)
+
+            distances.sort()
+            return distances[k-1] if k <= len(distances) else distances[-1]
+        
+        def d(i: Individual) -> float:
+            """
+            Equaition 6 - Density estimation method to favor individuals in less crowded regions
+            """
+            return 1.00 / (sigma(k, i) + 2)
+
+        FO: list[float] = []
+        for individual in tmp_population:
+            # F(i) = R(i) + D(i) Gu et al. 2022 p. 2703
+            fitness = r(individual) + d(individual)
+            FO.append(fitness)
+
+        return FO
+
+    def calculate_fitness_constraints(self, tmp_population: list[Individual]) -> list[float]:
+        FC: list[float] = []
+        for individual in tmp_population:
+            contraint_violation = individual.config.constraint_violations_score()
+            FC.append(contraint_violation)
+        
+        return FC
+
+    def ranking(self, tmp_population: list[Individual], FO: list[float], FC: list[float], fe: int, FE: int) -> list[Individual]:
+        """
+            Inspired on Algorithm 2 from Gu et al. 2022, p. 2705,
+            but re-adapted to account for unmeasurable infeasibilities while avoiding death penalties to not distort Random Forest learning
+        """
+        T = list(tmp_population)
+
+        """ Original Algorithm 2 """
+        P_0: int = 0.45 # Runarsson & Yao (2022), p. 292
+        # Algorithm 2 - 4: P(i)=fe/FE*P0;
+        P_i = P_0 * (fe / FE)
+        
+
+        # Algorithm 2 - 3: for i=1:NP do - Bubble sorting
+        for i in range(N_P):
+            # Algorithm 2 - 5: for j=1:|T| − 1 do
+            for j in range(len(T)-1):
+                feasible_j  = FC[j]   == 0
+                feasible_j1 = FC[j+1] == 0
+
+                swap = False
+
+                """ Original Algorithm 2"""
+                U = random.uniform(0, 1)
+                # Algorithm 2 - 6: if U(0,1)>>P(i) then
+                if U > P_i:
+                    # Algorithm 2 -7: if SU  j >SU  j+1 then
+                    if FO[j] > FO[j+1]:
+                        swap = True
+                else:
+                    # Algorithm 2 - 12: if SC  j >SC  j+1 then
+                    if FC[j] > FC[j+1]: 
+                        swap = True
+
+                # if feasible_j and feasible_j1:
+                # # Both feasible → prefer better objective value
+                #     swap = FO[j] > FO[j+1]
+                # elif not feasible_j and not feasible_j1:
+                #     # Both infeasible → prefer lower constraint violation
+                #     swap = FC[j] > FC[j+1]
+                # else:
+                #     # Mixed → feasible always wins
+                #     swap = not feasible_j  # j is infeasible, j+1 is feasible
+
+                if swap:
+                    # Algorithm 2 - 8: Exchange Tj and Tj+1;
+                    # Algorithm 2 - 9: Exchange SU  j and SU  j+1, exchange SC  j and SC  j+1;
+                    T[j],  T[j+1]  = T[j+1],  T[j]
+                    FO[j], FO[j+1] = FO[j+1], FO[j]
+                    FC[j], FC[j+1] = FC[j+1], FC[j]
+        
+        # Algorithm 2 - Output: T with the first NP solutions.
+        return T[:N_P]
+
+    def assess_pareto_dominance(self, x: Individual, y: Individual) -> bool:
+        """
+        Returns True if x Pareto dominates y, False otherwise.
+        Individual $x$ is not worse than individual $y$ in any of the considered objectives. 
+        Individual $x$ is strictly better than individual $y$ in at least one of the considered objectives.
+        """
+        return (x.accuracy > y.accuracy and x.runtime <= y.runtime and x.cost <= y.cost) or \
+            (x.accuracy >= y.accuracy and x.runtime < y.runtime and x.cost <= y.cost) or \
+            (x.accuracy >= y.accuracy and x.runtime <= y.runtime and x.cost < y.cost)
+    
+    def assess_worst_observation(self, current_worst_observation: Individual, population: list[Individual]) -> Individual:
+        if current_worst_observation is None:
+            for individual in population:
+                if individual.config.compute_feasibility():
+                    if current_worst_observation is None or self.assess_pareto_dominance(current_worst_observation, individual):
+                        current_worst_observation = individual
+            return current_worst_observation
+        
+        for individual in population:
+            if individual.config.compute_feasibility() and self.assess_pareto_dominance(current_worst_observation, individual):
+                current_worst_observation = individual
+        return current_worst_observation
+
+    @property
+    def GENE_RANGES(self) -> list[int]:
+        return [
+            len(ConfigurationSet._num_inference_steps_values),
+            len(ConfigurationSet._resolution_values),
+            len(ConfigurationSet._scheduler_values),
+            len(ConfigurationSet._num_generated_images_values),
+            # Cloud parameters
+            len(ConfigurationSet._generator_instance_type_values),
+            len(ConfigurationSet._evaluator_instance_type_values),
+            len(ConfigurationSet._pricing_strategy_values),
+            len(ConfigurationSet._compute_values),
+            len(ConfigurationSet._storage_type_values)
+        ]
+
+    def _encode_chromosome(self, cfg: ConfigurationSetAWS) -> list[int]:
+        """
+        Map a ConfigurationSet to a list of gene indices.
+        Genes 5-9: cloud parameters.
+        Each gene is the index of the parameter value within its allowed list.
+        Non-grid values are snapped to the nearest allowed value.
+        """
+        steps_vals = ConfigurationSet._num_inference_steps_values
+        res_vals   = ConfigurationSet._resolution_values
+        compute_vals = ConfigurationSet._compute_values
+
+        def nearest_idx(val: float, vals: list) -> int:
+            return min(range(len(vals)), key=lambda i: abs(vals[i] - val))
+
+        sched_raw = cfg._scheduler
+        if isinstance(sched_raw, str):
+            sched_idx = ConfigurationSet._SCHED_STR_TO_IDX.get(sched_raw, 0)
+        else:
+            sched_idx = int(sched_raw) if sched_raw is not None else 0
+
+        return [
+            # Diffusion hyperparameters
+            nearest_idx(cfg.get_num_inference_steps(), steps_vals),
+            nearest_idx(cfg.get_resolution(),           res_vals),
+            sched_idx,
+            # N synthetic images
+            nearest_idx(cfg.get_num_generated_images(),
+                        ConfigurationSet._num_generated_images_values),
+            # Cloud parameters
+            int(cfg.generator_instance_type) % len(ConfigurationSetAWS._generator_instance_type_values),
+            int(cfg.evaluator_instance_type) % len(ConfigurationSetAWS._evaluator_instance_type_values),
+            int(cfg._pricing_strategy)    % len(ConfigurationSetAWS._pricing_strategy_values),
+            nearest_idx(cfg.get_compute_units(), compute_vals),
+            int(cfg._storage_type)        % len(ConfigurationSetAWS._storage_type_values),
+        ]
+
+    def _decode_chromosome(self, genes: list[int]) -> ConfigurationSetAWS:
+        """Reconstruct a ConfigurationSet from a list of 9 gene indices."""
+        return ConfigurationSetAWS(
+            num_inference_steps=ConfigurationSet._num_inference_steps_values[genes[0]],
+            resolution=ConfigurationSet._resolution_values[genes[1]],
+            scheduler=genes[2],
+            num_generated_images=ConfigurationSet._num_generated_images_values[genes[3]],
+            # Cloud parameters
+            generator_instance_type=genes[4],
+            evaluator_instance_type=genes[5],
+            pricing_strategy=genes[6],
+            compute_units=ConfigurationSet._compute_values[genes[7]],
+            storage_type=genes[8],
+        )
+
+    def _correct_genes(self, genes: list[int]) -> list[int]:
+        """Clamp every gene to its valid index range (modular wrap)."""
+        return [g % self.GENE_RANGES[i] for i, g in enumerate(genes)]
+
+    def _two_point_crossover(self, g1: list[int], g2: list[int]) -> tuple[list[int], list[int]]:
+        """
+        Two-point crossover on chromosomes g1 and g2.
+        Two cut points are chosen uniformly at random; the segment between them
+        is swapped to produce two offspring. Pc = 1.
+        """
+        n = len(g1)
+        pt1, pt2 = sorted(random.sample(range(n + 1), 2))
+        child1 = g1[:pt1] + g2[pt1:pt2] + g1[pt2:]
+        child2 = g2[:pt1] + g1[pt1:pt2] + g2[pt2:]
+        return child1, child2
+

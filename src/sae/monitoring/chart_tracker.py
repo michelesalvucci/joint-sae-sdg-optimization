@@ -1,0 +1,88 @@
+from pathlib import Path
+
+from . import plot_results
+
+
+_SRC_DIR = Path(__file__).resolve().parent.parent.parent
+_PROJECT_ROOT = _SRC_DIR.parent
+_PLOT_DIR = _PROJECT_ROOT / "logs" / "sae_plots"
+
+
+class ChartTracker:
+
+    tracking: dict[str, list]
+
+    def __init__(self, surrogate_models, population, initial_pf, *, initial_fe: int | None = None):
+        # ── initialise tracking for end-of-run charts ────────────────────────────
+        _rmse_acc0, _rmse_run0, _rmse_cost0 = surrogate_models.get_rmse()
+        _pop_acc0  = [ind.accuracy for ind in population]
+        _pop_run0  = [ind.runtime  for ind in population]
+        _pop_cost0 = [ind.cost     for ind in population]
+        _pf_acc0   = [ind.accuracy for ind in initial_pf]
+        _pf_run0   = [ind.runtime  for ind in initial_pf]
+        _pf_cost0  = [ind.cost     for ind in initial_pf]
+        _fe0 = int(len(population) if initial_fe is None else initial_fe)
+        self._gen_counter: int = 0
+        self.tracking: dict = {
+            "fe":              [_fe0],
+            "gen":             [0],
+            "rmse_acc":        [_rmse_acc0],
+            "rmse_run":        [_rmse_run0],
+            "rmse_cost":       [_rmse_cost0],
+            # Convenience series for plotting runtime error on a comparable scale:
+            # rmse_run is in log1p(runtime) space; exp(rmse_run)-1 is a
+            # multiplicative relative error (≈ percentage / 100).
+            # "rmse_run_rel":    [float(math.expm1(max(0.0, _rmse_run0)))],
+            "pop_acc":         [self._mmm(_pop_acc0)],
+            "pop_run":         [self._mmm(_pop_run0)],
+            "pop_cost":        [self._mmm(_pop_cost0)],
+            "arc_acc":         [self._mmm(_pop_acc0)],   # archive = population at initial design
+            "arc_run":         [self._mmm(_pop_run0)],
+            "arc_cost":        [self._mmm(_pop_cost0)],
+            "pf_acc":          [self._mmm(_pf_acc0)],   # pareto front = population at initial design
+            "pf_run":          [self._mmm(_pf_run0)],
+            "pf_cost":         [self._mmm(_pf_cost0)],
+            "pop_infeasible":  [sum(1 for ind in population if not ind.config.compute_feasibility())],
+            "tau_acc":         [float("nan")],
+            "tau_run":         [float("nan")],
+            "tau":             [float("nan")],
+            # real-run cost tracking (GA phase only)
+            "batch_cost":      [],  # cost of each real-eval batch
+            "cumulative_cost": [],  # running total (GA real runs only)
+            "_cumcost_acc":    0.0, # internal accumulator
+        }
+
+    def record_metrics(self, fe, surrogate_models, population, archive, pareto_front, *, batch_cost: float = 0.0):
+        _rmse_a, _rmse_r, _rmse_c = surrogate_models.get_rmse()
+        self._gen_counter += 1
+        self.tracking["fe"].append(fe)
+        self.tracking["gen"].append(self._gen_counter)
+        self.tracking["rmse_acc"].append(_rmse_a)
+        self.tracking["rmse_run"].append(_rmse_r)
+        self.tracking["rmse_cost"].append(_rmse_c)
+        # self.tracking["rmse_run_rel"].append(float(math.expm1(max(0.0, _rmse_r))))
+        self.tracking["pop_acc"].append(self._mmm([i.accuracy for i in population]))
+        self.tracking["pop_run"].append(self._mmm([i.runtime  for i in population]))
+        self.tracking["pop_cost"].append(self._mmm([i.cost     for i in population]))
+        self.tracking["arc_acc"].append(self._mmm([i.accuracy for i in archive]))
+        self.tracking["arc_run"].append(self._mmm([i.runtime  for i in archive]))
+        self.tracking["arc_cost"].append(self._mmm([i.cost     for i in archive]))
+        self.tracking["pf_acc"].append(self._mmm([i.accuracy for i in pareto_front]))
+        self.tracking["pf_run"].append(self._mmm([i.runtime  for i in pareto_front]))
+        self.tracking["pf_cost"].append(self._mmm([i.cost     for i in pareto_front]))
+        self.tracking["pop_infeasible"].append(sum(1 for i in population if not i.config.compute_feasibility()))
+        # real-run cost tracking
+        self.tracking["batch_cost"].append(batch_cost)
+        self.tracking["_cumcost_acc"] += batch_cost
+        self.tracking["cumulative_cost"].append(self.tracking["_cumcost_acc"])
+
+    def plot_all(self) -> None:
+        plot_results.plot_all(self.tracking, out_dir=str(_PLOT_DIR))
+
+    def plot_top_distributions(self, archive: list, n: int = 30) -> None:
+        """Plot the parameter value distribution among the top-N archive individuals."""
+        plot_results.plot_parameter_distributions(archive, out_dir=str(_PLOT_DIR), n=n)
+
+    def _mmm(self, vals: list[float]) -> tuple[float, float, float]:
+        """Return (min, mean, max) for a non-empty list, else (0, 0, 0)."""
+        return (min(vals), sum(vals) / len(vals), max(vals)) if vals else (0.0, 0.0, 0.0)

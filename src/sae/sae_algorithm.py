@@ -1,0 +1,381 @@
+import pickle
+from pathlib import Path
+import pandas as pd
+
+import sys
+from monitoring.run_logger import RunLogger
+from monitoring.chart_tracker import ChartTracker
+from generation import N_P, Generation, Individual
+from monitoring.file_manager import write_candidates_to_csv, write_pareto_front_to_csv
+from surrogate_models import SurrogateModel
+sys.path.append(str(Path(__file__).resolve().parent))
+from entity.configuration_set import KEYS, ConfigurationSet
+from entity.configuration_set_aws import ConfigurationSetAWS
+
+_CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
+
+_MAX_CONSECUTIVE_NO_CANDIDATES = 25
+
+
+class SaeAlgorithm[T: Generation, U: SurrogateModel]:
+
+    def __init__(self, state: dict = {}) -> None:
+        self.state = state
+
+    def _save_checkpoint(self) -> Path:
+        _CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+        path = _CHECKPOINT_DIR / f"checkpoint_fe{self.state['fe']}_gen{self.state['generation']}.pkl"
+        with open(path, "wb") as f:
+            pickle.dump(self.state, f)
+        return path
+
+    def _load_checkpoint(self, path: Path) -> dict:
+        with open(path, "rb") as f:
+            self.state = pickle.load(f)
+
+    def start(self, lhs_sampled_file: Path, FE: int, provider: str = "AWS"):
+        """
+            P: population with the approximated objectives and constrints
+            FE: maximum number of expensive exact evalautions allowed
+        """
+        run_logger = RunLogger()
+        generation = self.generation()
+        cumulative_cost = 0.0
+
+        # Algorithm 1 - 1: Set fe=0
+        fe: int = 0
+
+        # Algorithm 1 - 2: Set Archive=[]
+        archive: list[Individual] = []
+
+        # Algorithm 1 - 3: Traindata=InitializeTDs(Td)
+        # LHS sampler run offline
+        lhs_samples = pd.read_csv(lhs_sampled_file)
+
+        # Algorithm 1 - 5: fe=fe+T
+        fe += len(lhs_samples[lhs_samples["feasible"] == True])
+
+        # Algorithm 1 - 6: POP=InitializePOPs(P)
+        population: list[Individual] = []
+        for _, row in lhs_samples.iterrows():
+            config: ConfigurationSet = self.__init_configuration_set(row, provider=provider)
+            ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
+            if config.compute_feasibility():
+                population.append(ind)
+                cumulative_cost += row['cost']
+
+        # Algorithm 1 - 4: Models=BuildSurrogate(Traindata)
+        surrogate_models = self.surrogate_model()
+        surrogate_models.initial_design(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
+
+        pareto_front = []
+        for i in population:
+            is_dominated = True
+            for j in population:
+                if i != j and generation.assess_pareto_dominance(i, j):
+                    is_dominated = False
+                    break
+            if not is_dominated:
+                pareto_front.append(i)
+
+        print(f"Initial design completed: {len(population)} configurations evaluated with "f"total cost ${cumulative_cost:.4f} and total FE {fe}.")
+        chart_tracker = ChartTracker(surrogate_models, population, pareto_front, initial_fe=fe)
+        run_logger.log_space_coverage(
+            fe=fe,
+            total_combinations=ConfigurationSet.total_combinations(),
+            surrogate_evals=surrogate_models.surrogate_eval_count,
+        )
+
+        worst_observation: Individual = generation.assess_worst_observation(None, population)
+
+        self.state.update({
+            "fe": fe,
+            "FE": FE,
+            "population": population,
+            "archive": archive,
+            "cumulative_cost": cumulative_cost,
+            "surrogate": surrogate_models,
+            "run_logger": run_logger,
+            "chart_tracker": chart_tracker,
+            "generation": 0,
+            "pareto_front": pareto_front,
+            "consecutive_no_candidates": 0,
+            "worst_observation": worst_observation
+        })
+
+        # Algorithm 1 - 8:While fe < FE
+        self.iteration()
+
+    def resume(self, checkpoint_file: Path, candidates_evaluation_file: Path, provider: str = "AWS"):
+        self._load_checkpoint(checkpoint_file)
+        fe = self.state["fe"]
+        population = self.state["population"]
+        archive: list[Individual] = self.state["archive"]
+        cumulative_cost = self.state["cumulative_cost"]
+        surrogate_models: U = self.state["surrogate"]
+        run_logger: RunLogger = self.state["run_logger"]
+        chart_tracker: ChartTracker = self.state["chart_tracker"]
+        generation_counter = self.state["generation"]
+
+        raw_real_evaluated_candidates = pd.read_csv(candidates_evaluation_file)
+
+        print(f"Resumed from checkpoint: fe={fe}, gen={generation_counter}, pop={len(population)}, cost=${cumulative_cost:.4f}")
+
+        real_evaluated_candidates = []
+        batch_cost = 0.0
+        for _, row in raw_real_evaluated_candidates.iterrows():
+            config = self.__resume_configuration_set(row, provider=provider)
+            if config.compute_feasibility() == False:
+                continue
+            ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
+            real_evaluated_candidates.append(ind)
+            batch_cost += row['cost']
+
+        cumulative_cost += batch_cost
+
+        # Algorithm 1 - 20: Archive=UpdateArchive(Qr)
+        archive += real_evaluated_candidates
+
+        # Algorithm 1 - 21: Models=UpdateRF(Models, Archive)
+        surrogate_models.retrain(real_evaluated_candidates)
+
+        chart_tracker.record_metrics(fe, surrogate_models, population, archive, self.state["pareto_front"], batch_cost=batch_cost)
+        print("$$$ Cumulative cost: ", cumulative_cost)
+
+        # Algorithm 1 - 22: fe=fe+ |Archive|
+        fe += len(real_evaluated_candidates)
+
+        self.state.update({
+            "fe": fe,
+            "population": population,
+            "archive": archive,
+            "cumulative_cost": cumulative_cost,
+            "surrogate": surrogate_models,
+            "run_logger": run_logger,
+            "chart_tracker": chart_tracker,
+            "generation": generation_counter + 1
+        })
+
+        # Algorithm 1 - 8:While fe < FE
+        if fe < self.state["FE"]:
+            self.iteration()
+        else:
+            self._terminate()
+
+    def iteration(self):
+        generation = self.generation()
+        run_logger: RunLogger = self.state["run_logger"]
+        chart_tracker: ChartTracker = self.state["chart_tracker"]
+        surrogate_models: U = self.state["surrogate"]
+        fe = self.state["fe"]
+        population = self.state["population"]
+        archive = self.state["archive"]
+        cumulative_cost = self.state["cumulative_cost"]
+        pareto_front = self.state["pareto_front"]
+
+        run_logger.bump_generation()
+
+        # Algorithm 1 - 9: CM=GenerateOffsprings(P);
+        offspring: list[Individual] = generation.generate_offspring(population)
+        # Algorithm 1 - 10: CM=EvaluateRF(Models, CM);
+        rf_evaluated_offspring = self.__offspring_surrogate_evaluation(offspring, surrogate_models)
+        run_logger.log_surrogate_predictions(fe, rf_evaluated_offspring)
+
+        # Algorithm 1 - 11: Q=CombinePC(POP, CM);
+        Q_tmp_population: list[Individual] = population + rf_evaluated_offspring
+
+        # Algorithm 1 - 12: Q=CorrectLR(Q);
+        # Not needed in the present implementation
+
+        # Algorithm 1 - 13: (FO)=CalculateFitness_objectives(Q);
+        FO: list[(Individual, float)] = generation.calculate_fitness_objectives(Q_tmp_population)
+
+        # Algorithm 1 - 14: (FC)=CalculateFitness_constraints(Q);
+        FC: list[(Individual, float)] = generation.calculate_fitness_constraints(Q_tmp_population) 
+
+        # Algorithm 1 - 15: R=ImprovedStochasticRanking(FO, FC, fe, FE)
+        # Algorithm 2
+        R = generation.ranking(Q_tmp_population, FO, FC, fe, self.state["FE"])
+
+        # Algorithm 1 - 16: if |Q| > P then  17: POP=Q(R(1:P));  18: end if
+        population =  R[:N_P] if len(R) > N_P else R
+
+        # Update worst observation
+        worst_observation: Individual = generation.assess_worst_observation(self.state["worst_observation"], population)
+
+        # Algorithm 1 - 19: Qr=CorrectError(Q)
+        candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
+        pareto_front += candidates
+        measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
+
+        run_logger.log_generation_stats(fe, population, archive)
+
+        # New state
+        self.state.update({
+            "fe": fe,
+            "population": population,
+            "archive": archive,
+            "cumulative_cost": cumulative_cost,
+            "surrogate": surrogate_models,
+            "run_logger": run_logger,
+            "chart_tracker": chart_tracker,
+            "pareto_front": pareto_front,
+            "worst_observation": worst_observation
+        })
+
+        if len(measurable_candidates) > 0:
+            self.state["consecutive_no_candidates"] = 0
+            checkpoint_file: Path = self._save_checkpoint()
+            candidates_file: Path = write_candidates_to_csv(measurable_candidates, self.state["generation"])
+
+            run_logger.log_required_evaluations(candidates, sum(1 for c in candidates if c.config.compute_feasibility()))
+
+            # TODO: simulation, actual implementation should perform "return"
+            """
+            return
+            """
+            input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
+            self.resume(checkpoint_file, candidates_file)
+        else:
+            chart_tracker.record_metrics(fe, surrogate_models, population, archive, pareto_front, batch_cost=0.0)
+
+            run_logger.log_no_candidate_gen(fe)
+
+            if self.state['consecutive_no_candidates'] + 1 >= _MAX_CONSECUTIVE_NO_CANDIDATES:
+                print(f"No candidates for real evaluation found for {_MAX_CONSECUTIVE_NO_CANDIDATES} consecutive generations. Terminating.")
+                self._terminate()
+                return
+
+            self.state.update({
+                "fe": fe,
+                "population": population,
+                "archive": archive,
+                "cumulative_cost": cumulative_cost,
+                "surrogate": surrogate_models,
+                "run_logger": run_logger,
+                "chart_tracker": chart_tracker,
+                "generation": self.state['generation'] + 1,
+                "consecutive_no_candidates": self.state['consecutive_no_candidates'] + 1,
+            })
+            self.iteration()
+
+    def __model_management(self, run_logger: RunLogger, population: list[Individual], surrogate_model: U, pareto_front: list[Individual]) -> list[Individual]:
+        """
+            Algorithm 3 - Gu et al. 2022, p. 2706.
+            Return promising individuals to be real evaluated (expensive evaluation) based on the current surrogate error estimation.
+
+            population (T)
+        """
+        generation = self.generation()
+
+        # Clone population
+        Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost) for ind in population]
+
+        # Algorithm 3 - 1: Set Tn empty
+        T_n = [] # individuals to be real evaluated (expensive evaluation)
+
+        # Algorithm 3 - 3: Estimate error of m RF models, denoting as E.
+        accuracy_rmse, runtime_rmse, cost_rmse = surrogate_model.get_rmse()
+        run_logger.log_surrogate_accuracy(accuracy_rmse, runtime_rmse, cost_rmse)
+
+        # Algorithm 3 - 4: Modify T based on E, denoting as TE.
+        T_E = []
+        for individual in Q:
+            if any(individual.config.encode() == p.config.encode() for p in pareto_front):
+                continue
+            if individual.accuracy is None or individual.runtime is None or individual.cost is None:
+                continue
+            individual.accuracy = individual.accuracy - accuracy_rmse
+            individual.runtime = individual.runtime + runtime_rmse
+            individual.cost = individual.cost + cost_rmse
+
+            T_E.append(individual)
+
+        # 5: for i=1: NP do
+        # 6: if TEi dominates TRn then
+        for i in T_E:
+            is_dominated = True
+            for j in pareto_front:
+                if i != j and generation.assess_pareto_dominance(i, j):
+                    is_dominated = False
+                    break
+            if not is_dominated and i not in T_n:
+                T_n.append(i)
+
+        return T_n
+
+    def __offspring_surrogate_evaluation(self, offspring: list[Individual], surrogate_models: U) -> list[Individual]:
+        """
+        Algorithm 1 - 10: CM=EvaluateRF(Models, CM);
+        """
+        rf_evaluated_offspring = []
+
+        for candidate in offspring:
+            """
+                Important point, random forest should try to predict unfeasible as well (Gu et al., 2022)
+                in order to learn the boundary between feasible and unfeasible and not distort the learning with death penalties, but we will not consider for selection candidates that are predicted as unfeasible.
+            """
+            _p_acc = surrogate_models.predict_accuracy(candidate.config)
+            _p_run = surrogate_models.predict_runtime(candidate.config)
+            _p_cost = surrogate_models.predict_cost(candidate.config)
+            candidate.accuracy = _p_acc
+            candidate.runtime = _p_run
+            candidate.cost = _p_cost
+            rf_evaluated_offspring.append(candidate)
+
+        return rf_evaluated_offspring
+    
+    def _terminate(self):
+        print("FE budget exhausted. Final archive:")
+        chart_tracker: ChartTracker = self.state["chart_tracker"]
+        run_logger: RunLogger = self.state["run_logger"]
+        archive: list[Individual] = self.state["archive"]
+        fe: int = self.state["fe"]
+        surrogate_models: SurrogateModel = self.state["surrogate"]
+
+        chart_tracker.plot_all()
+        chart_tracker.plot_top_distributions(archive, n=30)
+
+        # Final log and cleanup
+        run_logger.log_space_coverage(
+            fe=fe,
+            total_combinations=ConfigurationSet.total_combinations(),
+            surrogate_evals=surrogate_models.surrogate_eval_count,
+        )
+        # Log the best 30 candidates by accuracy / runtime / cost
+        run_logger.log_top_individuals(archive, n=30)
+        run_logger.log_reference_point(self.state)
+        run_logger.log_run_complete(fe, archive)
+        run_logger.close()
+
+        # Write the pareto front to a CSV file
+        write_pareto_front_to_csv(self.state["pareto_front"])
+    
+    def surrogate_model(self) -> U:
+        return SurrogateModel()
+    
+    def generation(self) -> T:
+        return Generation()
+    
+    def __init_configuration_set(self, row: pd.Series, provider: str = "AWS") -> ConfigurationSet:
+        if provider == "AWS":
+            return ConfigurationSetAWS(
+                num_inference_steps=int(row["num_inference_steps"]),
+                resolution=int(row["resolution"]),
+                scheduler=int(ConfigurationSetAWS._SCHED_STR_TO_IDX[row["scheduler"]]),
+                generator_instance_type=int(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX[row["generator_instance_type"]]),
+                evaluator_instance_type=int(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX[row["evaluator_instance_type"]]),
+                pricing_strategy=int(ConfigurationSetAWS._PRICING_STRATEGY_STR_TO_IDX[row["pricing_strategy"]]),
+                compute_units=int(row["compute_units"]),
+                storage_type=int(ConfigurationSetAWS._STORAGE_TYPE_STR_TO_IDX[row["storage_type"]]),
+                num_generated_images=int(row["num_generated_images"]),
+            )
+        else:
+            raise ValueError(f"Unsupported provider: {provider}")
+    
+    def __resume_configuration_set(self, row: pd.Series, provider: str = "AWS") -> ConfigurationSet:
+        if provider == "AWS":
+            return ConfigurationSetAWS(**{k: v for k, v in row.to_dict().items() if k in KEYS})
+        else:
+            raise ValueError(f"Unsupported provider: {provider}")
+
