@@ -65,12 +65,7 @@ class ModelOnlyLhsSamplerAws(ModelOnlyLhsSampler[ConfigurationSetAWS]):
                 num_inference_steps=int(snapped['num_inference_steps'][row_idx]),
                 resolution=int(snapped['resolution'][row_idx]),
                 scheduler=int(snapped['scheduler'][row_idx]),
-                generator_instance_type=int(snapped['generator_instance_type'][row_idx]),
-                evaluator_instance_type=int(snapped['evaluator_instance_type'][row_idx]),
-                pricing_strategy=int(snapped['pricing_strategy'][row_idx]),
-                compute_units=int(snapped['compute_units'][row_idx]),
-                num_generated_images=int(snapped['num_generated_images'][row_idx]),
-                storage_type=int(snapped['storage_type'][row_idx]),
+                num_generated_images=int(snapped['num_generated_images'][row_idx])
             )
     
 
@@ -81,7 +76,7 @@ class ModelOnlyLhsSamplerAzure(ModelOnlyLhsSampler[ConfigurationSetAWS]):
         raise NotImplementedError("Azure configuration generation not implemented yet. AWS configuration is being used as a placeholder.")
 
 
-def extract_lhs_samples(provider: str, n_samples: int, seed: int, heuristically_oversampled_to_account_for_infeasibility: int = 103):
+def extract_lhs_samples(provider: str, n_samples: int, seed: int):
     """
         Provider can be "AWS", "AZURE"
     """
@@ -90,7 +85,7 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int, heuristically_
     if provider == "AZURE":
         sampler = ModelOnlyLhsSamplerAzure()
 
-    configurations = sampler.sample(n_samples=heuristically_oversampled_to_account_for_infeasibility, seed=seed)
+    configurations = sampler.sample(n_samples=n_samples, seed=seed)
 
     # Mock objectives with real_run oracle function
     # Print CSV header
@@ -108,18 +103,8 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int, heuristically_
     with open("output.csv", "w", encoding="utf-8") as f:
         f.write(",".join(header) + "\n")
 
-        worst_accuracy = 1.0
-        worst_runtime = 0.0
-        worst_cost = 0.0
         for config in configurations:
             (accuracy, runtime, cost, _, _, _) = real_run_median(config, fe_start=0)
-
-            if accuracy < worst_accuracy:
-                worst_accuracy = accuracy
-            if runtime > worst_runtime:
-                worst_runtime = runtime
-            if cost > worst_cost:
-                worst_cost = cost
 
             row = [
                 str(config.get_num_inference_steps()),
@@ -133,9 +118,5 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int, heuristically_
                 str(cost if config.compute_feasibility() else None)
             ]
             f.write(",".join(row) + "\n")
-
-    print(f"Worst observed accuracy: {worst_accuracy:.4f}")
-    print(f"Worst observed runtime: {worst_runtime:.2f}s")
-    print(f"Worst observed cost: ${worst_cost:.4f}")
 
     print("Configurations written to output.csv")

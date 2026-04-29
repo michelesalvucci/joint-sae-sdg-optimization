@@ -60,7 +60,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 6: POP=InitializePOPs(P)
         population: list[Individual] = []
         for _, row in lhs_samples.iterrows():
-            config: ConfigurationSet = self.__init_configuration_set(row, provider=provider)
+            config: ConfigurationSet = self._init_configuration_set(row, provider=provider)
             ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
             if config.compute_feasibility():
                 population.append(ind)
@@ -363,7 +363,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         return GenerationManager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                  parent_sampler_seed=parent_sampler_seed)
     
-    def __init_configuration_set(self, row: pd.Series, provider: str = "AWS") -> ConfigurationSet:
+    def _init_configuration_set(self, row: pd.Series, provider: str = "AWS") -> ConfigurationSet:
         if provider == "AWS":
             return ConfigurationSetAWS(
                 num_inference_steps=int(row["num_inference_steps"]),

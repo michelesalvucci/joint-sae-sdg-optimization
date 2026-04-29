@@ -3,7 +3,8 @@ from pathlib import Path
 from sae_algorithm import SaeAlgorithm
 from ablation_studies.a1_linear_model.linear_model_sae_algorithm import LinearBasedSaeAlgorithm
 from baselines.model_only.model_only_sae_algorithm import ModelOnlySaeAlgorithm
-from lhs_sampler import extract_lhs_samples
+import lhs_sampler
+import baselines.model_only.lhs_sampler as model_only_lhs_sampler
 
 
 def compile_args(parser_p):
@@ -45,6 +46,9 @@ if __name__ == "__main__":
     lhs_sampler_p = algorithm.add_parser("lhs-sampler")
     lhs_compile_args(lhs_sampler_p)
 
+    model_only_lhs_sampler_p = algorithm.add_parser("model-only-lhs-sampler")
+    lhs_compile_args(model_only_lhs_sampler_p)
+
     # Parse CLI arguments and execute the appropriate algorithm mode
     args = parser.parse_args()
     if args.algorithm == "main":
@@ -54,12 +58,18 @@ if __name__ == "__main__":
     elif args.algorithm == "ablation-a1":
         algorithm = LinearBasedSaeAlgorithm()
     elif args.algorithm == "lhs-sampler":
-        configurations = extract_lhs_samples(
+        configurations = lhs_sampler.extract_lhs_samples(
             provider=args.provider,
             n_samples=args.n_samples,
             seed=args.seed
         )
-        # The configurations are printed to output.csv in the extract_lhs_samples function
+        exit(0)
+    elif args.algorithm == "model-only-lhs-sampler":
+        configurations = model_only_lhs_sampler.extract_lhs_samples(
+            provider=args.provider,
+            n_samples=args.n_samples,
+            seed=args.seed
+        )
         exit(0)
 
     if args.mode == "start":
