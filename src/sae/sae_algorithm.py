@@ -5,7 +5,7 @@ import pandas as pd
 import sys
 from monitoring.run_logger import RunLogger
 from monitoring.chart_tracker import ChartTracker
-from generation_manager import N_P, GenerationManager, Individual
+from generation_manager import GenerationManager, Individual
 from monitoring.file_manager import write_candidates_to_csv, write_pareto_front_to_csv
 from surrogate_models import SurrogateModel
 sys.path.append(str(Path(__file__).resolve().parent))
@@ -34,7 +34,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             self.state = pickle.load(f)
 
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
-              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS",):
+              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
@@ -103,7 +103,9 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "generation_manager": generation_manager,
             "pareto_front": pareto_front,
             "consecutive_no_candidates": 0,
-            "worst_observation": worst_observation
+            "NP": len(population),
+            "worst_observation": worst_observation,
+            "P_0": P_0
         })
 
         # Algorithm 1 - 8:While fe < FE
@@ -191,17 +193,17 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Not needed in the present implementation
 
         # Algorithm 1 - 13: (FO)=CalculateFitness_objectives(Q);
-        FO: list[(Individual, float)] = generation_manager.calculate_fitness_objectives(Q_tmp_population)
+        generation_manager.calculate_fitness_objectives(Q_tmp_population)
 
         # Algorithm 1 - 14: (FC)=CalculateFitness_constraints(Q);
-        FC: list[(Individual, float)] = generation_manager.calculate_fitness_constraints(Q_tmp_population) 
+        generation_manager.calculate_fitness_constraints(Q_tmp_population) 
 
         # Algorithm 1 - 15: R=ImprovedStochasticRanking(FO, FC, fe, FE)
         # Algorithm 2
-        R = generation_manager.ranking(Q_tmp_population, FO, FC, fe, self.state["FE"])
+        R = generation_manager.ranking(Q_tmp_population, fe, self.state["FE"], self.state["NP"], self.state["P_0"])
 
         # Algorithm 1 - 16: if |Q| > P then  17: POP=Q(R(1:P));  18: end if
-        population =  R[:N_P] if len(R) > N_P else R
+        population =  R[:self.state["NP"]] if len(R) > self.state["NP"] else R
 
         # Update worst observation
         worst_observation: Individual = generation_manager.assess_worst_observation(self.state["worst_observation"], population)

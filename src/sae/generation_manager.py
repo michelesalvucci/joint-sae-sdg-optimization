@@ -11,8 +11,6 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 P_C = 1  # Gu et al. 2022, p. 2706 NP
 # Mutation probability
 P_M = 0.4  # Gu et al. 2022, p. 2706 NP
-# Population size
-N_P: int = 45
 
 class Individual:
 
@@ -35,6 +33,9 @@ class Individual:
 
 
 class GenerationManager:
+
+    FO: list[float] = []
+    FC: list[float] = []
 
     def __init__(self, crossover_seed: int, mutation_seed: int, ranking_seed: int, parent_sampler_seed: int) -> None:
         self.crossover_rng = random.Random(crossover_seed)
@@ -92,7 +93,7 @@ class GenerationManager:
 
         return offspring
 
-    def calculate_fitness_objectives(self, tmp_population: list[Individual]) -> list[float]:
+    def calculate_fitness_objectives(self, tmp_population: list[Individual]):
         """
         SPEA2 system (Gu et al., 2022, p. 2703)
         tmp_population: P + Q
@@ -154,41 +155,36 @@ class GenerationManager:
             """
             return 1.00 / (sigma(k, i) + 2)
 
-        FO: list[float] = []
+        self.FO = []
         for individual in tmp_population:
             # F(i) = R(i) + D(i) Gu et al. 2022 p. 2703
             fitness = r(individual) + d(individual)
-            FO.append(fitness)
+            self.FO.append(fitness)
 
-        return FO
-
-    def calculate_fitness_constraints(self, tmp_population: list[Individual]) -> list[float]:
-        FC: list[float] = []
+    def calculate_fitness_constraints(self, tmp_population: list[Individual]):
+        self.FC: list[float] = []
         for individual in tmp_population:
             contraint_violation = individual.config.constraint_violations_score()
-            FC.append(contraint_violation)
-        
-        return FC
+            self.FC.append(contraint_violation)
 
-    def ranking(self, tmp_population: list[Individual], FO: list[float], FC: list[float], fe: int, FE: int) -> list[Individual]:
+    def ranking(self, tmp_population: list[Individual], fe: int, FE: int, N_P: int, P_0: float) -> list[Individual]:
         """
             Inspired on Algorithm 2 from Gu et al. 2022, p. 2705,
             but re-adapted to account for unmeasurable infeasibilities while avoiding death penalties to not distort Random Forest learning
+
+            P_0: 0.45 by default in Runarsson & Yao (2022), p. 292
         """
         T = list(tmp_population)
 
-        """ Original Algorithm 2 """
-        P_0: int = 0.45 # Runarsson & Yao (2022), p. 292
         # Algorithm 2 - 4: P(i)=fe/FE*P0;
         P_i = P_0 * (fe / FE)
-        
 
         # Algorithm 2 - 3: for i=1:NP do - Bubble sorting
         for i in range(N_P):
             # Algorithm 2 - 5: for j=1:|T| − 1 do
             for j in range(len(T)-1):
-                feasible_j  = FC[j]   == 0
-                feasible_j1 = FC[j+1] == 0
+                # feasible_j  = self.FC[j]   == 0
+                # feasible_j1 = self.FC[j+1] == 0
 
                 swap = False
 
@@ -197,11 +193,11 @@ class GenerationManager:
                 # Algorithm 2 - 6: if U(0,1)>>P(i) then
                 if U > P_i:
                     # Algorithm 2 -7: if SU  j >SU  j+1 then
-                    if FO[j] > FO[j+1]:
+                    if self.FO[j] > self.FO[j+1]:
                         swap = True
                 else:
                     # Algorithm 2 - 12: if SC  j >SC  j+1 then
-                    if FC[j] > FC[j+1]: 
+                    if self.FC[j] > self.FC[j+1]: 
                         swap = True
 
                 # if feasible_j and feasible_j1:
@@ -218,8 +214,8 @@ class GenerationManager:
                     # Algorithm 2 - 8: Exchange Tj and Tj+1;
                     # Algorithm 2 - 9: Exchange SU  j and SU  j+1, exchange SC  j and SC  j+1;
                     T[j],  T[j+1]  = T[j+1],  T[j]
-                    FO[j], FO[j+1] = FO[j+1], FO[j]
-                    FC[j], FC[j+1] = FC[j+1], FC[j]
+                    self.FO[j], self.FO[j+1] = self.FO[j+1], self.FO[j]
+                    self.FC[j], self.FC[j+1] = self.FC[j+1], self.FC[j]
         
         # Algorithm 2 - Output: T with the first NP solutions.
         return T[:N_P]

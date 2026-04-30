@@ -40,12 +40,13 @@ Same examples with baseliens and ablation studies:
 ```
 python3 src/sae/main.py model-only-lhs-sampler --provider AWS --n-samples 20 --seed 46
 
-python3 src/sae/main.py model-only start --lhs-file data/lhs_samples.csv --fe 45 --provider AWS
+python3 src/sae/main.py model-only start --lhs-file data/lhs_samples.csv --fe 45 --provider AWS \
     --crossover-seed 42 \
     --mutation-seed 99 \
     --ranking-seed 7 \
     --parent-sampler-seed 123 \
-    --random-forest-state-seed 42
+    --random-forest-state-seed 42 \
+    --p0 0
 ```    
 
 ```

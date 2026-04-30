@@ -18,6 +18,7 @@ def compile_args(parser_p):
     start_p.add_argument("--ranking-seed", type=int, default=7, metavar="N")
     start_p.add_argument("--parent-sampler-seed", type=int, default=123, metavar="N")
     start_p.add_argument("--random-forest-state-seed", type=int, default=42, metavar="N")
+    start_p.add_argument("--p0", type=float, default=0.45, metavar="F")
 
     resume_p = mode.add_parser("resume")
     resume_p.add_argument("--checkpoint", required=True, metavar="PKL")
@@ -80,6 +81,7 @@ if __name__ == "__main__":
                         parent_sampler_seed=args.parent_sampler_seed,
                         random_forest_state_seed=args.random_forest_state_seed,
                         provider=args.provider,
+                        P_0=args.p0
         )
     else:
         algorithm.resume(
