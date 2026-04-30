@@ -766,6 +766,7 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
             "Policies": metrics_lambda_policies,
         },
     }
+
     resources["MetricsLambda"] = {
         "Type": "AWS::Lambda::Function",
         "Properties": {
@@ -778,8 +779,8 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
             "Environment": {
                 "Variables": {
                     "RESULTS_BUCKET":           {"Ref": "ResultsBucketName"},
-                    "TAG_KEY":                  cost_tag_key,
-                    "TAG_VALUE":                cost_tag_value,
+                    "TAG_KEY":                  "ConfigEncoded",
+                    "TAG_VALUE":                config.encode(),
                     "GENERATOR_HOURLY_RATE":    str(generator_hourly_rate),
                     "EVALUATOR_HOURLY_RATE":    str(evaluator_hourly_rate),
                     "PRICING_MULT":             str(pricing_mult),
@@ -1033,8 +1034,8 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
             "Role": {"Fn::GetAtt": ["StorageOrchestratorLambdaRole", "Arn"]},
             "Environment": {
                 "Variables": {
-                    "TAG_KEY": cost_tag_key,
-                    "TAG_VALUE": cost_tag_value,
+                    "TAG_KEY": "ConfigEncoded",
+                    "TAG_VALUE": config.encode(),
                     "GENERATOR_NODE_ROLE": "generator",
                     "EVALUATOR_NODE_ROLE": "evaluator",
                     "DATA_DEVICE_NAME": "/dev/xvdf",
