@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import List, override
 
 import numpy as np
+import pandas as pd
 from scipy.stats import qmc
 
 import sys
@@ -101,44 +102,33 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int):
     configurations = sampler.sample(n_samples=n_samples, seed=seed)
 
     # Mock objectives with real_run oracle function
-    header = [
-        "num_inference_steps",
-        "resolution",
-        "scheduler",
-        "num_generated_images",
-        "generator_instance_type",
-        "evaluator_instance_type",
-        "pricing_strategy",
-        "compute_units",
-        "storage_type",
-        "feasible",
-        "violation_score",
-        "accuracy",
-        "runtime",
-        "cost"
-    ]
-    with open("output.csv", "w", encoding="utf-8") as f:
-        f.write(",".join(header) + "\n")
+    rows = []
+    for config in configurations:
+        feasible = config.compute_feasibility()
+        accuracy, runtime, cost, _, _, _ = real_run_median(config, fe_start=0)
 
-        for config in configurations:
-            (accuracy, runtime, cost, _, _, _) = real_run_median(config, fe_start=0)
+        rows.append({
+            "num_inference_steps": config.get_num_inference_steps(),
+            "resolution": config.get_resolution(),
+            "scheduler": config._scheduler,
+            "scheduler_value": config.get_scheduler(),
+            "num_generated_images": config.get_num_generated_images(),
+            "generator_instance_type": config.generator_instance_type,
+            "generator_instance_type_value": config.get_generator_instance_type(),
+            "evaluator_instance_type": config.evaluator_instance_type,
+            "evaluator_instance_type_value": config.get_evaluator_instance_type(),
+            "pricing_strategy": config._pricing_strategy,
+            "pricing_strategy_value": config.get_pricing_strategy(),
+            "compute_units": config.get_compute_units(),
+            "storage_type": config._storage_type,
+            "storage_type_value": config.get_storage_type(),
+            "feasible": feasible,
+            "violation_score": config.constraint_violations_score(),
+            "accuracy": accuracy if feasible else None,
+            "runtime": runtime if feasible else None,
+            "cost": cost if feasible else None,
+        })
 
-            row = [
-                str(config.get_num_inference_steps()),
-                str(config.get_resolution()),
-                str(config.get_scheduler()),
-                str(config.get_num_generated_images()),
-                str(config.get_generator_instance_type()),
-                str(config.get_evaluator_instance_type()),
-                str(config.get_pricing_strategy()),
-                str(config.get_compute_units()),
-                str(config.get_storage_type()),
-                str(config.compute_feasibility()),
-                str(config.constraint_violations_score()),
-                str(accuracy if config.compute_feasibility() else None),
-                str(runtime if config.compute_feasibility() else None),
-                str(cost if config.compute_feasibility() else None)
-            ]
-            f.write(",".join(row) + "\n")
-
-    print("Configurations written to output.csv")
+    LHS_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+    pd.DataFrame(rows).to_csv(LHS_DATA_DIR / "lhs_samples.csv", index=False)
+    print("Configurations written to data/lhs_samples.csv")
