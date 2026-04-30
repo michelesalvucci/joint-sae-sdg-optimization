@@ -16,18 +16,49 @@ def read_pareto_front(csv_path: str | Path) -> list[Individual]:
     ]
 
 
-def hypervolume(pareto_front: list[Individual], reference_point: tuple[float, float, float],) -> float:
+# Ideal (best possible) values for each objective.
+IDEAL_ACCURACY = 0.373
+IDEAL_RUNTIME  = 30.0
+IDEAL_COST     = 0.01
+
+
+def hypervolume(pareto_front: list[Individual], reference_point: tuple[float, float, float]) -> float:
+    """
+    Normalised 3-D hypervolume.
+
+    Each objective is mapped to [0, 1] using fixed ideal values and the
+    caller-supplied *reference_point* as the worst (nadir) anchor:
+
+    * accuracy  (maximised): norm = (acc − worst) / (ideal − worst)  → 1 is best
+    * runtime   (minimised): norm = (rt  − ideal) / (worst − ideal)  → 0 is best
+    * cost      (minimised): norm = (c   − ideal) / (worst − ideal)  → 0 is best
+
+    After normalisation, accuracy is negated so that all objectives are
+    minimised; the HV reference point in the normalised space is (0, 1, 1).
+
+    Args:
+        pareto_front:    List of non-dominated individuals.
+        reference_point: ``(worst_accuracy, worst_runtime, worst_cost)`` nadir point.
+
+    Returns:
+        Normalised hypervolume in [0, 1]³ (float ≥ 0).
+    """
     if not pareto_front:
         return 0.0
 
-    ref_acc, ref_runtime, ref_cost = reference_point
+    worst_acc, worst_runtime, worst_cost = reference_point
 
-    # Convert to a uniform minimisation problem: negate accuracy.
-    points: list[tuple[float, float, float]] = [
-        (-ind.accuracy, ind.runtime, ind.cost)
-        for ind in pareto_front
-    ]
-    ref_min = (-ref_acc, ref_runtime, ref_cost)
+    def _norm(ind: Individual) -> tuple[float, float, float]:
+        n_acc     = (ind.accuracy - worst_acc)     / (IDEAL_ACCURACY - worst_acc)
+        n_runtime = (ind.runtime  - IDEAL_RUNTIME) / (worst_runtime  - IDEAL_RUNTIME)
+        n_cost    = (ind.cost     - IDEAL_COST)    / (worst_cost     - IDEAL_COST)
+        return (-n_acc, n_runtime, n_cost)
+
+    points = [_norm(ind) for ind in pareto_front]
+
+    # In normalised space the worst point (HV reference) is (0, 1, 1)
+    # for (−norm_acc, norm_runtime, norm_cost).
+    ref_min = (0.0, 1.0, 1.0)
 
     return _hv3d(points, ref_min)
 
@@ -102,7 +133,7 @@ def _hv3d(points: list[tuple[float, float, float]], ref: tuple[float, float, flo
 if __name__ == "__main__":
     file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front.csv"
     front = read_pareto_front(file_path)
-    ref = (0.1553003621236107, 19359.053065228, 28.08277893452664)
-    hv = hypervolume(front, ref)
+    worst_point = (0.1553003621236107, 19359.053065228, 28.08277893452664)
+    hv = hypervolume(front, worst_point)
     print(f"Pareto front size : {len(front)}")
     print(f"Hypervolume       : {hv:.6f}")
