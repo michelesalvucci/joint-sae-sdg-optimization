@@ -19,3 +19,4 @@ src/synthetic_dataset/evaluator/input/airplane/test_labels/**
 yolov8n.pt
 src/aws/configurations/**
 output.csv
+commands.sh

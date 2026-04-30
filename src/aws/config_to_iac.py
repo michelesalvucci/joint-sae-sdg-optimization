@@ -11,6 +11,7 @@ from aws.state_machine import build_state_machine_definition
 from aws.utils import EBS_IOPS_COST_PER_IOPS_MONTH, EFS_READ_COST_PER_GB, EFS_WRITE_COST_PER_GB, INSTANCE_HOURLY_RATE, PRICING_COST_MULT, STORAGE_COST_GB_MONTH, compute_parallelism
 from aws.constants import EVALUATOR_IMAGE, GENERATOR_IMAGE, RESULTS_BUCKET_NAME, ROOT_VOLUME_SIZE, STACK_NAME
 _LAMBDA_SRC_DIR = Path(__file__).parent / "lambda_src"
+from aws.tags import generate_cost_tags, generate_iu_tags
 
 from entity.configuration_set_aws import ConfigurationSetAWS
 
@@ -58,11 +59,7 @@ def _set_ebs_provisioned_storage(config: ConfigurationSetAWS, storage_type: str,
 #  CloudFormation template generator                                       #
 # ====================================================================== #
 
-def config_to_cloudformation(
-    config: ConfigurationSetAWS,
-    generator_seed: int = 157,
-    evaluator_seed: int = 42
-) -> dict[str, Any]:
+def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 157, evaluator_seed: int = 42) -> dict[str, Any]:
     """
     Genera un template CloudFormation completo a partire da un ConfigurationSet.
 
@@ -95,13 +92,9 @@ def config_to_cloudformation(
     is_spot          = pricing_strategy == "Spot"
     generator_instance_count = parallelism["ec2_instances"]
     trainer_instance_count = 1
-
-    # Cost allocation tag for budget tracking. ConfigEncoded is the unique run identifier.
-    cost_tag_key   = "ConfigEncoded"
-    cost_tag_value = config.encode()
-    cost_tags = [
-        {"Key": cost_tag_key, "Value": cost_tag_value},
-    ]
+    # Tags
+    cost_tags = generate_cost_tags(config)
+    iu_tags = generate_iu_tags()
 
     # Model parameters passed as environment variables to the container.
     # IMAGES_TO_GENERATE e TASK_INDEX vengono iniettati a runtime da Step Functions
@@ -217,7 +210,7 @@ def config_to_cloudformation(
                 },
             })
 
-        role_tags = cost_tags + [{"Key": "NodeRole", "Value": node_role}]
+        role_tags = cost_tags + iu_tags + [{"Key": "NodeRole", "Value": node_role}]
         return {
             "Type": "AWS::EC2::LaunchTemplate",
             "Properties": {
@@ -278,6 +271,7 @@ def config_to_cloudformation(
                         "PropagateAtLaunch": True,
                     },
                     *[{**t, "PropagateAtLaunch": True} for t in cost_tags],
+                    *[{**t, "PropagateAtLaunch": True} for t in iu_tags],
                 ],
             },
         }
@@ -337,11 +331,9 @@ def config_to_cloudformation(
     }
     # One subnet per AZ so the ASG can pick whichever AZ has capacity.
     _AZ_SUBNETS = [
-        ("A", "us-east-1a", "10.0.1.0/24"),
-        ("B", "us-east-1b", "10.0.2.0/24"),
-        ("C", "us-east-1c", "10.0.3.0/24"),
-        ("D", "us-east-1d", "10.0.4.0/24"),
-        ("F", "us-east-1f", "10.0.5.0/24"),
+        ("A", "eu-central-1a", "10.0.1.0/24"),
+        ("B", "eu-central-1b", "10.0.2.0/24"),
+        ("C", "eu-central-1c", "10.0.3.0/24"),
     ]
     for _az_suffix, _az_name, _az_cidr in _AZ_SUBNETS:
         resources[f"PipelineSubnet{_az_suffix}"] = {
@@ -515,7 +507,7 @@ def config_to_cloudformation(
             "Type": "AWS::S3::Bucket",
             "Properties": {
                 "BucketName": {"Fn::Sub": f"{STACK_NAME.lower()}-data-${{AWS::AccountId}}"},
-                "Tags": cost_tags,
+                "Tags": cost_tags + iu_tags,
             },
         }
     elif storage_type == "EFS":
@@ -523,7 +515,7 @@ def config_to_cloudformation(
             "Type": "AWS::EFS::FileSystem",
             "Properties": {
                 "Encrypted": True,
-                "FileSystemTags": cost_tags + [{"Key": "Name", "Value": f"{STACK_NAME}-efs"}],
+                "FileSystemTags": cost_tags + iu_tags + [{"Key": "Name", "Value": f"{STACK_NAME}-efs"}],
             },
         }
         for _az_suffix, _az_name, _az_cidr in _AZ_SUBNETS:
@@ -564,7 +556,7 @@ def config_to_cloudformation(
         "Type": "AWS::ECS::Cluster",
         "Properties": {
             "ClusterName": f"{STACK_NAME}-cluster",
-            "Tags": cost_tags,
+            "Tags": cost_tags + iu_tags,
         },
     }
     resources["GeneratorCapacityProvider"] = {

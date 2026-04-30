@@ -111,12 +111,7 @@ class RunLogger:
 
     # ── generation / population stats ─────────────────────────────────────────
 
-    def log_generation_stats(
-        self,
-        fe: int,
-        population: list["Individual"],
-        archive: list["Individual"]
-    ) -> None:
+    def log_generation_stats(self, fe: int, FE: int, population: list["Individual"], archive: list["Individual"]) -> None:
         """Log population and archive fitness statistics for the current generation."""
         pop_acc  = [i.accuracy for i in population]
         pop_run  = [i.runtime  for i in population]
@@ -124,6 +119,7 @@ class RunLogger:
         arc_acc  = [i.accuracy for i in archive]
         arc_run  = [i.runtime  for i in archive]
         arc_cost = [i.cost     for i in archive]
+        adaptive_P = 0.45 * (fe / FE) # To be kept aligned with the actual adaptive P used in the algorithm
         self.info(
             f"[generation_stats gen={self._gen} fe={fe}] "
             f"pop={len(population)} arc={len(archive)}  "
@@ -132,7 +128,8 @@ class RunLogger:
             f"pop_cost={_stats_dict(pop_cost)}  "
             f"arc_acc={_stats_dict(arc_acc)}  "
             f"arc_run={_stats_dict(arc_run)}  "
-            f"arc_cost={_stats_dict(arc_cost)}"
+            f"arc_cost={_stats_dict(arc_cost)}  "
+            f"adaptive_P={adaptive_P:.4f}"
         )
 
     def log_no_candidate_gen(self, fe: int) -> None:

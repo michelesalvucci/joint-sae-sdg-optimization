@@ -211,7 +211,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         pareto_front += candidates
         measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
 
-        run_logger.log_generation_stats(fe, population, archive)
+        run_logger.log_generation_stats(fe, self.state["FE"], population, archive)
 
         # New state
         self.state.update({
