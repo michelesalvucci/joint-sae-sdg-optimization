@@ -88,8 +88,13 @@ def handler(event, context):
     if storage_type == "S3":
         # Approximate storage billing window with active pipeline phases.
         storage_cost = storage_gb_month * dataset_size_gb * run_fraction_of_month
-        storage_cost += 1000 * 0.0000004   # $0.0004 per 1000 GET
-        storage_cost += 500  * 0.000005    # $0.005 per 1000 PUT
+
+        # PUT requests: generator uploads exactly 2 objects per image (synthetic PNG + label TXT).
+        _task_assignments = event.get("task_assignments", [])
+        s3_get_count, s3_put_count = _estimate_s3_counts(_task_assignments)
+
+        storage_cost += s3_get_count  * 0.0000004   # $0.0004 per 1000 GET
+        storage_cost += s3_put_count  * 0.000005     # $0.005  per 1000 PUT
     elif storage_type == "EBS":
         ebs_volume_hours = storage_active_hours
         storage_cost = storage_gb_month * ebs_provisioned_gb * (ebs_volume_hours / 730.0)
@@ -180,3 +185,26 @@ def handler(event, context):
 
     return result
 
+
+def _estimate_s3_counts(task_assignments) -> tuple[int, int]:
+    _total_images = sum(t.get("images_to_generate", 0) for t in task_assignments)
+    s3_put_count = _total_images * 2
+
+    # GET requests: evaluator accesses the dataset via mount-s3, which issues
+    # ~3.5 S3 GETs per logical filesystem read (metadata, existence check, read,
+    # cache revalidation). Empirically verified at ~321k requests for 500 images / 100 epochs.
+    # Formula covers: train images × epochs × 2 files, val images × (epochs+1) × 2 files,
+    # FID reads (capped at _FID_MAX_SAMPLES=1000).
+    _S3_MOUNT_AMPLIFICATION = 3.5
+    _VAL_FRACTION = 0.2
+    _TRAIN_EPOCHS = 100
+    _train_count = int(_total_images * (1 - _VAL_FRACTION))
+    _val_count = _total_images - _train_count
+    s3_get_count = int(
+        (_train_count * _TRAIN_EPOCHS * 2
+            + _val_count * (_TRAIN_EPOCHS + 1) * 2
+            + min(_total_images, 1000))
+        * _S3_MOUNT_AMPLIFICATION
+    )
+
+    return s3_get_count, s3_put_count
