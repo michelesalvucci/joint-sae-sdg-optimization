@@ -90,7 +90,11 @@ class SurrogateModel:
     def predict_cost(self, configuration: ConfigurationSet) -> float:
         self._check_trained()
         x = np.array([self._config_to_features(configuration)])
-        pred = float(self._rf_cost.predict(x)[0])
+        # Runtime forest predicts in log1p space; reuse that prediction as the
+        # extra feature fed to the cost forest (mirrors the training augmentation).
+        pred_run_log = float(self._rf_runtime.predict(x)[0])
+        x_cost = np.hstack([x, [[pred_run_log]]])
+        pred = float(self._rf_cost.predict(x_cost)[0])
         return float(max(0.0, np.expm1(pred)))
 
     def get_rmse(self) -> tuple[float, float, float]:
@@ -114,7 +118,8 @@ class SurrogateModel:
         y_cost   = np.array(self._y_cost)
         pred_acc = self._rf_accuracy.predict(X)
         pred_run = self._rf_runtime.predict(X)
-        pred_cost = self._rf_cost.predict(X)
+        X_cost = np.column_stack([X, np.log1p(np.maximum(0.0, y_run))])
+        pred_cost = self._rf_cost.predict(X_cost)
         rmse_acc = float(np.sqrt(np.mean((pred_acc - y_acc) ** 2)))
         # rmse_run = float(np.sqrt(np.mean((pred_run - y_run) ** 2)))
         # rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost) ** 2)))
@@ -150,7 +155,12 @@ class SurrogateModel:
 
         self._rf_accuracy.fit(X, y_acc, sample_weight=acc_weights)
         self._rf_runtime.fit(X, y_run_t)
-        self._rf_cost.fit(X, y_cost_t)
+        # Augment cost features with log1p(runtime): cost is analytically linear in
+        # runtime, so including it collapses most of the residual variance and lets
+        # the forest focus on the non-linear remainder (storage, pricing, etc.).
+        # At prediction time we substitute the surrogate runtime prediction.
+        X_cost = np.column_stack([X, y_run_t])
+        self._rf_cost.fit(X_cost, y_cost_t)
         self._is_trained = True
 
     def _check_trained(self) -> None:

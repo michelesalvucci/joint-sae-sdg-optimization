@@ -198,15 +198,13 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
     out_dir:
         Directory where the PNG is written.
     n:
-        How many top individuals to consider (default 30, matching
-        ``RunLogger.log_top_individuals``).
+        How many top individuals to consider
 
     Returns the path of the saved PNG file.
     """
     from entity.configuration_set import ConfigurationSet
     from entity.configuration_set_aws import ConfigurationSetAWS
 
-    # ── select top-N (same ordering as RunLogger.log_top_individuals) ────────
     sorted_inds = sorted(
         individuals,
         key=lambda ind: (-float(ind.accuracy), float(ind.runtime), float(ind.cost)),
