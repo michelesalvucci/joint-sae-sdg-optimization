@@ -177,26 +177,11 @@ class RunLogger:
             f"best_cost=${cost and min(cost):.4f}"
         )
 
-    def log_top_individuals(
-        self,
-        archive: list["Individual"],
-        n: int = 30,
-    ) -> None:
-        """Log the top-N archive individuals by accuracy/runt./cost.
-
-        Sorted primarily by descending accuracy, then ascending runtime,
-        then ascending cost. Both JSONL and human-readable log are written.
-        """
+    def log_top_individuals(self, archive: list["Individual"]) -> None:
         if not archive:
             return
 
-        sorted_archive = sorted(
-            archive,
-            key=lambda ind: (-float(ind.accuracy), float(ind.runtime), float(ind.cost)),
-        )
-        top = sorted_archive[:n]
-
-        for rank, ind in enumerate(top, start=1):
+        for rank, ind in enumerate(archive, start=1):
             self.info(
                 f"[top_individuals #{rank:02d}] "
                 f"ACC={ind.accuracy:.4f}  RUN={ind.runtime:.2f}s  "

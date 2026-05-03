@@ -1,5 +1,6 @@
 import pickle
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 import sys
@@ -75,7 +76,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         for i in population:
             is_dominated = True
             for j in population:
-                if i != j and generation_manager.assess_pareto_dominance(i, j):
+                if i != j and GenerationManager.assess_pareto_dominance(i, j):
                     is_dominated = False
                     break
             if not is_dominated:
@@ -273,7 +274,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             population (T)
         """
-        generation = self.state["generation_manager"]
 
         # Clone population
         Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost) for ind in population]
@@ -293,8 +293,11 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             if individual.accuracy is None or individual.runtime is None or individual.cost is None:
                 continue
             individual.accuracy = individual.accuracy - accuracy_rmse
-            individual.runtime = individual.runtime + runtime_rmse
-            individual.cost = individual.cost + cost_rmse
+            # runtime and cost are in original space, but RMSE is in log1p-space.
+            # An error of `rmse` in log1p-space is a multiplicative factor of exp(rmse)
+            # in original space, so we scale rather than shift.
+            individual.runtime = individual.runtime * float(np.exp(runtime_rmse))
+            individual.cost = individual.cost * float(np.exp(cost_rmse))
 
             T_E.append(individual)
 
@@ -303,7 +306,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         for i in T_E:
             is_dominated = True
             for j in pareto_front:
-                if i != j and generation.assess_pareto_dominance(i, j):
+                if i != j and GenerationManager.assess_pareto_dominance(i, j):
                     is_dominated = False
                     break
             if not is_dominated and i not in T_n:
@@ -351,13 +354,25 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             surrogate_evals=surrogate_models.surrogate_eval_count,
         )
         # Log the best 30 candidates by accuracy / runtime / cost
-        run_logger.log_top_individuals(archive, n=30)
+        run_logger.log_top_individuals(self._get_archive_pareto_front(archive))
         run_logger.log_reference_point(self.state)
         run_logger.log_run_complete(fe, archive)
         run_logger.close()
 
         # Write the pareto front to a CSV file
         write_pareto_front_to_csv(self.state["pareto_front"])
+
+    def _get_archive_pareto_front(self, archive: list[Individual]) -> list[Individual]:
+        pareto_front = []
+        for i in archive:
+            is_dominated = True
+            for j in archive:
+                if i != j and GenerationManager.assess_pareto_dominance(i, j):
+                    is_dominated = False
+                    break
+            if not is_dominated:
+                pareto_front.append(i)
+        return pareto_front
     
     def surrogate_model(self, random_state: int) -> U:
         return SurrogateModel(random_state=random_state)

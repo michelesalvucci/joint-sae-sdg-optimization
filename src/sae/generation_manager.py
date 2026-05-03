@@ -110,7 +110,7 @@ class GenerationManager:
             S(i) =|{j|j ∈ P+Q ∧ i ≻ j }|,
             Number of individuals which is dominated by i in the combined population P+Q.
             """
-            return len([j for j in tmp_population if self.assess_pareto_dominance(i, j)])
+            return len([j for j in tmp_population if GenerationManager.assess_pareto_dominance(i, j)])
 
         def r(i: Individual) -> float:
             """
@@ -119,7 +119,7 @@ class GenerationManager:
             """
             r_sum = 0.0
             for j in tmp_population:
-                if self.assess_pareto_dominance(j, i):
+                if GenerationManager.assess_pareto_dominance(j, i):
                     r_sum += s(j)
             return r_sum
 
@@ -223,7 +223,8 @@ class GenerationManager:
         # Algorithm 2 - Output: T with the first NP solutions.
         return T[:N_P]
 
-    def assess_pareto_dominance(self, x: Individual, y: Individual) -> bool:
+    @staticmethod
+    def assess_pareto_dominance(x: Individual, y: Individual) -> bool:
         """
         Returns True if x Pareto dominates y, False otherwise.
         Individual $x$ is not worse than individual $y$ in any of the considered objectives. 
@@ -237,12 +238,12 @@ class GenerationManager:
         if current_worst_observation is None:
             for individual in population:
                 if individual.config.compute_feasibility():
-                    if current_worst_observation is None or self.assess_pareto_dominance(current_worst_observation, individual):
+                    if current_worst_observation is None or GenerationManager.assess_pareto_dominance(current_worst_observation, individual):
                         current_worst_observation = individual
             return current_worst_observation
         
         for individual in population:
-            if individual.config.compute_feasibility() and self.assess_pareto_dominance(current_worst_observation, individual):
+            if individual.config.compute_feasibility() and GenerationManager.assess_pareto_dominance(current_worst_observation, individual):
                 current_worst_observation = individual
         return current_worst_observation
 
