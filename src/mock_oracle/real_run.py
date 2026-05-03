@@ -172,12 +172,14 @@ def real_run_median(
     config: ConfigurationSet,
     *,
     fe_start: int,
-) -> tuple[float, float, float, int, float, bool]:
+) -> tuple[float, float, float, int, float, bool, float]:
     """Run the real oracle multiple times and aggregate with the median.
 
-    Returns (acc_med, runtime_med, cost_med, fe_end, cost_total).
+    Returns (acc_med, runtime_med, cost_med, fe_end, cost_total, is_infeasible, acc_std).
     - fe_end counts ALL repeats (budget accounting)
     - cost_total is the sum of costs of all repeats (spent budget)
+    - acc_std is the measured standard deviation of accuracy across seeds,
+      reflecting real run-to-run noise for this configuration
     """
     accs: list[float] = []
     runs: list[float] = []
@@ -194,7 +196,8 @@ def real_run_median(
                 None,
                 fe + 1,  # count this run's fe
                 float(sum(costs)),
-                True
+                True,
+                0.0,
             )
         accs.append(acc)
         runs.append(runtime)
@@ -210,7 +213,8 @@ def real_run_median(
         float(statistics.median(costs)),
         fe,
         float(sum(costs)),
-        False
+        False,
+        float(np.std(accs)),
     )
 
 

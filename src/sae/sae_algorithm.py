@@ -61,7 +61,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         population: list[Individual] = []
         for _, row in lhs_samples.iterrows():
             config: ConfigurationSet = self.__resume_configuration_set(row, provider=provider)
-            ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
+            ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'],
+                             accuracy_std=row.get('accuracy_std', 0.0))
             if config.compute_feasibility():
                 population.append(ind)
                 cumulative_cost += row['cost']
@@ -132,7 +133,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             config = self.__resume_configuration_set(row, provider=provider)
             if config.compute_feasibility() == False:
                 continue
-            ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
+            ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'],
+                             accuracy_std=row.get('accuracy_std', 0.0))
             real_evaluated_candidates.append(ind)
             batch_cost += row['cost']
 

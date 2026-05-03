@@ -40,6 +40,7 @@ class SurrogateModel:
         self._y_accuracy: list[float] = []
         self._y_runtime: list[float] = []
         self._y_cost: list[float] = []
+        self._y_accuracy_std: list[float] = []
         self._is_trained: bool = False
         self._surrogate_eval_count: int = 0
 
@@ -53,12 +54,14 @@ class SurrogateModel:
         self._y_accuracy = []
         self._y_runtime = []
         self._y_cost = []
+        self._y_accuracy_std = []
 
         for ind in individuals:
             self._X.append(self._config_to_features(ind.config))
             self._y_accuracy.append(ind.accuracy)
             self._y_runtime.append(ind.runtime)
             self._y_cost.append(ind.cost)
+            self._y_accuracy_std.append(ind.accuracy_std)
 
         self._fit()
 
@@ -68,6 +71,7 @@ class SurrogateModel:
             self._y_accuracy.append(ind.accuracy)
             self._y_runtime.append(ind.runtime)
             self._y_cost.append(ind.cost)
+            self._y_accuracy_std.append(ind.accuracy_std)
 
         self._fit()
 
@@ -136,7 +140,15 @@ class SurrogateModel:
         self._rf_runtime.set_params(min_impurity_decrease=t_run)
         self._rf_cost.set_params(min_impurity_decrease=t_cost)
 
-        self._rf_accuracy.fit(X, y_acc)
+        # Sample weights for accuracy: inverse variance from measured std across
+        # repeated real runs. Points with higher noise are trusted less during
+        # training, so the forest fits more reliably to stable observations.
+        # Floor at 1e-4 prevents zero-std points from dominating completely.
+        acc_std_arr = np.maximum(np.array(self._y_accuracy_std), 1e-4)
+        acc_weights = 1.0 / (acc_std_arr ** 2)
+        acc_weights /= acc_weights.mean()  # normalise so overall scale is comparable
+
+        self._rf_accuracy.fit(X, y_acc, sample_weight=acc_weights)
         self._rf_runtime.fit(X, y_run_t)
         self._rf_cost.fit(X, y_cost_t)
         self._is_trained = True

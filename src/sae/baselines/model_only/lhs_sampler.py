@@ -91,7 +91,7 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int):
     rows = []
     for config in configurations:
         feasible = config.compute_feasibility()
-        accuracy, runtime, cost, _, _, _ = real_run_median(config, fe_start=0)
+        accuracy, runtime, cost, _, _, _, accuracy_std = real_run_median(config, fe_start=0)
 
         rows.append({
             "num_inference_steps": config.get_num_inference_steps(),
@@ -113,6 +113,7 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int):
             "accuracy": accuracy if feasible else None,
             "runtime": runtime if feasible else None,
             "cost": cost if feasible else None,
+            "accuracy_std": accuracy_std if feasible else None,
         })
 
     LHS_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "data"

@@ -18,18 +18,21 @@ class Individual:
     accuracy: float = 0.0
     runtime: float = 0.0
     cost: float = 0.0
+    accuracy_std: float = 0.0
 
     def __init__(
         self,
         config: ConfigurationSet,
         accuracy: float = 0.0,
         runtime: float = 0.0,
-        cost: float = 0.0
+        cost: float = 0.0,
+        accuracy_std: float = 0.0,
     ):
         self.config = config
         self.accuracy = accuracy
         self.runtime = runtime
         self.cost = cost
+        self.accuracy_std = accuracy_std
 
 
 class GenerationManager:
