@@ -1,5 +1,17 @@
-STACK_NAME: str = "ThesisPipelineStack"
+STACK_NAME: str = "Salvucci102307084Stack"
 RESULTS_BUCKET_NAME: str = "thesis-pipeline-results"
+
+# AZ_SUBNETS = [
+#     ("A", "eu-central-1a", "10.0.1.0/24"),
+#     ("B", "eu-central-1b", "10.0.2.0/24"),
+#     ("C", "eu-central-1c", "10.0.3.0/24"),
+# ]
+
+AZ_SUBNETS = [
+    ("A", "us-east-1a", "10.0.1.0/24"),
+    ("B", "us-east-1b", "10.0.2.0/24"),
+    ("C", "us-east-1c", "10.0.3.0/24"),
+]
 
 ROOT_VOLUME_SIZE=30
 

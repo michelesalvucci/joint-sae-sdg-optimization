@@ -232,7 +232,7 @@ def handler(event, context):
 
     if action == "measure_filesystem_dataset":
         category = event["category"]
-        tag_key = os.environ.get("TAG_KEY", "ConfigEncoded")
+        tag_key = os.environ.get("TAG_KEY", "102307084ConfigEncoded")
         tag_value = os.environ["TAG_VALUE"]
         evaluator_node_role = os.environ.get("EVALUATOR_NODE_ROLE", "evaluator")
         data_mount_path = os.environ.get("DATA_MOUNT_PATH", "/mnt/data")
@@ -262,7 +262,7 @@ def handler(event, context):
         raise ValueError(f"Unsupported action: {action}")
 
     category = event["category"]
-    tag_key = os.environ.get("TAG_KEY", "ConfigEncoded")
+    tag_key = os.environ.get("TAG_KEY", "102307084sConfigEncoded")
     tag_value = os.environ["TAG_VALUE"]
     generator_node_role = os.environ.get("GENERATOR_NODE_ROLE", "generator")
     evaluator_node_role = os.environ.get("EVALUATOR_NODE_ROLE", "evaluator")

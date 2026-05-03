@@ -81,7 +81,7 @@ def _delete_ebs_volumes(cost_tag_value: str) -> list[str]:
         response = ec2.describe_volumes(
             Filters=[
                 {
-                    "Name": "tag:ConfigEncoded",
+                    "Name": "tag:102307084ConfigEncoded",
                     "Values": [cost_tag_value]
                 }
             ]
@@ -126,7 +126,7 @@ def _delete_efs_filesystems(cost_tag_value: str) -> list[str]:
                     tags_response = efs.list_tags_for_resource(ResourceId=fs_id)
                     tags = {tag["Key"]: tag["Value"] for tag in tags_response.get("Tags", [])}
                     
-                    if tags.get("ConfigEncoded") == cost_tag_value:
+                    if tags.get("102307084ConfigEncoded") == cost_tag_value:
                         # Delete mount targets first
                         mount_targets = efs.describe_mount_targets(FileSystemId=fs_id)
                         for mount_target in mount_targets.get("MountTargets", []):

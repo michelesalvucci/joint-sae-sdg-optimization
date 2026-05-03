@@ -53,6 +53,7 @@ def build_state_machine_definition(
             "Type": "spread",
             "Field": "instanceId",
         }],
+        "PropagateTags": "TASK_DEFINITION",
         "Overrides": {
             "ContainerOverrides": [
                 {
@@ -77,6 +78,7 @@ def build_state_machine_definition(
             "CapacityProvider": evaluator_capacity_provider_name,
             "Weight": 1,
         }],
+        "PropagateTags": "TASK_DEFINITION",
         "Overrides": {
             "ContainerOverrides": [{
                 "Name": "evaluator",

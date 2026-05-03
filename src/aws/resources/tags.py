@@ -5,15 +5,15 @@ sys.path.append(str(Path(__file__).parent.parent))
 from entity.configuration_set_aws import ConfigurationSetAWS
 
 
-def generate_cost_tags(config: ConfigurationSetAWS) -> list[dict[str, str]]:
-    cost_tag_key   = "ConfigEncoded"
+def get_cost_tags(config: ConfigurationSetAWS) -> list[dict[str, str]]:
+    cost_tag_key   = "102307084ConfigEncoded"
     cost_tag_value = config.encode()
     return [
         {"Key": cost_tag_key, "Value": cost_tag_value},
     ]
 
 
-def generate_iu_tags() -> list[dict[str, str]]:
+def get_iu_tags() -> list[dict[str, str]]:
     return [
         {"Key": "iu:environment", "Value": "sandbox"},
         {"Key": "iu:application", "Value": "study-research"},
