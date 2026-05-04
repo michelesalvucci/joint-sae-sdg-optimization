@@ -85,16 +85,20 @@ def handler(event, context):
     efs_transfer_write_cost = 0.0
     efs_read_gb = 0.0
     efs_write_gb = 0.0
+    s3_get_count = 0
+    s3_put_count = 0
+    s3_list_count = 0
     if storage_type == "S3":
         # Approximate storage billing window with active pipeline phases.
         storage_cost = storage_gb_month * dataset_size_gb * run_fraction_of_month
 
         # PUT requests: generator uploads exactly 2 objects per image (synthetic PNG + label TXT).
         _task_assignments = event.get("task_assignments", [])
-        s3_get_count, s3_put_count = _estimate_s3_counts(_task_assignments)
+        s3_get_count, s3_put_count, s3_list_count = _estimate_s3_counts(_task_assignments)
 
-        storage_cost += s3_get_count  * 0.0000004   # $0.0004 per 1000 GET
-        storage_cost += s3_put_count  * 0.000005     # $0.005  per 1000 PUT
+        storage_cost += s3_get_count  * 0.0000004   # $0.0004 per 1000 GET/HEAD (Tier 2)
+        storage_cost += s3_put_count  * 0.000005     # $0.005  per 1000 PUT  (Tier 1)
+        storage_cost += s3_list_count * 0.000005     # $0.005  per 1000 LIST (Tier 1)
     elif storage_type == "EBS":
         ebs_volume_hours = storage_active_hours
         storage_cost = storage_gb_month * ebs_provisioned_gb * (ebs_volume_hours / 730.0)
@@ -150,6 +154,11 @@ def handler(event, context):
         "spot_retries":            spot_retries,
         "evaluator_spot_retries":  evaluator_spot_retries,
         "interruption_timestamps": interruption_timestamps,
+        "s3_requests": {
+            "__get_head_count": s3_get_count,
+            "__put_count":      s3_put_count,
+            "__list_count":     s3_list_count,
+        },
         "costs": {
             "__generator_compute_usd":           round(generator_compute_cost, 6),
             "__evaluator_compute_usd":           round(evaluator_compute_cost, 6),
@@ -170,6 +179,9 @@ def handler(event, context):
             "A 90-second shutdown grace period is added to both generator and evaluator runtimes. "
             "Storage billing windows are approximated with generator_seconds + evaluator_seconds. "
             "Root EBS (gp3) is billed separately per-node over generator/evaluator active windows. "
+            "S3 request costs use amplification factors calibrated from Cost Explorer: "
+            "Tier-2 (GET/HEAD) = 2.10x, Tier-1 (LIST) = 1.09x per logical filesystem read; "
+            "LIST requests (12.5x more expensive than GET) dominate the S3 request bill. "
             f"Spot rate = On-Demand × 0.72."
         ),
     }
@@ -186,25 +198,33 @@ def handler(event, context):
     return result
 
 
-def _estimate_s3_counts(task_assignments) -> tuple[int, int]:
+def _estimate_s3_counts(task_assignments) -> tuple[int, int, int]:
     _total_images = sum(t.get("images_to_generate", 0) for t in task_assignments)
     s3_put_count = _total_images * 2
 
-    # GET requests: evaluator accesses the dataset via mount-s3, which issues
-    # ~3.5 S3 GETs per logical filesystem read (metadata, existence check, read,
-    # cache revalidation). Empirically verified at ~321k requests for 500 images / 100 epochs.
+    # mount-s3 issues a mix of Tier-2 (GET, HEAD) and Tier-1 (LIST / ListObjectsV2)
+    # requests per logical filesystem read.  Amplification factors are calibrated from
+    # Cost Explorer: 500 images × 100 epochs produced $0.64 in observed S3 request
+    # costs (~321k total API calls).  Solving the two-tier cost equation gives:
+    #   Tier-2 (GET + HEAD): 2.10 requests per logical read   → $0.0004 / 1 000
+    #   Tier-1 (LIST):       1.09 requests per logical read   → $0.005  / 1 000
+    # LIST requests are 12.5x more expensive than GET/HEAD and dominate the bill
+    # because mount-s3 issues ListObjectsV2 calls for path resolution and directory
+    # traversal in addition to the explicit HeadObject / GetObject per file open.
     # Formula covers: train images × epochs × 2 files, val images × (epochs+1) × 2 files,
     # FID reads (capped at _FID_MAX_SAMPLES=1000).
-    _S3_MOUNT_AMPLIFICATION = 3.5
+    _S3_TIER2_AMPLIFICATION = 2.10   # GET + HEAD per logical filesystem read
+    _S3_TIER1_AMPLIFICATION = 1.09   # LIST (ListObjectsV2) per logical filesystem read
     _VAL_FRACTION = 0.2
     _TRAIN_EPOCHS = 100
     _train_count = int(_total_images * (1 - _VAL_FRACTION))
     _val_count = _total_images - _train_count
-    s3_get_count = int(
-        (_train_count * _TRAIN_EPOCHS * 2
-            + _val_count * (_TRAIN_EPOCHS + 1) * 2
-            + min(_total_images, 1000))
-        * _S3_MOUNT_AMPLIFICATION
+    _logical_reads = int(
+        _train_count * _TRAIN_EPOCHS * 2
+        + _val_count * (_TRAIN_EPOCHS + 1) * 2
+        + min(_total_images, 1000)
     )
+    s3_get_count  = int(_logical_reads * _S3_TIER2_AMPLIFICATION)
+    s3_list_count = int(_logical_reads * _S3_TIER1_AMPLIFICATION)
 
-    return s3_get_count, s3_put_count
+    return s3_get_count, s3_put_count, s3_list_count
