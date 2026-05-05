@@ -37,9 +37,14 @@ class ConfigurationSetAWS(ConfigurationSet):
         "g4dn.12xlarge": 196608
     }
 
+    # _VCPU_CONTRAINTS = {
+    #     "On-Demand": {"g": 64, "p": 16},
+    #     "Spot":      {"g": 8, "p": 8},
+    # }
+
     _VCPU_CONTRAINTS = {
         "On-Demand": {"g": 64, "p": 16},
-        "Spot":      {"g": 8, "p": 8},
+        "Spot":      {"g": 48, "p": 16},
     }
 
     _PRICING_STRATEGY_STR_TO_IDX: dict[str, int] = {

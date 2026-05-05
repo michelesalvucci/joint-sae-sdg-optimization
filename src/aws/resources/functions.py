@@ -354,6 +354,7 @@ def config_to_storage_orchestrator_function(resources: dict, config: Configurati
                 "Condition": {
                     "StringEquals": {
                         "aws:ResourceTag/NodeRole": ["generator", "evaluator"],
+                        "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization",
                     },
                 },
             },
@@ -367,6 +368,7 @@ def config_to_storage_orchestrator_function(resources: dict, config: Configurati
                 "Condition": {
                     "StringEquals": {
                         "aws:ResourceTag/NodeRole": "generator",
+                        "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization",
                     },
                 },
             },
@@ -377,6 +379,7 @@ def config_to_storage_orchestrator_function(resources: dict, config: Configurati
                 "Condition": {
                     "StringEquals": {
                         "aws:ResourceTag/NodeRole": ["generator", "evaluator"],
+                        "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization",
                     },
                 },
             },
@@ -387,6 +390,20 @@ def config_to_storage_orchestrator_function(resources: dict, config: Configurati
                 "Condition": {
                     "StringEquals": {
                         "aws:ResourceTag/NodeRole": "generator",
+                        "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization",
+                    },
+                },
+            },
+            {
+                "Effect": "Allow",
+                "Action": ["ec2:ModifyInstanceAttribute"],
+                "Resource": [
+                    {"Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"},
+                    {"Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*"},
+                ],
+                "Condition": {
+                    "StringEquals": {
+                        "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization",
                     },
                 },
             },

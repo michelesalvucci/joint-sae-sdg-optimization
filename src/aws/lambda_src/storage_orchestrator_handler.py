@@ -299,6 +299,13 @@ def handler(event, context):
     )
     ec2.get_waiter("volume_in_use").wait(VolumeIds=[volume_id])
     _ensure_volume_attached_to_instance(volume_id=volume_id, instance_id=evaluator_instance_id)
+    ec2.modify_instance_attribute(
+        InstanceId=evaluator_instance_id,
+        BlockDeviceMappings=[{
+            "DeviceName": data_device_name,
+            "Ebs": {"VolumeId": volume_id, "DeleteOnTermination": True},
+        }],
+    )
     _mount_attached_volume_on_path(
         evaluator_instance_id=evaluator_instance_id,
         source_volume_id=volume_id,

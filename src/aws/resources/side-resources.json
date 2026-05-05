@@ -1,0 +1,132 @@
+{
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description": "Side resources for joint-sae-sdg-optimization: S3 results bucket and ECR private repositories (synthetic-dataset-generator, synthetic-dataset-evaluator).",
+    "Resources": {
+        "ResultsBucket": {
+            "Type": "AWS::S3::Bucket",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+                "BucketName": "Salvucci-102307084-pipeline-results",
+                "BucketEncryption": {
+                    "ServerSideEncryptionConfiguration": [
+                        {
+                            "ServerSideEncryptionByDefault": {
+                                "SSEAlgorithm": "AES256"
+                            }
+                        }
+                    ]
+                },
+                "PublicAccessBlockConfiguration": {
+                    "BlockPublicAcls": true,
+                    "BlockPublicPolicy": true,
+                    "IgnorePublicAcls": true,
+                    "RestrictPublicBuckets": true
+                },
+                "VersioningConfiguration": {
+                    "Status": "Suspended"
+                },
+                "Tags": [
+                    {"Key": "iu:environment",           "Value": "sandbox"},
+                    {"Key": "iu:application",           "Value": "study-research"},
+                    {"Key": "iu:team",                  "Value": "study-research"},
+                    {"Key": "iu:project",               "Value": "joint-sae-sdg-optimization"},
+                    {"Key": "iu:platform",              "Value": "aws"},
+                    {"Key": "iu:region",                "Value": "eu-central-1"},
+                    {"Key": "iu:git-repo",              "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"},
+                    {"Key": "iu:stack",                 "Value": "python"},
+                    {"Key": "iu:cost-center",           "Value": "CC10640"},
+                    {"Key": "iu:cost-allocation-type",  "Value": "direct"},
+                    {"Key": "iu:classification",        "Value": "internal"},
+                    {"Key": "iu:managed-by",            "Value": "cloudformation"},
+                    {"Key": "iu:status",                "Value": "temporary"},
+                    {"Key": "iu:owner",                 "Value": "tianxiang.lu@iu.org"},
+                    {"Key": "iu:cluster",               "Value": "program_management"}
+                ]
+            }
+        },
+        "SyntheticDatasetGeneratorRepository": {
+            "Type": "AWS::ECR::Repository",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+                "RepositoryName": "Salvucci-102307084-synthetic-dataset-generator",
+                "ImageTagMutability": "MUTABLE",
+                "ImageScanningConfiguration": {
+                    "ScanOnPush": true
+                },
+                "LifecyclePolicy": {
+                    "LifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"description\":\"Retain last 3 images\",\"selection\":{\"tagStatus\":\"any\",\"countType\":\"imageCountMoreThan\",\"countNumber\":3},\"action\":{\"type\":\"expire\"}}]}"
+                },
+                "Tags": [
+                    {"Key": "iu:environment",           "Value": "sandbox"},
+                    {"Key": "iu:application",           "Value": "study-research"},
+                    {"Key": "iu:team",                  "Value": "study-research"},
+                    {"Key": "iu:project",               "Value": "joint-sae-sdg-optimization"},
+                    {"Key": "iu:platform",              "Value": "aws"},
+                    {"Key": "iu:region",                "Value": "eu-central-1"},
+                    {"Key": "iu:git-repo",              "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"},
+                    {"Key": "iu:stack",                 "Value": "python"},
+                    {"Key": "iu:cost-center",           "Value": "CC10640"},
+                    {"Key": "iu:cost-allocation-type",  "Value": "direct"},
+                    {"Key": "iu:classification",        "Value": "internal"},
+                    {"Key": "iu:managed-by",            "Value": "cloudformation"},
+                    {"Key": "iu:status",                "Value": "temporary"},
+                    {"Key": "iu:owner",                 "Value": "tianxiang.lu@iu.org"},
+                    {"Key": "iu:cluster",               "Value": "program_management"}
+                ]
+            }
+        },
+        "SyntheticDatasetEvaluatorRepository": {
+            "Type": "AWS::ECR::Repository",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+                "RepositoryName": "Salvucci-102307084-synthetic-dataset-evaluator",
+                "ImageTagMutability": "MUTABLE",
+                "ImageScanningConfiguration": {
+                    "ScanOnPush": true
+                },
+                "LifecyclePolicy": {
+                    "LifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"description\":\"Retain last 3 images\",\"selection\":{\"tagStatus\":\"any\",\"countType\":\"imageCountMoreThan\",\"countNumber\":3},\"action\":{\"type\":\"expire\"}}]}"
+                },
+                "Tags": [
+                    {"Key": "iu:environment",           "Value": "sandbox"},
+                    {"Key": "iu:application",           "Value": "study-research"},
+                    {"Key": "iu:team",                  "Value": "study-research"},
+                    {"Key": "iu:project",               "Value": "joint-sae-sdg-optimization"},
+                    {"Key": "iu:platform",              "Value": "aws"},
+                    {"Key": "iu:region",                "Value": "eu-central-1"},
+                    {"Key": "iu:git-repo",              "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"},
+                    {"Key": "iu:stack",                 "Value": "python"},
+                    {"Key": "iu:cost-center",           "Value": "CC10640"},
+                    {"Key": "iu:cost-allocation-type",  "Value": "direct"},
+                    {"Key": "iu:classification",        "Value": "internal"},
+                    {"Key": "iu:managed-by",            "Value": "cloudformation"},
+                    {"Key": "iu:status",                "Value": "temporary"},
+                    {"Key": "iu:owner",                 "Value": "tianxiang.lu@iu.org"},
+                    {"Key": "iu:cluster",               "Value": "program_management"}
+                ]
+            }
+        }
+    },
+    "Outputs": {
+        "ResultsBucketName": {
+            "Description": "Name of the S3 results bucket (use as ResultsBucketName parameter in the pipeline stack).",
+            "Value": {"Ref": "ResultsBucket"},
+            "Export": {"Name": "SideResources-ResultsBucketName"}
+        },
+        "ResultsBucketArn": {
+            "Description": "ARN of the S3 results bucket.",
+            "Value": {"Fn::GetAtt": ["ResultsBucket", "Arn"]},
+            "Export": {"Name": "SideResources-ResultsBucketArn"}
+        },
+        "GeneratorRepositoryUri": {
+            "Description": "Full URI of the synthetic-dataset-generator ECR repository.",
+            "Value": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/synthetic-dataset-generator"},
+            "Export": {"Name": "SideResources-GeneratorRepositoryUri"}
+        },
+        "EvaluatorRepositoryUri": {
+            "Description": "Full URI of the synthetic-dataset-evaluator ECR repository.",
+            "Value": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/synthetic-dataset-evaluator"},
+            "Export": {"Name": "SideResources-EvaluatorRepositoryUri"}
+        }
+    }
+}

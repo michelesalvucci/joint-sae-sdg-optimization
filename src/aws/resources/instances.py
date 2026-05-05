@@ -1,4 +1,3 @@
-import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -16,14 +15,47 @@ def config_to_instances(resources: dict, config: ConfigurationSetAWS,
     storage_perf: str,
     generator_instance_count: int,
     trainer_instance_count: int,
+    ecr_repository_arns: list[str],
 ) -> dict:
-
     ec2_managed_policies = [
-        "arn:aws:iam::aws:policy/service-role/AmazonEC2ContainerServiceforEC2Role",
         "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
     ]
     # Scoped inline policies for the EC2 instance role (no broad managed policies).
-    ec2_instance_policies: list[dict] = []
+    ec2_instance_policies: list[dict] = [{
+        "PolicyName": "ECSAgentAccess",
+        "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Action": [
+                        "ecs:CreateCluster",
+                        "ecs:DeregisterContainerInstance",
+                        "ecs:DiscoverPollEndpoint",
+                        "ecs:Poll",
+                        "ecs:RegisterContainerInstance",
+                        "ecs:StartTelemetrySession",
+                        "ecs:Submit*",
+                    ],
+                    "Resource": "*",
+                },
+                {
+                    "Effect": "Allow",
+                    "Action": ["ecr:GetAuthorizationToken"],
+                    "Resource": "*",
+                },
+                {
+                    "Effect": "Allow",
+                    "Action": [
+                        "ecr:BatchCheckLayerAvailability",
+                        "ecr:BatchGetImage",
+                        "ecr:GetDownloadUrlForLayer",
+                    ],
+                    "Resource": ecr_repository_arns,
+                },
+            ],
+        },
+    }]
     if storage_type == "S3":
         ec2_instance_policies.append({
             "PolicyName": "DataBucketAccess",
@@ -39,6 +71,22 @@ def config_to_instances(resources: dict, config: ConfigurationSetAWS,
                 }],
             },
         })
+
+    # Results bucket
+    ec2_instance_policies.append({
+        "PolicyName": "ResultsBucketAccess",
+        "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket", "s3:DeleteObject"],
+                "Resource": [
+                    {"Fn::Sub": "arn:aws:s3:::${ResultsBucketName}"},
+                    {"Fn::Sub": "arn:aws:s3:::${ResultsBucketName}/*"},
+                ],
+            }],
+        },
+    })
 
     resources["EC2InstanceRole"] = {
         "Type": "AWS::IAM::Role",

@@ -17,6 +17,14 @@ from aws.resources.instances import config_to_instances
 from entity.configuration_set_aws import ConfigurationSetAWS
 
 
+def _ecr_repo_arn_from_image(image_uri: str) -> str:
+    """Derive the ECR repository ARN from a full image URI at template-generation time."""
+    registry, path_with_ref = image_uri.split("/", 1)
+    repo_name = path_with_ref.split(":")[0].split("@")[0]
+    account = registry.split(".")[0]
+    region = registry.split(".")[3]
+    return f"arn:aws:ecr:{region}:{account}:repository/{repo_name}"
+
 
 def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 157, evaluator_seed: int = 42) -> dict[str, Any]:
     pricing_strategy = config.get_pricing_strategy()
@@ -84,7 +92,11 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
     generator_capacity_provider_name = f"{STACK_NAME}-generator-cp"
     evaluator_capacity_provider_name = f"{STACK_NAME}-trainer-evaluator-cp"
 
-    resources = config_to_instances(resources, config, storage_type, storage_perf, generator_instance_count, trainer_instance_count)
+    ecr_repository_arns = [
+        _ecr_repo_arn_from_image(GENERATOR_IMAGE),
+        _ecr_repo_arn_from_image(EVALUATOR_IMAGE),
+    ]
+    resources = config_to_instances(resources, config, storage_type, storage_perf, generator_instance_count, trainer_instance_count, ecr_repository_arns)
 
     # ================================================================ #
     #  Storage resources                                                 #
@@ -94,9 +106,10 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
     # ================================================================ #
     #  ECS Cluster
     # ================================================================ #
-    resources = config_to_cluster(resources, config, 
+    resources = config_to_cluster(resources, config,
                                   generator_capacity_provider_name, evaluator_capacity_provider_name, storage_type, parallelism,
-                                  generator_seed, evaluator_seed
+                                  generator_seed, evaluator_seed,
+                                  ecr_repository_arns
                                   )
 
     # ================================================================ #

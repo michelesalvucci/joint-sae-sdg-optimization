@@ -1,5 +1,4 @@
-import math
-import sys, os
+import sys
 from pathlib import Path
 
 from aws.constants import AZ_SUBNETS, STACK_NAME
@@ -18,7 +17,8 @@ def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type
             "Tags": [{"Key": "Name", "Value": f"{STACK_NAME}-vpc"}] + get_cost_tags(config) + get_iu_tags(),
         },
     }
-    # One subnet per AZ so the ASG can pick whichever AZ has capacity.
+
+    # ─── Subnets (EC2/ECS worker tier – outbound via IGW) ───────────
     for _az_suffix, _az_name, _az_cidr in AZ_SUBNETS:
         resources[f"PipelineSubnet{_az_suffix}"] = {
             "Type": "AWS::EC2::Subnet",
@@ -30,6 +30,8 @@ def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type
                 "Tags": [{"Key": "Name", "Value": f"{STACK_NAME}-subnet-{_az_name}"}] + get_cost_tags(config) + get_iu_tags(),
             },
         }
+
+    # ─── Internet Gateway ────────────────────────────────────────────
     resources["InternetGateway"] = {
         "Type": "AWS::EC2::InternetGateway",
         "Properties": {
@@ -43,14 +45,16 @@ def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type
             "InternetGatewayId": {"Ref": "InternetGateway"},
         },
     }
+
+    # ─── Route table (subnets → IGW) ────────────────────────────────
     resources["RouteTable"] = {
         "Type": "AWS::EC2::RouteTable",
         "Properties": {
             "VpcId": {"Ref": "PipelineVPC"},
-            "Tags": get_cost_tags(config) + get_iu_tags(),
+            "Tags": [{"Key": "Name", "Value": f"{STACK_NAME}-rt"}] + get_cost_tags(config) + get_iu_tags(),
         },
     }
-    resources["PublicRoute"] = {
+    resources["DefaultRoute"] = {
         "Type": "AWS::EC2::Route",
         "DependsOn": "AttachGateway",
         "Properties": {
@@ -67,15 +71,36 @@ def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type
                 "RouteTableId": {"Ref": "RouteTable"},
             },
         }
+
+    # ─── Security Group ──────────────────────────────────────────────
+    # No inbound rules from internet – instances are reachable only via SSM.
+    # Egress: HTTPS to internet (ECR, ECS, CloudWatch, SSM),
+    # plus NFS to VPC when EFS is the storage backend.
+    sg_egress: list[dict] = [
+        {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "0.0.0.0/0",
+            "Description": "HTTPS to internet (ECR, ECS, CloudWatch, SSM)",
+        },
+    ]
+    if storage_type == "EFS":
+        sg_egress.append({
+            "IpProtocol": "tcp",
+            "FromPort": 2049,
+            "ToPort": 2049,
+            "CidrIp": "10.0.0.0/16",
+            "Description": "NFS to EFS mount targets within VPC",
+        })
+
     resources["SecurityGroup"] = {
         "Type": "AWS::EC2::SecurityGroup",
         "Properties": {
-            "GroupDescription": "Pipeline SG - egress only",
+            "GroupDescription": "Pipeline SG - no inbound from internet, HTTPS egress only",
             "VpcId": {"Ref": "PipelineVPC"},
-            "SecurityGroupEgress": [{
-                "IpProtocol": "-1",
-                "CidrIp": "0.0.0.0/0",
-            }],
+            "SecurityGroupIngress": [],
+            "SecurityGroupEgress": sg_egress,
             "Tags": get_cost_tags(config) + get_iu_tags(),
         },
     }
@@ -92,22 +117,7 @@ def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type
             },
         }
 
-    # ================================================================ #
-    #  VPC Endpoints (private connectivity – no IGW/NAT required)        #
-    # ================================================================ #
-    # Allow HTTPS from instances to interface endpoint ENIs (same SG).
-    resources["VPCEndpointHTTPSIngress"] = {
-        "Type": "AWS::EC2::SecurityGroupIngress",
-        "Properties": {
-            "GroupId": {"Ref": "SecurityGroup"},
-            "IpProtocol": "tcp",
-            "FromPort": 443,
-            "ToPort": 443,
-            "SourceSecurityGroupId": {"Ref": "SecurityGroup"},
-            "Description": "Allow HTTPS from instances to VPC interface endpoint ENIs",
-        },
-    }
-    # S3 Gateway endpoint (free): required for ECR image-layer pulls and S3 storage.
+    # ─── S3 Gateway Endpoint (free – associated with route table) ────
     resources["S3GatewayEndpoint"] = {
         "Type": "AWS::EC2::VPCEndpoint",
         "Properties": {
@@ -118,30 +128,5 @@ def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type
             "Tags": get_cost_tags(config) + get_iu_tags(),
         },
     }
-    # Interface endpoints: ECS agent registration, ECR image pulls,
-    # CloudWatch Logs (log driver), and SSM (AmazonSSMManagedInstanceCore).
-    for _endpoint_res, _svc_suffix in [
-        ("ECSEndpoint",         "ecs"),
-        ("ECSAgentEndpoint",    "ecs-agent"),
-        ("ECSTelemEndpoint",    "ecs-telemetry"),
-        ("ECRApiEndpoint",      "ecr.api"),
-        ("ECRDkrEndpoint",      "ecr.dkr"),
-        ("LogsEndpoint",        "logs"),
-        ("SSMEndpoint",         "ssm"),
-        ("SSMMessagesEndpoint", "ssmmessages"),
-        ("EC2MessagesEndpoint", "ec2messages"),
-    ]:
-        resources[_endpoint_res] = {
-            "Type": "AWS::EC2::VPCEndpoint",
-            "Properties": {
-                "VpcId": {"Ref": "PipelineVPC"},
-                "ServiceName": {"Fn::Sub": f"com.amazonaws.${{AWS::Region}}.{_svc_suffix}"},
-                "VpcEndpointType": "Interface",
-                "SubnetIds": [{"Ref": f"PipelineSubnet{s}"} for s in ("A", "B", "C")],
-                "SecurityGroupIds": [{"Ref": "SecurityGroup"}],
-                "PrivateDnsEnabled": True,
-                "Tags": get_cost_tags(config) + get_iu_tags(),
-            },
-        }
 
     return resources

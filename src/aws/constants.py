@@ -1,4 +1,4 @@
-STACK_NAME: str = "Salvucci102307084Stack"
+STACK_NAME: str = "Salvucci-102307084-Stack"
 RESULTS_BUCKET_NAME: str = "thesis-pipeline-results"
 
 # AZ_SUBNETS = [

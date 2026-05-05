@@ -14,7 +14,8 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
     storage_type: str,
     parallelism: dict[str, int],
     generator_seed: int,
-    evaluator_seed: int
+    evaluator_seed: int,
+    ecr_repository_arns: list[str],
 ) -> dict:
     cost_tags = get_cost_tags(config)
     iu_tags = get_iu_tags()
@@ -188,9 +189,44 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
                     "Action": "sts:AssumeRole",
                 }],
             },
-            "ManagedPolicyArns": [
-                "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
-            ],
+            "Policies": [{
+                "PolicyName": "TaskExecutionAccess",
+                "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Action": ["ecr:GetAuthorizationToken"],
+                            "Resource": "*",
+                        },
+                        {
+                            "Effect": "Allow",
+                            "Action": [
+                                "ecr:BatchCheckLayerAvailability",
+                                "ecr:BatchGetImage",
+                                "ecr:GetDownloadUrlForLayer",
+                            ],
+                            "Resource": ecr_repository_arns,
+                        },
+                        {
+                            "Effect": "Allow",
+                            "Action": [
+                                "logs:CreateLogStream",
+                                "logs:PutLogEvents",
+                            ],
+                            "Resource": [
+                                {"Fn::GetAtt": ["LogGroup", "Arn"]},
+                                {
+                                    "Fn::Sub": [
+                                        "${LogGroupArn}:*",
+                                        {"LogGroupArn": {"Fn::GetAtt": ["LogGroup", "Arn"]}},
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            }],
             "Tags": cost_tags + iu_tags,
         },
     }
