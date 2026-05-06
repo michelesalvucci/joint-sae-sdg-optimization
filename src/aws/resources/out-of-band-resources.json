@@ -1,6 +1,6 @@
 {
     "AWSTemplateFormatVersion": "2010-09-09",
-    "Description": "Side resources for joint-sae-sdg-optimization: S3 results bucket and ECR private repositories (synthetic-dataset-generator, synthetic-dataset-evaluator).",
+    "Description": "Out-of-band resources for joint-sae-sdg-optimization: S3 results bucket and ECR private repositories (synthetic-dataset-generator, synthetic-dataset-evaluator).",
     "Resources": {
         "ResultsBucket": {
             "Type": "AWS::S3::Bucket",
@@ -48,7 +48,7 @@
             "Type": "AWS::ECR::Repository",
             "DeletionPolicy": "Retain",
             "Properties": {
-                "RepositoryName": "Salvucci-102307084-synthetic-dataset-generator",
+                "RepositoryName": "salvucci-102307084-synthetic-dataset-generator",
                 "ImageTagMutability": "MUTABLE",
                 "ImageScanningConfiguration": {
                     "ScanOnPush": true
@@ -79,7 +79,7 @@
             "Type": "AWS::ECR::Repository",
             "DeletionPolicy": "Retain",
             "Properties": {
-                "RepositoryName": "Salvucci-102307084-synthetic-dataset-evaluator",
+                "RepositoryName": "salvucci-102307084-synthetic-dataset-evaluator",
                 "ImageTagMutability": "MUTABLE",
                 "ImageScanningConfiguration": {
                     "ScanOnPush": true
@@ -111,22 +111,22 @@
         "ResultsBucketName": {
             "Description": "Name of the S3 results bucket (use as ResultsBucketName parameter in the pipeline stack).",
             "Value": {"Ref": "ResultsBucket"},
-            "Export": {"Name": "SideResources-ResultsBucketName"}
+            "Export": {"Name": "OutOfBandResources-ResultsBucketName"}
         },
         "ResultsBucketArn": {
             "Description": "ARN of the S3 results bucket.",
             "Value": {"Fn::GetAtt": ["ResultsBucket", "Arn"]},
-            "Export": {"Name": "SideResources-ResultsBucketArn"}
+            "Export": {"Name": "OutOfBandResources-ResultsBucketArn"}
         },
         "GeneratorRepositoryUri": {
             "Description": "Full URI of the synthetic-dataset-generator ECR repository.",
             "Value": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/synthetic-dataset-generator"},
-            "Export": {"Name": "SideResources-GeneratorRepositoryUri"}
+            "Export": {"Name": "OutOfBandResources-GeneratorRepositoryUri"}
         },
         "EvaluatorRepositoryUri": {
             "Description": "Full URI of the synthetic-dataset-evaluator ECR repository.",
             "Value": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/synthetic-dataset-evaluator"},
-            "Export": {"Name": "SideResources-EvaluatorRepositoryUri"}
+            "Export": {"Name": "OutOfBandResources-EvaluatorRepositoryUri"}
         }
     }
 }

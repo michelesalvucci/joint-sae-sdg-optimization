@@ -8,13 +8,12 @@ from typing import Any, Dict
 from entity.configuration_set_aws import ConfigurationSetAWS
 
 
-# On-demand hourly rates (USD/hr) – N. Virginia
+# On-demand hourly rates (USD/hr) – eu-central-1
 INSTANCE_HOURLY_RATE: dict[str, float] = {
-    "g4dn.xlarge":  0.526,
-    "g4dn.4xlarge": 1.204,
-    "g5.xlarge":    1.006,
-    "g5.2xlarge":   1.212,
-    "g4dn.12xlarge": 3.912
+    "g4dn.xlarge":  0.658,
+    "g4dn.4xlarge": 1.505,
+    "g5.xlarge":    1.258,
+    "g4dn.12xlarge": 4.89
 }
 
 PRICING_COST_MULT: dict[str, float] = {
@@ -24,20 +23,20 @@ PRICING_COST_MULT: dict[str, float] = {
 
 # Storage cost per GB/month (used to normalise per-run cost)
 STORAGE_COST_GB_MONTH: dict[tuple[str, str], float] = {
-    ("S3",  "Standard"):    0.023,
-    ("EBS", "Standard"):    0.08,     # gp3
-    ("EBS", "Performance"): 0.125,    # io2
-    ("EFS", "Bursting"):    0.30,
+    ("S3",  "Standard"):    0.0245,
+    ("EBS", "Standard"):    0.0952,   # gp3
+    ("EBS", "Performance"): 0.1490,   # io2
+    ("EFS", "Bursting"):    0.3600,
 }
-S3_PUT_LIST_REQUEST_COST_PER_1000: float = 0.005
+S3_PUT_LIST_REQUEST_COST_PER_1000: float = 0.0054
 S3_GET_REQUEST_COST_PER_1000: float = 0.0004
-EFS_READ_COST_PER_GB: float = 0.03
-EFS_WRITE_COST_PER_GB: float = 0.06
+EFS_READ_COST_PER_GB: float = 0.04
+EFS_WRITE_COST_PER_GB: float = 0.07
 
-# io2: every provisioned IOPS is billed at $0.065/IOPS-month (no free baseline).
+# io2: every provisioned IOPS is billed at $0.149/IOPS-month (no free baseline).
 # gp3 is not relevant here because this codebase never provisions IOPS above the
-# free 3,000 baseline, so the incremental gp3 IOPS charge ($0.005/IOPS-month) is 0.
-EBS_IOPS_COST_PER_IOPS_MONTH: float = 0.065
+# free 3,000 baseline, so the incremental gp3 IOPS charge ($0.006/IOPS-month) is 0.
+EBS_IOPS_COST_PER_IOPS_MONTH: float = 0.149
 
 
 def compute_parallelism(config: ConfigurationSetAWS) -> dict[str, Any]:
