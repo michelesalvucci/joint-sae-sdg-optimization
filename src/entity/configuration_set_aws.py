@@ -8,15 +8,13 @@ class ConfigurationSetAWS(ConfigurationSet):
     _INSTANCE_TYPE_STR_TO_IDX: dict[str, int] = {
         "g4dn.xlarge":  0,
         "g4dn.4xlarge": 1,
-        "p3.2xlarge":   2,
-        "g5.xlarge":    3,
-        "g4dn.12xlarge": 4
+        "g5.xlarge":    2,
+        "g4dn.12xlarge": 3
     }
 
     _VCPU_PER_INSTANCE: dict[str, int] = {
         "g4dn.xlarge":  4,
         "g4dn.4xlarge": 16,
-        "p3.2xlarge":   8,
         "g5.xlarge":    4,
         "g4dn.12xlarge": 48
     }
@@ -24,7 +22,6 @@ class ConfigurationSetAWS(ConfigurationSet):
     _GPU_PER_INSTANCE: dict[str, int] = {
         "g4dn.xlarge":  1,
         "g4dn.4xlarge": 1,
-        "p3.2xlarge":   1,
         "g5.xlarge":    1,
         "g4dn.12xlarge": 4
     }
@@ -32,7 +29,6 @@ class ConfigurationSetAWS(ConfigurationSet):
     _MEM_MB_PER_INSTANCE: dict[str, int] = {
         "g4dn.xlarge":  16384,
         "g4dn.4xlarge": 65536,
-        "p3.2xlarge":   62464,
         "g5.xlarge":    16384,
         "g4dn.12xlarge": 196608
     }
@@ -85,6 +81,24 @@ class ConfigurationSetAWS(ConfigurationSet):
         )
 
     @override
+    def violate_compute_constraint(self) -> float:
+        vcpu_violation = 0
+
+        requested_vcpus_gen = self._VCPU_PER_INSTANCE[self.get_generator_instance_type()] * self._compute_units
+        available_vcpus_gen = self._VCPU_CONTRAINTS[self.get_pricing_strategy()]["g"]
+        vcpu_violation += max(0, requested_vcpus_gen - available_vcpus_gen)
+
+        requested_vcpus_eval = self._VCPU_PER_INSTANCE[self.get_evaluator_instance_type()]
+        available_vcpus_eval = self._VCPU_CONTRAINTS[self.get_pricing_strategy()]["g"]
+        vcpu_violation += max(0, requested_vcpus_eval - available_vcpus_eval)
+
+        if self.generator_and_evaluator_overlap():
+            requested_vcpus = requested_vcpus_gen + requested_vcpus_eval
+            vcpu_violation += max(0, requested_vcpus - available_vcpus_gen)
+ 
+        return vcpu_violation
+
+    @override
     def violate_storage_constraint(self) -> bool:
         return self._compute_units > 1 and self._storage_type in self._multi_instances_infeasible_storage_indices
 
@@ -92,5 +106,22 @@ class ConfigurationSetAWS(ConfigurationSet):
     def max_compute_violation(self) -> float:
         max_violation_gen = (self._VCPU_PER_INSTANCE["g4dn.12xlarge"] * max(self._compute_values)) - self._VCPU_CONTRAINTS["Spot"]["g"]
         max_violation_eval = self._VCPU_PER_INSTANCE["g4dn.12xlarge"] - self._VCPU_CONTRAINTS["Spot"]["g"]
+        max_violation_gen = max(0, max_violation_gen)
+        max_violation_eval = max(0, max_violation_eval)
         max_gross_violation = max_violation_gen + max_violation_eval
         return max_gross_violation
+    
+    @override
+    def generator_and_evaluator_overlap(self) -> bool:
+        # Storage type is EBS
+        return self._storage_type in {1, 2}
+    
+    @override
+    def max_requested_vcpus(self) -> int:
+        requested_vcpus_gen = self._VCPU_PER_INSTANCE[self.get_generator_instance_type()] * self._compute_units
+        requested_vcpus_eval = self._VCPU_PER_INSTANCE[self.get_evaluator_instance_type()]
+        if self.generator_and_evaluator_overlap():
+            return requested_vcpus_gen + requested_vcpus_eval
+        else:
+            return max(requested_vcpus_gen, requested_vcpus_eval)
+

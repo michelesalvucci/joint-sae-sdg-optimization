@@ -47,6 +47,11 @@ class ModelOnlyLhsSampler[T: ConfigurationSet]:
         for row_idx in range(n_samples):
             configurations.append(self._generate_configuration(snapped, row_idx))
 
+        # Print representation share
+        total_combinations = configurations[0].total_combinations()
+        configurations_size = len(configurations)
+        print(f"Representing {configurations_size/total_combinations*100:.2f}% of total combinations ({total_combinations}).")
+
         # Print count of feasibles
         feasible_count = sum(config.compute_feasibility() for config in configurations)
         print(f"Generated {n_samples} configurations, of which {feasible_count} are feasible.")

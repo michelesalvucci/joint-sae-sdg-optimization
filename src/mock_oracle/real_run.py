@@ -21,7 +21,6 @@ Prezzi calcolati su N. Virginia
 _INSTANCE_HOURLY_RATE: dict[str, float] = {
     "g4dn.xlarge":    0.526,    # 1× NVIDIA T4,   4  vCPU,  16 GB
     "g4dn.4xlarge":   1.204,    # 1× NVIDIA T4,  16  vCPU,  64 GB
-    "p3.2xlarge":     3.060,    # 1× NVIDIA V100, 8  vCPU,  61 GB
     "g5.xlarge":      1.006,    # 1× NVIDIA A10G, 4  vCPU,  16 GB
     "g4dn.12xlarge":  3.912,    # 4× NVIDIA T4,  48  vCPU, 192 GB
 }
@@ -30,7 +29,6 @@ _INSTANCE_HOURLY_RATE: dict[str, float] = {
 _INSTANCE_SPEED: dict[str, float] = {
     "g4dn.xlarge":   1.00,
     "g4dn.4xlarge":  1.35,   # same T4 + wider CPU/memory bus
-    "p3.2xlarge":    2.80,   # V100 ≈ 2.8× T4 on FP16 workloads
     "g5.xlarge":     2.10,   # A10G between T4 and V100
     "g4dn.12xlarge": 3.40,   # 4× T4 with NVLink — diminishing returns from synchronisation
 }
@@ -78,7 +76,6 @@ _STORAGE_THROUGHPUT: dict[tuple[str, str], float] = {
 _INSTANCE_DATA_APPETITE: dict[str, float] = {
     "g4dn.xlarge":   120.0,   # T4: moderate throughput
     "g4dn.4xlarge":  130.0,   # T4 + wider memory bus
-    "p3.2xlarge":    300.0,   # V100: high throughput
     "g5.xlarge":     200.0,   # A10G: mid-high throughput
     "g4dn.12xlarge": 480.0,   # 4× T4 aggregate: 4 × 120 MB/s
 }
@@ -129,7 +126,6 @@ def compute_cost(cfg: ConfigurationSet, runtime_seconds: float) -> float:
     instance_gpu_count = {
         "g4dn.xlarge":   1,
         "g4dn.4xlarge":  1,
-        "p3.2xlarge":    1,
         "g5.xlarge":     1,
         "g4dn.12xlarge": 4,
     }
@@ -414,7 +410,6 @@ def __real_run(
     vram_mult_by_instance = {
         "g4dn.xlarge":   1.22,   # T4 16 GB — moderate VRAM pressure at high res
         "g4dn.4xlarge":  1.18,   # T4 16 GB + wider bus
-        "p3.2xlarge":    1.08,   # V100 16 GB — generous VRAM
         "g5.xlarge":     1.10,   # A10G 24 GB — ample VRAM
         "g4dn.12xlarge": 1.12,   # 4× T4 16 GB each — tasks distributed, mild pressure
     }

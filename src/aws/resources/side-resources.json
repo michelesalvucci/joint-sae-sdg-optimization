@@ -6,7 +6,7 @@
             "Type": "AWS::S3::Bucket",
             "DeletionPolicy": "Retain",
             "Properties": {
-                "BucketName": "Salvucci-102307084-pipeline-results",
+                "BucketName": "salvucci-102307084-pipeline-results",
                 "BucketEncryption": {
                     "ServerSideEncryptionConfiguration": [
                         {

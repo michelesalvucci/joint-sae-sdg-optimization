@@ -12,7 +12,6 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 INSTANCE_HOURLY_RATE: dict[str, float] = {
     "g4dn.xlarge":  0.526,
     "g4dn.4xlarge": 1.204,
-    "p3.2xlarge":   3.060,
     "g5.xlarge":    1.006,
     "g5.2xlarge":   1.212,
     "g4dn.12xlarge": 3.912

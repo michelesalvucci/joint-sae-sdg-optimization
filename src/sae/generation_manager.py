@@ -175,7 +175,7 @@ class GenerationManager:
             Inspired on Algorithm 2 from Gu et al. 2022, p. 2705,
             but re-adapted to account for unmeasurable infeasibilities while avoiding death penalties to not distort Random Forest learning
 
-            P_0: 0.45 by default in Runarsson & Yao (2022), p. 292
+            P_0: 0.45 by default in Runarsson & Yao (2000), p. 292
         """
         T = list(tmp_population)
 

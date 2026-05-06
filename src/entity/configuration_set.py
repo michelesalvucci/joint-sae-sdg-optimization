@@ -19,8 +19,8 @@ class ConfigurationSet:
     _scheduler_values           = [0, 1, 2, 3]
     _num_generated_images_values = [100, 200, 500, 1000]
     # Cloud parameters
-    _generator_instance_type_values = [0, 1, 2, 3, 4]   # indices into _INSTANCE_TYPE_STR_TO_IDX
-    _evaluator_instance_type_values = [0, 1, 2, 3, 4]    # indices into _INSTANCE_TYPE_STR_TO_IDX
+    _generator_instance_type_values = [0, 1, 2, 3]   # indices into _INSTANCE_TYPE_STR_TO_IDX
+    _evaluator_instance_type_values = [0, 1, 2, 3]    # indices into _INSTANCE_TYPE_STR_TO_IDX
     _pricing_strategy_values    = [0, 1]          # indices into _PRICING_STRATEGY_STR_TO_IDX
     _compute_values             = [1, 2, 4]    # parallel compute / GPU replica count
     _storage_type_values        = [0, 1, 2, 3]          # indices into _STORAGE_TYPE_STR_TO_IDX
@@ -46,29 +46,29 @@ class ConfigurationSet:
         score = 0.0
         if self.violate_storage_constraint():
             score += self.max_compute_violation()
-
-        if self.violate_compute_constraint() > 0:
+        elif self.violate_compute_constraint() > 0:
             score += self.violate_compute_constraint()
-            
-        return round(score / (self.max_compute_violation() * 2), 2)
 
+        return round(score / self.max_compute_violation(), 2)
+
+    @abstractmethod
     def violate_compute_constraint(self) -> float:
-        requested_vcpus_gen = self._VCPU_PER_INSTANCE[self.get_generator_instance_type()] * self._compute_units
-        available_vcpus_gen = self._VCPU_CONTRAINTS[self.get_pricing_strategy()][self.get_generator_instance_type()[0]]
-        generator_vcpu_violation = max(0, requested_vcpus_gen - available_vcpus_gen)
+        raise NotImplementedError
 
-        requested_vcpus_eval = self._VCPU_PER_INSTANCE[self.get_evaluator_instance_type()]
-        available_vcpus_eval = self._VCPU_CONTRAINTS[self.get_pricing_strategy()][self.get_evaluator_instance_type()[0]]
-        evaluator_vcpu_violation = max(0, requested_vcpus_eval - available_vcpus_eval)
-
-        return generator_vcpu_violation + evaluator_vcpu_violation
-    
     @abstractmethod
     def violate_storage_constraint(self) -> bool:
         raise NotImplementedError
     
     @abstractmethod
     def max_compute_violation(self) -> bool:
+        raise NotImplementedError
+    
+    @abstractmethod
+    def generator_and_evaluator_overlap(self) -> bool:
+        raise NotImplementedError
+    
+    @abstractmethod
+    def max_requested_vcpus(self) -> int:
         raise NotImplementedError
     
     @property
@@ -110,18 +110,16 @@ class ConfigurationSet:
         return self._num_generated_images
 
     def get_generator_instance_type(self) -> str:
-        """Return the EC2 instance type string, e.g. 'p3.2xlarge'."""
         reverse_map = {v: k for k, v in self._INSTANCE_TYPE_STR_TO_IDX.items()}
-        return reverse_map.get(self.generator_instance_type, "g4dn.xlarge")
+        return reverse_map.get(self.generator_instance_type)
 
     def get_instance_type(self) -> str:
         """Backward-compatible getter: use generator instance type as primary."""
         return self.get_generator_instance_type()
 
     def get_evaluator_instance_type(self) -> str:
-        """Return the EC2 instance type string, e.g. 'p3.2xlarge'."""
         reverse_map = {v: k for k, v in self._INSTANCE_TYPE_STR_TO_IDX.items()}
-        return reverse_map.get(self.evaluator_instance_type, "g4dn.xlarge")
+        return reverse_map.get(self.evaluator_instance_type)
 
     def get_pricing_strategy(self) -> str:
         """Return the pricing strategy string: 'On-Demand' or 'Spot'."""

@@ -181,10 +181,10 @@ class SurrogateModel:
         resolution_idx = cfg_cls._resolution_values.index(cfg.get_resolution())
         num_generated_images_idx = cfg_cls._num_generated_images_values.index(cfg.get_num_generated_images())
 
-        gen_inst_oh = [0.0, 0.0, 0.0, 0.0, 0.0]
+        gen_inst_oh = [0.0, 0.0, 0.0, 0.0]
         gen_inst_oh[cfg_cls._INSTANCE_TYPE_STR_TO_IDX[cfg.get_generator_instance_type()]] = 1.0
 
-        eval_inst_oh = [0.0, 0.0, 0.0, 0.0, 0.0]
+        eval_inst_oh = [0.0, 0.0, 0.0, 0.0]
         eval_inst_oh[cfg_cls._INSTANCE_TYPE_STR_TO_IDX[cfg.get_evaluator_instance_type()]] = 1.0
 
         pricing_oh = [0.0, 0.0]

@@ -1,5 +1,5 @@
 STACK_NAME: str = "Salvucci-102307084-Stack"
-RESULTS_BUCKET_NAME: str = "thesis-pipeline-results"
+RESULTS_BUCKET_NAME: str = "salvucci-102307084-pipeline-results"
 
 # AZ_SUBNETS = [
 #     ("A", "eu-central-1a", "10.0.1.0/24"),
