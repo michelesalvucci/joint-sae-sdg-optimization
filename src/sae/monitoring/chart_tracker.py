@@ -42,7 +42,7 @@ class ChartTracker:
             "pf_acc":          [self._mmm(_pf_acc0)],   # pareto front = population at initial design
             "pf_run":          [self._mmm(_pf_run0)],
             "pf_cost":         [self._mmm(_pf_cost0)],
-            "pop_infeasible":  [sum(1 for ind in population if not ind.config.compute_feasibility())],
+            "pop_cv":          [self._mmm([ind.config.constraint_violations_score() + ind.get_cost_violation() for ind in population])],
             "tau_acc":         [float("nan")],
             "tau_run":         [float("nan")],
             "tau":             [float("nan")],
@@ -70,7 +70,7 @@ class ChartTracker:
         self.tracking["pf_acc"].append(self._mmm([i.accuracy for i in pareto_front]))
         self.tracking["pf_run"].append(self._mmm([i.runtime  for i in pareto_front]))
         self.tracking["pf_cost"].append(self._mmm([i.cost     for i in pareto_front]))
-        self.tracking["pop_infeasible"].append(sum(1 for i in population if not i.config.compute_feasibility()))
+        self.tracking["pop_cv"].append(self._mmm([i.config.constraint_violations_score() + i.get_cost_violation() for i in population]))
         # real-run cost tracking
         self.tracking["batch_cost"].append(batch_cost)
         self.tracking["_cumcost_acc"] += batch_cost

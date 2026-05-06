@@ -101,9 +101,9 @@ class RunLogger:
             f"pred_cost={_stats_dict([c.cost for c in candidates])}"
         )
 
-    def log_required_evaluations(self, candidates: list["Individual"], feasible_count: int):
-        print(f"Generated {len(candidates)} promising candidates, and {feasible_count} feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.")
-        self.info(f"Generated {len(candidates)} promising candidates, and {feasible_count} feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.")
+    def log_required_evaluations(self, candidates: int, measurable_count: int):
+        print(f"Generated {candidates} promising candidates, and {measurable_count} measurable candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.")
+        self.info(f"Generated {candidates} promising candidates, and {measurable_count} feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.")
 
     def log_surrogate_accuracy(self, accuracy_rmse: float, runtime_rmse: float, cost_rmse: float) -> None:
         print(f"Surrogate RMSE - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse:.4f}, Cost: {cost_rmse:.4f}")

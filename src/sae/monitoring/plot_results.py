@@ -326,32 +326,35 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
     return path
 
 
-def plot_infeasible_counts(tracking: dict, out_dir: str | Path = "logs") -> Path:
+def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> Path:
     """
-    Plot the number of infeasible individuals in the population and
-    archive at each generation.
+    Plot the min/mean/max constraint violation score across the population
+    at each generation.
 
     Returns the path of the saved PNG file.
     """
-    pop_inf = tracking.get("pop_infeasible", [])
-    gen     = tracking.get("gen", list(range(len(pop_inf))))
+    pop_cv = tracking.get("pop_cv", [])
+    gen    = tracking.get("gen", list(range(len(pop_cv))))
 
-    fname = "infeasible.png"
+    fname = "constraint_violation.png"
     path  = Path(out_dir) / fname
 
-    if not pop_inf:
+    if not pop_cv:
         return path
 
-    n = min(len(pop_inf), len(gen))
+    n = min(len(pop_cv), len(gen))
+    mins, means, maxs = _unzip_stats(pop_cv[:n])
 
     fig, ax = plt.subplots(figsize=(9, 4))
-    ax.plot(gen[:n], pop_inf[:n], color=_C_ACC,  marker="o", markersize=3,
-            linewidth=1.5, linestyle="--", label="Population")
+    ax.fill_between(gen[:n], mins, maxs, alpha=0.2, color=_C_ACC, label="Min–Max range")
+    ax.plot(gen[:n], means, color=_C_ACC, marker="o", markersize=3,
+            linewidth=1.5, label="Mean")
+    ax.plot(gen[:n], mins,  color=_C_ACC, linewidth=0.8, linestyle=":")
+    ax.plot(gen[:n], maxs,  color=_C_ACC, linewidth=0.8, linestyle=":")
 
     ax.set_xlabel("Generation", fontsize=11)
-    ax.set_ylabel("# infeasible individuals", fontsize=11)
-    ax.set_title("Infeasible individuals over time", fontsize=13)
-    ax.yaxis.set_major_locator(mticker.MaxNLocator(integer=True))
+    ax.set_ylabel("Constraint violation score", fontsize=11)
+    ax.set_title("Population constraint violation over time", fontsize=13)
     ax.legend(fontsize=10)
     ax.grid(True, linestyle="--", alpha=0.4)
     fig.tight_layout()
@@ -372,7 +375,7 @@ def plot_all(tracking: dict, out_dir: str | Path = "logs") -> list[Path]:
         plot_rmse(tracking,     out_dir=out_dir),
         plot_objectives(tracking,        out_dir=out_dir),
         plot_real_run_costs(tracking,    out_dir=out_dir),
-        plot_infeasible_counts(tracking, out_dir=out_dir),
+        plot_constraint_violation(tracking, out_dir=out_dir),
     ]
     print(f"Plots saved ({len(paths)} files).")
     return paths

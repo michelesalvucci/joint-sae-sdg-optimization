@@ -35,7 +35,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             self.state = pickle.load(f)
 
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
-              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45):
+              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_C: float = 1.5):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
@@ -107,7 +107,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "consecutive_no_candidates": 0,
             "NP": len(population),
             "worst_observation": worst_observation,
-            "P_0": P_0
+            "P_0": P_0,
+            "bar_C": bar_C
         })
 
         # Algorithm 1 - 8:While fe < FE
@@ -199,7 +200,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         generation_manager.calculate_fitness_objectives(Q_tmp_population)
 
         # Algorithm 1 - 14: (FC)=CalculateFitness_constraints(Q);
-        generation_manager.calculate_fitness_constraints(Q_tmp_population) 
+        generation_manager.calculate_fitness_constraints(Q_tmp_population, self.state["bar_C"]) 
 
         # Algorithm 1 - 15: R=ImprovedStochasticRanking(FO, FC, fe, FE)
         # Algorithm 2
@@ -214,7 +215,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
         pareto_front += candidates
-        measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
+        print("candidates cost violation", candidates[0].cost_violation if len(candidates) > 0 else "N/A")
+        measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility() and ind.cost_violation == 0, candidates))
 
         run_logger.log_generation_stats(fe, self.state["FE"], population, archive)
 
@@ -236,7 +238,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             checkpoint_file: Path = self._save_checkpoint()
             candidates_file: Path = write_candidates_to_csv(measurable_candidates, self.state["generation"])
 
-            run_logger.log_required_evaluations(candidates, sum(1 for c in candidates if c.config.compute_feasibility()))
+            run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
             # TODO: simulation, actual implementation should perform "return"
             """

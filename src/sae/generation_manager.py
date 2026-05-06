@@ -19,6 +19,7 @@ class Individual:
     runtime: float = 0.0
     cost: float = 0.0
     accuracy_std: float = 0.0
+    cost_violation: float = 0.0
 
     def __init__(
         self,
@@ -33,6 +34,12 @@ class Individual:
         self.runtime = runtime
         self.cost = cost
         self.accuracy_std = accuracy_std
+
+    def set_cost_violation(self, violation: float):
+        self.cost_violation = violation
+
+    def get_cost_violation(self) -> float:
+        return self.cost_violation
 
 
 class GenerationManager:
@@ -164,10 +171,22 @@ class GenerationManager:
             fitness = r(individual) + d(individual)
             self.FO.append(fitness)
 
-    def calculate_fitness_constraints(self, tmp_population: list[Individual]):
+    def calculate_fitness_constraints(self, tmp_population: list[Individual], bar_C: float):
+        """
+            tmp_popultion: list 
+            bar_C: budget constraint of single run
+        """
         self.FC: list[float] = []
+        
         for individual in tmp_population:
             contraint_violation = individual.config.constraint_violations_score()
+            print("Cost", individual.cost)
+            if individual.cost is not None and individual.cost > bar_C:
+                # Penalize cost violations by adding the excess amount to the constraint violation score
+                individual.cost_violation = max(0, individual.cost - bar_C)  # Absolute excess cost
+                print("cost violation", individual.cost_violation)
+                contraint_violation += max(0,(individual.cost - bar_C) / bar_C)  # Normalized excess cost
+
             self.FC.append(contraint_violation)
 
     def ranking(self, tmp_population: list[Individual], fe: int, FE: int, N_P: int, P_0: float) -> list[Individual]:
