@@ -206,3 +206,64 @@ class SurrogateModel:
             *storage_oh,
             float(num_generated_images_idx),
         ]
+
+    def init_design_check_overfitting(self, individuals: list[Individual]) -> None:
+        """Train on 80 % of individuals, score on the held-out 20 % to check overfitting."""
+        from sklearn.model_selection import train_test_split
+
+        all_X = [self._config_to_features(ind.config) for ind in individuals]
+        all_y_acc   = [ind.accuracy     for ind in individuals]
+        all_y_run   = [ind.runtime      for ind in individuals]
+        all_y_cost  = [ind.cost         for ind in individuals]
+        all_y_std   = [ind.accuracy_std for ind in individuals]
+
+        (X_tr, X_te,
+         y_acc_tr, y_acc_te,
+         y_run_tr, y_run_te,
+         y_cost_tr, y_cost_te,
+         y_std_tr, _) = train_test_split(
+            all_X, all_y_acc, all_y_run, all_y_cost, all_y_std,
+            test_size=0.2, random_state=42,
+        )
+
+        # Store only the training split so _fit() uses it
+        self._X             = X_tr
+        self._y_accuracy    = y_acc_tr
+        self._y_runtime     = y_run_tr
+        self._y_cost        = y_cost_tr
+        self._y_accuracy_std = y_std_tr
+        self._fit()
+
+        def _rmse_split(X, y_acc, y_run, y_cost, label: str) -> None:
+            from scipy.stats import kendalltau
+            X_arr     = np.array(X)
+            y_acc_a   = np.array(y_acc)
+            y_run_t   = np.log1p(np.maximum(0.0, np.array(y_run)))
+            y_cost_t  = np.log1p(np.maximum(0.0, np.array(y_cost)))
+
+            pred_acc  = self._rf_accuracy.predict(X_arr)
+            pred_run  = self._rf_runtime.predict(X_arr)
+            X_cost    = np.column_stack([X_arr, pred_run])
+            pred_cost = self._rf_cost.predict(X_cost)
+
+            rmse_acc  = float(np.sqrt(np.mean((pred_acc  - y_acc_a)  ** 2)))
+            rmse_run  = float(np.sqrt(np.mean((pred_run  - y_run_t)  ** 2)))
+            rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
+            print(f"[{label:5s}] RMSE  acc={rmse_acc:.4f}  runtime(log)={rmse_run:.4f}  cost(log)={rmse_cost:.4f}")
+
+            tau_acc,  _ = kendalltau(y_acc_a, pred_acc)
+            tau_run,  _ = kendalltau(y_run_t, pred_run)
+            tau_cost, _ = kendalltau(y_cost_t, pred_cost)
+            print(f"[{label:5s}] Kendall τ  acc={tau_acc:.4f}  runtime(log)={tau_run:.4f}  cost(log)={tau_cost:.4f}")
+
+            print(f"  {'#':>3}  {'acc_true':>10} {'acc_pred':>10}  "
+                    f"{'run_true(log)':>13} {'run_pred(log)':>13}  "
+                    f"{'cost_true(log)':>14} {'cost_pred(log)':>14}")
+            for i in range(len(y_acc_a)):
+                print(f"  {i:>3}  {y_acc_a[i]:>10.4f} {pred_acc[i]:>10.4f}  "
+                        f"{y_run_t[i]:>13.4f} {pred_run[i]:>13.4f}  "
+                        f"{y_cost_t[i]:>14.4f} {pred_cost[i]:>14.4f}")
+
+        print(f"Train size: {len(X_tr)}   Test size: {len(X_te)}")
+        _rmse_split(X_tr, y_acc_tr, y_run_tr, y_cost_tr, "TRAIN")
+        _rmse_split(X_te, y_acc_te, y_run_te, y_cost_te, "TEST ")
