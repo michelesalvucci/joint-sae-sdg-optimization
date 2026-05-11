@@ -180,11 +180,9 @@ class GenerationManager:
         
         for individual in tmp_population:
             contraint_violation = individual.config.constraint_violations_score()
-            print("Cost", individual.cost)
             if individual.cost is not None and individual.cost > bar_C:
                 # Penalize cost violations by adding the excess amount to the constraint violation score
                 individual.cost_violation = max(0, individual.cost - bar_C)  # Absolute excess cost
-                print("cost violation", individual.cost_violation)
                 contraint_violation += max(0,(individual.cost - bar_C) / bar_C)  # Normalized excess cost
 
             self.FC.append(contraint_violation)

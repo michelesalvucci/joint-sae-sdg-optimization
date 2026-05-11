@@ -83,7 +83,7 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
 
     generator_container: dict[str, Any] = {
         "Name": "generator",
-        "Image": {"Ref": "GeneratorImage"},
+        "Image": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${GeneratorImage}:${GeneratorImageVersion}"},
         "Essential": True,
         "Memory": 12288,
         "Environment": _get_model_env(config, storage_type, parallelism, generator_seed),
@@ -123,7 +123,7 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
 
     evaluator_container: dict[str, Any] = {
         "Name": "evaluator",
-        "Image": {"Ref": "EvaluatorImage"},
+        "Image": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${EvaluatorImage}:${EvaluatorImageVersion}"},
         "Essential": True,
         "Memory": 12288,
         "Environment": evaluator_env,

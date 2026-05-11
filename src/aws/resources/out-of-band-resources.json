@@ -6,7 +6,7 @@
             "Type": "AWS::S3::Bucket",
             "DeletionPolicy": "Retain",
             "Properties": {
-                "BucketName": "salvucci-102307084-pipeline-results",
+                "BucketName": "salvucci-102307084-832504654128-pipeline-results",
                 "BucketEncryption": {
                     "ServerSideEncryptionConfiguration": [
                         {
@@ -40,7 +40,8 @@
                     {"Key": "iu:managed-by",            "Value": "cloudformation"},
                     {"Key": "iu:status",                "Value": "temporary"},
                     {"Key": "iu:owner",                 "Value": "tianxiang.lu@iu.org"},
-                    {"Key": "iu:cluster",               "Value": "program_management"}
+                    {"Key": "iu:cluster",               "Value": "program_management"},
+                    {"Key": "102307084ConfigEncoded",   "Value": "OOB"}
                 ]
             }
         },
@@ -71,7 +72,8 @@
                     {"Key": "iu:managed-by",            "Value": "cloudformation"},
                     {"Key": "iu:status",                "Value": "temporary"},
                     {"Key": "iu:owner",                 "Value": "tianxiang.lu@iu.org"},
-                    {"Key": "iu:cluster",               "Value": "program_management"}
+                    {"Key": "iu:cluster",               "Value": "program_management"},
+                    {"Key": "102307084ConfigEncoded",   "Value": "OOB"}
                 ]
             }
         },
@@ -102,7 +104,8 @@
                     {"Key": "iu:managed-by",            "Value": "cloudformation"},
                     {"Key": "iu:status",                "Value": "temporary"},
                     {"Key": "iu:owner",                 "Value": "tianxiang.lu@iu.org"},
-                    {"Key": "iu:cluster",               "Value": "program_management"}
+                    {"Key": "iu:cluster",               "Value": "program_management"},
+                    {"Key": "102307084ConfigEncoded",   "Value": "OOB"}
                 ]
             }
         }

@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from pathlib import Path
 from aws.utils import compute_parallelism
-from aws.constants import EVALUATOR_IMAGE, GENERATOR_IMAGE, RESULTS_BUCKET_NAME, STACK_NAME
+from aws.constants import EVALUATOR_IMAGE_REPO, EVALUATOR_IMAGE_VERSION, GENERATOR_IMAGE_REPO, GENERATOR_IMAGE_VERSION, RESULTS_BUCKET_NAME, STACK_NAME
 from aws.resources.networking import config_to_network
 from aws.resources.functions import config_to_metrics_function, config_to_scale_in_function, config_to_storage_orchestrator_function, config_to_teardown_function
 from aws.resources.storage import config_to_storage
@@ -17,13 +17,9 @@ from aws.resources.instances import config_to_instances
 from entity.configuration_set_aws import ConfigurationSetAWS
 
 
-def _ecr_repo_arn_from_image(image_uri: str) -> str:
-    """Derive the ECR repository ARN from a full image URI at template-generation time."""
-    registry, path_with_ref = image_uri.split("/", 1)
-    repo_name = path_with_ref.split(":")[0].split("@")[0]
-    account = registry.split(".")[0]
-    region = registry.split(".")[3]
-    return f"arn:aws:ecr:{region}:{account}:repository/{repo_name}"
+def _ecr_repo_arn(repo_name: str) -> dict:
+    """Return the ECR repository ARN using AWS::AccountId / AWS::Region pseudo-parameters."""
+    return {"Fn::Sub": f"arn:aws:ecr:${{AWS::Region}}:${{AWS::AccountId}}:repository/{repo_name}"}
 
 
 def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 157, evaluator_seed: int = 42) -> dict[str, Any]:
@@ -57,11 +53,23 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
         "Parameters": {
             "GeneratorImage": {
                 "Type": "String",
-                "Default": GENERATOR_IMAGE,
+                "Default": GENERATOR_IMAGE_REPO,
+                "Description": "ECR repository name for the generator image (without account/region prefix or tag).",
+            },
+            "GeneratorImageVersion": {
+                "Type": "String",
+                "Default": GENERATOR_IMAGE_VERSION,
+                "Description": "Image tag for the generator container.",
             },
             "EvaluatorImage": {
                 "Type": "String",
-                "Default": EVALUATOR_IMAGE,
+                "Default": EVALUATOR_IMAGE_REPO,
+                "Description": "ECR repository name for the evaluator image (without account/region prefix or tag).",
+            },
+            "EvaluatorImageVersion": {
+                "Type": "String",
+                "Default": EVALUATOR_IMAGE_VERSION,
+                "Description": "Image tag for the evaluator container.",
             },
             "ResultsBucketName": {
                 "Type": "String",
@@ -93,8 +101,8 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
     evaluator_capacity_provider_name = f"{STACK_NAME}-trainer-evaluator-cp"
 
     ecr_repository_arns = [
-        _ecr_repo_arn_from_image(GENERATOR_IMAGE),
-        _ecr_repo_arn_from_image(EVALUATOR_IMAGE),
+        _ecr_repo_arn(GENERATOR_IMAGE_REPO),
+        _ecr_repo_arn(EVALUATOR_IMAGE_REPO),
     ]
     resources = config_to_instances(resources, config, storage_type, storage_perf, generator_instance_count, trainer_instance_count, ecr_repository_arns)
 
@@ -166,13 +174,13 @@ if __name__ == "__main__":
     sample = ConfigurationSetAWS(
         num_inference_steps=25,
         resolution=640,
-        scheduler=2,
-        num_generated_images=200,
-        generator_instance_type=0,
-        evaluator_instance_type=0,
-        pricing_strategy=0,
+        scheduler=3,
+        num_generated_images=500,
+        generator_instance_type=1,
+        evaluator_instance_type=1,
+        pricing_strategy=1,
         compute_units=4,
-        storage_type=0
+        storage_type=3
     )
 
     template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)
@@ -189,6 +197,6 @@ if __name__ == "__main__":
     print(f"Instance: {sample.get_instance_type()}, Pricing: {sample.get_pricing_strategy()}")
     print(f"Storage: {sample.get_storage_type()}/{sample.get_storage_performance()}")
     print(f"Parallelism: {compute_parallelism(sample)}")
-    print(f"Generator image: {GENERATOR_IMAGE}")
-    print(f"Evaluator image: {EVALUATOR_IMAGE}")
+    print(f"Generator image: {GENERATOR_IMAGE_REPO}:{GENERATOR_IMAGE_VERSION}")
+    print(f"Evaluator image: {EVALUATOR_IMAGE_REPO}:{EVALUATOR_IMAGE_VERSION}")
     print(f"Budget threshold: $1.00")
