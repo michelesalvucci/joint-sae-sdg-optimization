@@ -82,21 +82,16 @@ class ConfigurationSetAWS(ConfigurationSet):
 
     @override
     def violate_compute_constraint(self) -> float:
-        vcpu_violation = 0
+        available_vcpus = self._VCPU_CONTRAINTS[self.get_pricing_strategy()]["g"]
 
-        requested_vcpus_gen = self._VCPU_PER_INSTANCE[self.get_generator_instance_type()] * self._compute_units
-        available_vcpus_gen = self._VCPU_CONTRAINTS[self.get_pricing_strategy()]["g"]
-        vcpu_violation += max(0, requested_vcpus_gen - available_vcpus_gen)
-
+        requested_vcpus_gen = self.__requested_vcpus_gen()
         requested_vcpus_eval = self._VCPU_PER_INSTANCE[self.get_evaluator_instance_type()]
-        available_vcpus_eval = self._VCPU_CONTRAINTS[self.get_pricing_strategy()]["g"]
-        vcpu_violation += max(0, requested_vcpus_eval - available_vcpus_eval)
 
         if self.generator_and_evaluator_overlap():
             requested_vcpus = requested_vcpus_gen + requested_vcpus_eval
-            vcpu_violation += max(0, requested_vcpus - available_vcpus_gen)
+            return max(0, requested_vcpus - available_vcpus)
  
-        return vcpu_violation
+        return max(0, max(requested_vcpus_gen, requested_vcpus_eval) - available_vcpus)
 
     @override
     def violate_storage_constraint(self) -> bool:
@@ -104,12 +99,11 @@ class ConfigurationSetAWS(ConfigurationSet):
 
     @override
     def max_compute_violation(self) -> float:
-        max_violation_gen = (self._VCPU_PER_INSTANCE["g4dn.12xlarge"] * max(self._compute_values)) - self._VCPU_CONTRAINTS["Spot"]["g"]
-        max_violation_eval = self._VCPU_PER_INSTANCE["g4dn.12xlarge"] - self._VCPU_CONTRAINTS["Spot"]["g"]
-        max_violation_gen = max(0, max_violation_gen)
-        max_violation_eval = max(0, max_violation_eval)
-        max_gross_violation = max_violation_gen + max_violation_eval
-        return max_gross_violation
+        _max_vcpu_requestable_gen = max(self._VCPU_PER_INSTANCE["g4dn.12xlarge"], self._VCPU_PER_INSTANCE["g4dn.4xlarge"] * self._compute_units)
+        _max_vcpu_requestable_eval = self._VCPU_PER_INSTANCE["g4dn.12xlarge"]
+        _lower_bound_gen = self._VCPU_CONTRAINTS["Spot"]["g"]
+
+        return _max_vcpu_requestable_gen + _max_vcpu_requestable_eval - _lower_bound_gen
     
     @override
     def generator_and_evaluator_overlap(self) -> bool:
@@ -118,10 +112,16 @@ class ConfigurationSetAWS(ConfigurationSet):
     
     @override
     def max_requested_vcpus(self) -> int:
-        requested_vcpus_gen = self._VCPU_PER_INSTANCE[self.get_generator_instance_type()] * self._compute_units
+        requested_vcpus_gen = self.__requested_vcpus_gen()
         requested_vcpus_eval = self._VCPU_PER_INSTANCE[self.get_evaluator_instance_type()]
         if self.generator_and_evaluator_overlap():
             return requested_vcpus_gen + requested_vcpus_eval
         else:
             return max(requested_vcpus_gen, requested_vcpus_eval)
+        
+    def __requested_vcpus_gen(self) -> int:
+        if self.get_generator_instance_type() == "g4dn.12xlarge":
+            return self._VCPU_PER_INSTANCE[self.get_generator_instance_type()]
+        else:
+            return self._VCPU_PER_INSTANCE[self.get_generator_instance_type()] * self._compute_units
 

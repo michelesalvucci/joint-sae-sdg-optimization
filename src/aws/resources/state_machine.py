@@ -205,6 +205,11 @@ def build_state_machine_definition(
                 "evaluator_spot_retries": 0,
                 "interruption_timestamps": [],
                 "task_assignments": task_assignments,
+                **({
+                    "generator_wait_retries": {"count": 0},
+                    "evaluator_wait_retries": {"count": 0},
+                    "evaluator_merge_wait_retries": {"count": 0},
+                } if is_spot else {}),
             },
             "Next": "ScaleUpGeneratorASG",
         },
@@ -244,7 +249,7 @@ def build_state_machine_definition(
                     "Next": "CheckGeneratorInstancesRegistered"
                 }
             ],
-            "Default": "WaitForGeneratorClusterInstances",
+            "Default": "IncrementGeneratorWaitRetries" if is_spot else "WaitForGeneratorClusterInstances",
         },
         "CheckGeneratorInstancesRegistered": {
             "Type": "Task",
@@ -349,7 +354,7 @@ def build_state_machine_definition(
                     "Next": "CheckEvaluatorInstancesRegistered"
                 }
             ],
-            "Default": "WaitForEvaluatorClusterInstances",
+            "Default": "IncrementEvaluatorWaitRetries" if is_spot else "WaitForEvaluatorClusterInstances",
         },
         "CheckEvaluatorInstancesRegistered": {
             "Type": "Task",
@@ -512,8 +517,30 @@ def build_state_machine_definition(
                 "IsPresent": True,
                 "Next": "MergeGeneratedData",
             }],
-            "Default": "WaitForEvaluatorClusterInstancesForMerge",
+            "Default": "IncrementEvaluatorMergeWaitRetries" if is_spot else "WaitForEvaluatorClusterInstancesForMerge",
         }
+
+        if is_spot:
+            states["IncrementEvaluatorMergeWaitRetries"] = {
+                "Type": "Pass",
+                "Parameters": {"count.$": "States.MathAdd($.evaluator_merge_wait_retries.count, 1)"},
+                "ResultPath": "$.evaluator_merge_wait_retries",
+                "Next": "CheckEvaluatorMergeWaitMaxRetries",
+            }
+            states["CheckEvaluatorMergeWaitMaxRetries"] = {
+                "Type": "Choice",
+                "Choices": [{
+                    "Variable": "$.evaluator_merge_wait_retries.count",
+                    "NumericGreaterThanEquals": 10,
+                    "Next": "EvaluatorInstancesForMergeExhausted",
+                }],
+                "Default": "WaitForEvaluatorClusterInstancesForMerge",
+            }
+            states["EvaluatorInstancesForMergeExhausted"] = {
+                "Type": "Fail",
+                "Error": "EvaluatorInstancesForMergeExhausted",
+                "Cause": "Exceeded maximum wait retries (10) for evaluator instances to become ready for EBS merge.",
+            }
 
         states["MergeGeneratedData"] = {
             "Type": "Task",
@@ -583,6 +610,46 @@ def build_state_machine_definition(
             "Type": "Fail",
             "Error": "EvaluatorSpotRetriesExhausted",
             "Cause": "Exceeded maximum Spot interruption retries (5) for the evaluator task.",
+        }
+        states["IncrementGeneratorWaitRetries"] = {
+            "Type": "Pass",
+            "Parameters": {"count.$": "States.MathAdd($.generator_wait_retries.count, 1)"},
+            "ResultPath": "$.generator_wait_retries",
+            "Next": "CheckGeneratorWaitMaxRetries",
+        }
+        states["CheckGeneratorWaitMaxRetries"] = {
+            "Type": "Choice",
+            "Choices": [{
+                "Variable": "$.generator_wait_retries.count",
+                "NumericGreaterThanEquals": 10,
+                "Next": "GeneratorInstancesExhausted",
+            }],
+            "Default": "WaitForGeneratorClusterInstances",
+        }
+        states["GeneratorInstancesExhausted"] = {
+            "Type": "Fail",
+            "Error": "GeneratorInstancesExhausted",
+            "Cause": "Exceeded maximum wait retries (10) for generator instances to become ready.",
+        }
+        states["IncrementEvaluatorWaitRetries"] = {
+            "Type": "Pass",
+            "Parameters": {"count.$": "States.MathAdd($.evaluator_wait_retries.count, 1)"},
+            "ResultPath": "$.evaluator_wait_retries",
+            "Next": "CheckEvaluatorWaitMaxRetries",
+        }
+        states["CheckEvaluatorWaitMaxRetries"] = {
+            "Type": "Choice",
+            "Choices": [{
+                "Variable": "$.evaluator_wait_retries.count",
+                "NumericGreaterThanEquals": 10,
+                "Next": "EvaluatorInstancesExhausted",
+            }],
+            "Default": "WaitForEvaluatorClusterInstances",
+        }
+        states["EvaluatorInstancesExhausted"] = {
+            "Type": "Fail",
+            "Error": "EvaluatorInstancesExhausted",
+            "Cause": "Exceeded maximum wait retries (10) for evaluator instances to become ready.",
         }
 
     # Keep only storage-measurement states that can actually be reached in this definition.
