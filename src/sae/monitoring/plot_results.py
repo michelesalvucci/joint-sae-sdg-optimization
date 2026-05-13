@@ -260,12 +260,7 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
             "Storage Type",
             list(ConfigurationSetAWS._STORAGE_TYPE_STR_TO_IDX.keys()),
             lambda ind: ind.config.get_storage_type(),
-        ),
-        (
-            "Storage Performance",
-            ["Standard", "Performance"],
-            lambda ind: ind.config.get_storage_performance(),
-        ),
+        )
     ]
 
     # ── layout: 4 columns, as many rows as needed ─────────────────────────────
