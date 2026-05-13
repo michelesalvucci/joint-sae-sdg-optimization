@@ -171,10 +171,11 @@ class GenerationManager:
             fitness = r(individual) + d(individual)
             self.FO.append(fitness)
 
-    def calculate_fitness_constraints(self, tmp_population: list[Individual], bar_C: float):
+    def calculate_fitness_constraints(self, tmp_population: list[Individual], bar_C: float, bar_T: float):
         """
             tmp_popultion: list 
             bar_C: budget constraint of single run
+            bar_T: time constraint of single run
         """
         self.FC: list[float] = []
         
@@ -184,6 +185,9 @@ class GenerationManager:
                 # Penalize cost violations by adding the excess amount to the constraint violation score
                 individual.cost_violation = max(0, individual.cost - bar_C)  # Absolute excess cost
                 contraint_violation += max(0,(individual.cost - bar_C) / bar_C)  # Normalized excess cost
+
+            if individual.runtime is not None and individual.runtime >= bar_T:
+                contraint_violation += 1.0
 
             self.FC.append(contraint_violation)
 

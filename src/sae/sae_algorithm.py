@@ -35,7 +35,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             self.state = pickle.load(f)
 
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
-              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_C: float = 1.5):
+              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_C: float = 1.5, bar_T: float = 14400.0):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
@@ -70,7 +70,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         # Algorithm 1 - 4: Models=BuildSurrogate(Traindata)
         surrogate_models = self.surrogate_model(random_forest_state_seed)
-        surrogate_models.initial_design(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
+        surrogate_models.init_design_check_overfitting(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
 
         pareto_front = []
         for i in population:
@@ -108,7 +108,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "NP": len(population),
             "worst_observation": worst_observation,
             "P_0": P_0,
-            "bar_C": bar_C
+            "bar_C": bar_C,
+            "bar_T": bar_T
         })
 
         # Algorithm 1 - 8:While fe < FE
@@ -200,7 +201,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         generation_manager.calculate_fitness_objectives(Q_tmp_population)
 
         # Algorithm 1 - 14: (FC)=CalculateFitness_constraints(Q);
-        generation_manager.calculate_fitness_constraints(Q_tmp_population, self.state["bar_C"]) 
+        generation_manager.calculate_fitness_constraints(Q_tmp_population, self.state["bar_C"], self.state["bar_T"]) 
 
         # Algorithm 1 - 15: R=ImprovedStochasticRanking(FO, FC, fe, FE)
         # Algorithm 2
