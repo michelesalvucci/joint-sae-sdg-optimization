@@ -74,10 +74,10 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         pareto_front = []
         for i in population:
-            is_dominated = True
+            is_dominated = False
             for j in population:
-                if i != j and GenerationManager.assess_pareto_dominance(i, j):
-                    is_dominated = False
+                if i != j and GenerationManager.assess_pareto_dominance(j, i):
+                    is_dominated = True
                     break
             if not is_dominated:
                 pareto_front.append(i)
@@ -144,6 +144,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         cumulative_cost += batch_cost
 
         # Algorithm 1 - 20: Archive=UpdateArchive(Qr)
+        pareto_front = self.__update_pareto_front(self.state["pareto_front"], real_evaluated_candidates)
         archive += real_evaluated_candidates
 
         # Algorithm 1 - 21: Models=UpdateRF(Models, Archive)
@@ -160,6 +161,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "population": population,
             "archive": archive,
             "cumulative_cost": cumulative_cost,
+            "pareto_front": pareto_front,
             "surrogate": surrogate_models,
             "run_logger": run_logger,
             "chart_tracker": chart_tracker,
@@ -215,7 +217,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
-        pareto_front += candidates
         print("candidates cost violation", candidates[0].cost_violation if len(candidates) > 0 else "N/A")
         measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility() and ind.cost_violation == 0, candidates))
 
@@ -307,15 +308,31 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # 5: for i=1: NP do
         # 6: if TEi dominates TRn then
         for i in T_E:
-            is_dominated = True
+            is_dominated = False
             for j in pareto_front:
-                if i != j and GenerationManager.assess_pareto_dominance(i, j):
-                    is_dominated = False
+                if i != j and GenerationManager.assess_pareto_dominance(j, i):
+                    is_dominated = True
                     break
             if not is_dominated and i not in T_n:
                 T_n.append(i)
 
         return T_n
+    
+    def __update_pareto_front(self, pareto_front: list[Individual], candidates: list[Individual]) -> list[Individual]:
+        """
+         Remove dominated solutions
+        """
+        combined = pareto_front + candidates
+        new_pareto_front = []
+        for i in combined:
+            is_dominated = False
+            for j in combined:
+                if i != j and GenerationManager.assess_pareto_dominance(j, i):
+                    is_dominated = True
+                    break
+            if not is_dominated:
+                new_pareto_front.append(i)
+        return new_pareto_front
 
     def __offspring_surrogate_evaluation(self, offspring: list[Individual], surrogate_models: U) -> list[Individual]:
         """
@@ -356,26 +373,15 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             total_combinations=ConfigurationSet.total_combinations(),
             surrogate_evals=surrogate_models.surrogate_eval_count,
         )
+
         # Log the best 30 candidates by accuracy / runtime / cost
-        run_logger.log_top_individuals(self._get_archive_pareto_front(archive))
+        run_logger.log_top_individuals(self.state["pareto_front"])
         run_logger.log_reference_point(self.state)
         run_logger.log_run_complete(fe, archive)
         run_logger.close()
 
         # Write the pareto front to a CSV file
         write_pareto_front_to_csv(self.state["pareto_front"])
-
-    def _get_archive_pareto_front(self, archive: list[Individual]) -> list[Individual]:
-        pareto_front = []
-        for i in archive:
-            is_dominated = True
-            for j in archive:
-                if i != j and GenerationManager.assess_pareto_dominance(i, j):
-                    is_dominated = False
-                    break
-            if not is_dominated:
-                pareto_front.append(i)
-        return pareto_front
     
     def surrogate_model(self, random_state: int) -> U:
         return SurrogateModel(random_state=random_state)

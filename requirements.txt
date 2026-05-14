@@ -17,3 +17,4 @@ diffusers
 Pillow
 botocore
 Pandas
+seaborn
