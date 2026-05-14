@@ -150,7 +150,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 21: Models=UpdateRF(Models, Archive)
         surrogate_models.retrain(real_evaluated_candidates)
 
-        chart_tracker.record_metrics(fe, surrogate_models, population, archive, self.state["pareto_front"], batch_cost=batch_cost)
+        chart_tracker.record_metrics(fe, surrogate_models, population, archive, self.state["pareto_front"], batch_cost=batch_cost, candidates=real_evaluated_candidates)
         print("$$$ Cumulative cost: ", cumulative_cost)
 
         # Algorithm 1 - 22: fe=fe+ |Archive|

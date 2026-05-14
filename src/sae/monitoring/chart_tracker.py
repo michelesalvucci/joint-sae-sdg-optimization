@@ -46,13 +46,18 @@ class ChartTracker:
             "tau_acc":         [float("nan")],
             "tau_run":         [float("nan")],
             "tau":             [float("nan")],
+            # real-evaluated candidates objective stats
+            "cand_acc":        [],
+            "cand_run":        [],
+            "cand_cost":       [],
+            "cand_count":      [],
             # real-run cost tracking (GA phase only)
             "batch_cost":      [],  # cost of each real-eval batch
             "cumulative_cost": [],  # running total (GA real runs only)
             "_cumcost_acc":    0.0, # internal accumulator
         }
 
-    def record_metrics(self, fe, surrogate_models, population, archive, pareto_front, *, batch_cost: float = 0.0):
+    def record_metrics(self, fe, surrogate_models, population, archive, pareto_front, *, batch_cost: float = 0.0, candidates: list = None):
         _rmse_a, _rmse_r, _rmse_c = surrogate_models.get_rmse()
         self._gen_counter += 1
         self.tracking["fe"].append(fe)
@@ -71,6 +76,18 @@ class ChartTracker:
         self.tracking["pf_run"].append(self._mmm([i.runtime  for i in pareto_front]))
         self.tracking["pf_cost"].append(self._mmm([i.cost     for i in pareto_front]))
         self.tracking["pop_cv"].append(self._mmm([i.config.constraint_violations_score() + i.get_cost_violation() for i in population]))
+        # real-evaluated candidates stats
+        _nan3 = (float("nan"), float("nan"), float("nan"))
+        if candidates:
+            self.tracking["cand_acc"].append(self._mmm([i.accuracy for i in candidates]))
+            self.tracking["cand_run"].append(self._mmm([i.runtime  for i in candidates]))
+            self.tracking["cand_cost"].append(self._mmm([i.cost     for i in candidates]))
+            self.tracking["cand_count"].append(len(candidates))
+        else:
+            self.tracking["cand_acc"].append(_nan3)
+            self.tracking["cand_run"].append(_nan3)
+            self.tracking["cand_cost"].append(_nan3)
+            self.tracking["cand_count"].append(0)
         # real-run cost tracking
         self.tracking["batch_cost"].append(batch_cost)
         self.tracking["_cumcost_acc"] += batch_cost

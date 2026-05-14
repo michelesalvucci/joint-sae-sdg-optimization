@@ -88,14 +88,14 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
     gen = tracking.get("gen", list(range(len(fe))))
 
     obj_keys = [
-        ("pop_acc",  "arc_acc",  "pf_acc",  "Accuracy (↑)",        _C_ACC),
-        ("pop_run",  "arc_run",  "pf_run",  "Runtime  [s] (↓)",    _C_RUN),
-        ("pop_cost", "arc_cost", "pf_cost", "Cost  [$] (↓)",       _C_COST),
+        ("pop_acc",  "arc_acc",  "pf_acc",  "cand_acc",  "Accuracy (↑)",        _C_ACC),
+        ("pop_run",  "arc_run",  "pf_run",  "cand_run",  "Runtime  [s] (↓)",    _C_RUN),
+        ("pop_cost", "arc_cost", "pf_cost", "cand_cost", "Cost  [$] (↓)",       _C_COST),
     ]
 
     fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharey=False)
 
-    for ax, (pop_key, arc_key, pf_key, ylabel, colour) in zip(axes, obj_keys):
+    for ax, (pop_key, arc_key, pf_key, cand_key, ylabel, colour) in zip(axes, obj_keys):
         if tracking.get(pop_key) and tracking.get(arc_key) and tracking.get(pf_key):
             pmins, pmeans, pmaxs = _unzip_stats(tracking[pop_key])
             amins, ameans, amaxs = _unzip_stats(tracking[arc_key])
@@ -110,6 +110,19 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
             # Pareto front: filled band + mean line (darker)
             # ax.fill_between(gen, pfmins, pfmaxs, alpha=0.15, color=colour)
             ax.plot(gen, pfmeans, color=colour, linewidth=2.2, marker="o", markersize=4, label="Pareto front mean")
+
+        # Real-evaluated candidates: mean only, skipping NaN entries
+        cand_series = tracking.get(cand_key, [])
+        if cand_series:
+            _, cmeans, _ = _unzip_stats(cand_series)
+            # cand_* is only populated during GA (starts at gen 1)
+            cand_gen = gen[1:] if len(cand_series) == len(gen) - 1 else gen[:len(cand_series)]
+            # Filter out NaN positions
+            valid_gen   = [g for g, m in zip(cand_gen, cmeans) if not (isinstance(m, float) and math.isnan(m))]
+            valid_means = [m for m in cmeans if not (isinstance(m, float) and math.isnan(m))]
+            if valid_gen:
+                ax.plot(valid_gen, valid_means, color=colour, linewidth=1.8, linestyle=":",
+                        marker="*", markersize=7, zorder=5, label="Candidates (real-eval) mean")
 
         ax.set_xlabel("Generation", fontsize=10)
         ax.set_ylabel(ylabel, fontsize=10)
@@ -359,6 +372,55 @@ def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> P
     return path
 
 
+# ── Chart 6: Candidates per generation ──────────────────────────────────────
+
+def plot_candidate_counts(tracking: dict, out_dir: str | Path = "logs") -> Path:
+    """
+    Bar chart of how many real-evaluated candidates were selected each generation.
+
+    Returns the path of the saved PNG file.
+    """
+    cand_count = tracking.get("cand_count", [])
+    fname = "candidate_counts.png"
+    path  = Path(out_dir) / fname
+
+    if not cand_count:
+        return path
+
+    # cand_count is aligned with gen[1:] (GA phase starts at gen 1)
+    gen = tracking.get("gen", list(range(len(cand_count) + 1)))
+    cand_gen = gen[1:] if len(cand_count) == len(gen) - 1 else gen[:len(cand_count)]
+
+    n = min(len(cand_count), len(cand_gen))
+    gen_vals   = cand_gen[:n]
+    count_vals = cand_count[:n]
+
+    fig, ax = plt.subplots(figsize=(10, 4))
+    bar_width = max(0.6, 0.6) if n == 1 else 0.6
+    bars = ax.bar(gen_vals, count_vals, width=bar_width, color=_C_ACC, alpha=0.75, edgecolor="white")
+
+    # Annotate non-zero bars
+    for bar, cv in zip(bars, count_vals):
+        if cv > 0:
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                bar.get_height() + 0.1,
+                str(cv),
+                ha="center", va="bottom", fontsize=8,
+            )
+
+    ax.set_xlabel("Generation", fontsize=11)
+    ax.set_ylabel("# Candidates (real-eval)", fontsize=11)
+    ax.set_title("Number of real-evaluated candidates per generation", fontsize=13)
+    ax.yaxis.set_major_locator(mticker.MaxNLocator(integer=True))
+    ax.grid(True, axis="y", linestyle="--", alpha=0.4)
+    fig.tight_layout()
+
+    _savefig(fig, path)
+    plt.close(fig)
+    return path
+
+
 # ── Convenience wrapper ───────────────────────────────────────────────────────
 
 def plot_all(tracking: dict, out_dir: str | Path = "logs") -> list[Path]:
@@ -367,10 +429,11 @@ def plot_all(tracking: dict, out_dir: str | Path = "logs") -> list[Path]:
     """
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     paths = [
-        plot_rmse(tracking,     out_dir=out_dir),
+        plot_rmse(tracking,              out_dir=out_dir),
         plot_objectives(tracking,        out_dir=out_dir),
         plot_real_run_costs(tracking,    out_dir=out_dir),
         plot_constraint_violation(tracking, out_dir=out_dir),
+        plot_candidate_counts(tracking,  out_dir=out_dir),
     ]
     print(f"Plots saved ({len(paths)} files).")
     return paths
