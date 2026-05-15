@@ -9,9 +9,9 @@ annFile = Path(__file__).parent / 'annotations' / 'instances_train2017.json'
 coco = COCO(annFile)
 
 # --- CONFIGURAZIONE ---
-CLASS_NAME = 'airplane'
-START_INDEX = 1000 # Le prime 1000 erano state scaricate per il generator
-NUM_IMAGES = 300 # Le successive 300 (massimo utilizzabile dall'evaluator) per il detector evaluator
+CLASS_NAME = 'bus'
+START_INDEX = 100 # Le prime 100 erano state scaricate per il generator
+NUM_IMAGES = 50 # Le successive 100 (massimo utilizzabile dall'evaluator) per il detector evaluator
 # ----------------------
 
 catIds = coco.getCatIds(catNms=[CLASS_NAME])

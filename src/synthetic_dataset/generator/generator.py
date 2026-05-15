@@ -154,7 +154,6 @@ def run_config() -> dict:
     total_tasks                   = _env_int("TOTAL_TASKS")
     task_index                    = _env_int("TASK_INDEX")
     base_seed                     = int(os.environ.get("BASE_SEED", "42"))
-    category                      = os.environ.get("CATEGORY")
     config_encoded                = os.environ.get("CONFIG_ENCODED")
 
     print(f"Running config: {config_encoded} (base_seed={base_seed})")
@@ -165,81 +164,81 @@ def run_config() -> dict:
     this_task_count  = images_per_task + (1 if task_index < remainder else 0)
     this_task_offset = task_index * images_per_task + min(task_index, remainder)
 
-    # COCO downloads are single-class datasets; the downloader always writes
-    # class index 0 and uses the category name as the class label.
-    dataset_info = {"nc": 1, "names": [category]}
-    images_dir = GENERATOR_INPUT_DIR / category / "images"
-    paths = sorted(p for p in images_dir.iterdir())
-    source_images = paths[this_task_offset : this_task_offset + this_task_count]
-
     pipe = _build_pipeline(scheduler_name)
-    prompt = PROMPT_BY_CATEGORY[category]
-
-    source_labels_dir = GENERATOR_INPUT_DIR / category / "labels"
-
-    # ── EBS-only setup (S3 needs no local output dirs) ────────────────────────
-    if STORAGE_TYPE != "S3":
-        out_img_dir = Path(OUTPUT_DIR) / category / "train_images"
-        out_lbl_dir = Path(OUTPUT_DIR) / category / "labels"
-        out_img_dir.mkdir(parents=True, exist_ok=True)
-        out_lbl_dir.mkdir(parents=True, exist_ok=True)
 
     start = time.time()
+    dataset_info: dict = {}
 
-    for i, img_source in enumerate(source_images):
-        """
-        Ogni immagine ha il suo seed
-        global_idx serve a rendere quel seed univoco a livello globale, anche con task in parallelo.
-        - evitare collisioni di seed tra replica diverse durante esecuzione simultanea
-        - mantenere riproducibilità run-to-run.
-        """
-        global_idx = this_task_offset + i
-        image_seed = base_seed + global_idx
-        generator = torch.Generator(device="cuda").manual_seed(image_seed)
+    for category, prompt in PROMPT_BY_CATEGORY.items():
+        images_dir = GENERATOR_INPUT_DIR / category / "images"
+        source_labels_dir = GENERATOR_INPUT_DIR / category / "labels"
+        paths = sorted(p for p in images_dir.iterdir())
+        source_images = paths[this_task_offset : this_task_offset + this_task_count]
 
-        # ── 1. Load source image ───────────────────────────────────────────────
-        original = Image.open(img_source).convert("RGB").resize((resolution, resolution))
+        print(f"Generating {this_task_count} images for category '{category}'")
+        dataset_info[category] = {"nc": 1, "names": [category]}
 
-        # ── 2. Build Canny conditioning image ─────────────────────────────────
-        canny_control = _build_canny(original)
+        # ── EBS-only setup (S3 needs no local output dirs) ────────────────────
+        if STORAGE_TYPE != "S3":
+            out_img_dir = Path(OUTPUT_DIR) / category / "train_images"
+            out_lbl_dir = Path(OUTPUT_DIR) / category / "labels"
+            out_img_dir.mkdir(parents=True, exist_ok=True)
+            out_lbl_dir.mkdir(parents=True, exist_ok=True)
 
-        # ── 3. Generate synthetic image ────────────────────────────────────────
-        synthetic = pipe(
-            prompt,
-            image=canny_control,
-            num_inference_steps=num_inference_steps,
-            guidance_scale=GUIDANCE_SCALE,
-            height=resolution,
-            width=resolution,
-            controlnet_conditioning_scale=CONTROLNET_CONDITIONING_SCALE,
-            generator=generator,
-        ).images[0]
+        for i, img_source in enumerate(source_images):
+            """
+            Every image has its own seed
+            global_idx makes the seed unique at a global level, even with parallel tasks.
+            - avoid seed collisions between different replicas during simultaneous execution
+            - maintain run-to-run reproducibility.
+            """
+            global_idx = this_task_offset + i
+            image_seed = base_seed + global_idx
+            generator = torch.Generator(device="cuda").manual_seed(image_seed)
 
-        # ── 4. Save synthetic image ────────────────────────────────────────────
-        if STORAGE_TYPE == "S3":
-            buf = io.BytesIO()
-            synthetic.save(buf, format="PNG")
-            _get_s3().put_object(
-                Bucket=DATA_BUCKET_NAME,
-                Key=f"{category}/train_images/{global_idx:04d}.png",
-                Body=buf.getvalue(),
-            )
-        else:
-            synthetic.save(out_img_dir / f"{global_idx:04d}.png")
+            # ── 1. Load source image ───────────────────────────────────────────
+            original = Image.open(img_source).convert("RGB").resize((resolution, resolution))
 
-        # ── 5. Copy original COCO label ────────────────────────────────────────
-        if STORAGE_TYPE == "S3":
-            src_label = source_labels_dir / f"{img_source.stem}.txt"
-            dest_label_key = f"{category}/labels/{global_idx:04d}.txt"
-            label_body = src_label.read_bytes() if src_label.exists() else b""
-            _get_s3().put_object(Bucket=DATA_BUCKET_NAME, Key=dest_label_key, Body=label_body)
-        else:
-            src_label = source_labels_dir / (img_source.stem + ".txt")
-            dest_label = out_lbl_dir / f"{global_idx:04d}.txt"
-            if src_label.exists():
-                shutil.copy(src_label, dest_label)
+            # ── 2. Build Canny conditioning image ─────────────────────────────
+            canny_control = _build_canny(original)
+
+            # ── 3. Generate synthetic image ────────────────────────────────────
+            synthetic = pipe(
+                prompt,
+                image=canny_control,
+                num_inference_steps=num_inference_steps,
+                guidance_scale=GUIDANCE_SCALE,
+                height=resolution,
+                width=resolution,
+                controlnet_conditioning_scale=CONTROLNET_CONDITIONING_SCALE,
+                generator=generator,
+            ).images[0]
+
+            # ── 4. Save synthetic image ────────────────────────────────────────
+            if STORAGE_TYPE == "S3":
+                buf = io.BytesIO()
+                synthetic.save(buf, format="PNG")
+                _get_s3().put_object(
+                    Bucket=DATA_BUCKET_NAME,
+                    Key=f"{category}/train_images/{global_idx:04d}.png",
+                    Body=buf.getvalue(),
+                )
             else:
-                dest_label.write_text("")   # no annotation for this image
+                synthetic.save(out_img_dir / f"{global_idx:04d}.png")
+
+            # ── 5. Copy original COCO label ────────────────────────────────────
+            if STORAGE_TYPE == "S3":
+                src_label = source_labels_dir / f"{img_source.stem}.txt"
+                dest_label_key = f"{category}/labels/{global_idx:04d}.txt"
+                label_body = src_label.read_bytes() if src_label.exists() else b""
+                _get_s3().put_object(Bucket=DATA_BUCKET_NAME, Key=dest_label_key, Body=label_body)
+            else:
+                src_label = source_labels_dir / (img_source.stem + ".txt")
+                dest_label = out_lbl_dir / f"{global_idx:04d}.txt"
+                if src_label.exists():
+                    shutil.copy(src_label, dest_label)
+                else:
+                    dest_label.write_text("")   # no annotation for this image
 
     runtime = time.time() - start
 

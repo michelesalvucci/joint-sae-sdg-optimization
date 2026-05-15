@@ -457,8 +457,7 @@ def config_to_storage_orchestrator_function(resources: dict, config: Configurati
                     "DATA_DEVICE_NAME": "/dev/xvdf",
                     "DATA_MOUNT_PATH": "/mnt/data",
                     "MERGE_MOUNT_PATH": "/mnt/merge-src",
-                    **({"DATA_BUCKET_NAME": {"Ref": "DataBucket"}} if storage_type == "S3" else {}),
-                    **({"DATA_BUCKET_PREFIX": {"Fn::Sub": "${Category}/"}} if storage_type == "S3" else {}),
+                    **({"DATA_BUCKET_NAME": {"Ref": "DataBucket"}} if storage_type == "S3" else {})
                 },
             },
             "Code": {"ZipFile": storage_orchestrator_code},

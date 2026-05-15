@@ -16,6 +16,10 @@ src/synthetic_dataset/generator/input/airplane/images/**
 src/synthetic_dataset/generator/input/airplane/labels/**
 src/synthetic_dataset/evaluator/input/airplane/test_images/**
 src/synthetic_dataset/evaluator/input/airplane/test_labels/**
+src/synthetic_dataset/evaluator/input/elephant/test_images/**
+src/synthetic_dataset/evaluator/input/elephant/test_labels/**
+src/synthetic_dataset/evaluator/input/bus/test_images/**
+src/synthetic_dataset/evaluator/input/bus/test_labels/**
 yolov8n.pt
 src/aws/configurations/**
 output.csv

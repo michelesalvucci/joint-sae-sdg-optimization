@@ -387,8 +387,7 @@ def build_state_machine_definition(
             "Type": "Task",
             "Resource": "${StorageOrchestratorLambda.Arn}",
             "Parameters": {
-                "action": "measure_filesystem_dataset",
-                "category": "${Category}",
+                "action": "measure_filesystem_dataset"
             },
             "ResultPath": "$.storage_measurement",
             "Next": "RemoveEvaluatorScaleInProtection",
@@ -428,8 +427,7 @@ def build_state_machine_definition(
             "Type": "Task",
             "Resource": "${StorageOrchestratorLambda.Arn}",
             "Parameters": {
-                "action": "measure_s3_dataset",
-                "prefix": "${Category}/",
+                "action": "measure_s3_dataset"
             },
             "ResultPath": "$.storage_measurement",
             "Next": "CollectMetrics",
@@ -547,7 +545,6 @@ def build_state_machine_definition(
             "Resource": "${StorageOrchestratorLambda.Arn}",
             "Parameters": {
                 "action": "merge_ebs_volumes",
-                "category": "${Category}",
                 "config_encoded": config.encode(),
             },
             "ResultPath": "$.storage_orchestration",

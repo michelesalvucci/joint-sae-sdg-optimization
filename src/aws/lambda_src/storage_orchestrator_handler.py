@@ -5,6 +5,8 @@ import time
 import boto3
 
 
+CATEGORIES = ["airplane", "elephant", "bus"]
+
 ec2 = boto3.client("ec2")
 ssm = boto3.client("ssm")
 s3 = boto3.client("s3")
@@ -216,22 +218,22 @@ def handler(event, context):
         if not bucket_name:
             raise RuntimeError("DATA_BUCKET_NAME is required for measure_s3_dataset action")
 
-        prefix = event.get("prefix")
-        if prefix is None:
-            prefix = os.environ.get("DATA_BUCKET_PREFIX", "")
+        per_category: dict[str, int] = {}
+        for category in CATEGORIES:
+            per_category[category] = _measure_s3_dataset_size_bytes(bucket_name, prefix=f"{category}/")
 
         result = {
             "status": "measured",
             "storage_type": "S3",
             "bucket": bucket_name,
-            "prefix": prefix,
-            "dataset_size_bytes": _measure_s3_dataset_size_bytes(bucket_name, prefix),
+            "categories": CATEGORIES,
+            "dataset_size_bytes_per_category": per_category,
+            "dataset_size_bytes": sum(per_category.values()),
         }
         print(json.dumps(result))
         return result
 
     if action == "measure_filesystem_dataset":
-        category = event["category"]
         tag_key = os.environ.get("TAG_KEY", "102307084ConfigEncoded")
         tag_value = os.environ["TAG_VALUE"]
         evaluator_node_role = os.environ.get("EVALUATOR_NODE_ROLE", "evaluator")
@@ -242,18 +244,26 @@ def handler(event, context):
             raise RuntimeError("No running evaluator instance found for filesystem measurement")
 
         evaluator_instance_id = evaluator_instances[0]["InstanceId"]
-        measured = _measure_filesystem_dataset_bytes(
-            instance_id=evaluator_instance_id,
-            category=category,
-            data_mount_path=data_mount_path,
-        )
+
+        per_category: dict[str, dict] = {}
+        totals = {"dataset_size_bytes": 0, "efs_write_bytes": 0, "efs_read_bytes": 0}
+        for category in CATEGORIES:
+            measured = _measure_filesystem_dataset_bytes(
+                instance_id=evaluator_instance_id,
+                category=category,
+                data_mount_path=data_mount_path,
+            )
+            per_category[category] = measured
+            for key in totals:
+                totals[key] += measured.get(key, 0)
 
         result = {
             "status": "measured",
             "storage_type": "EFS",
-            "category": category,
+            "categories": CATEGORIES,
             "instance_id": evaluator_instance_id,
-            **measured,
+            "per_category": per_category,
+            **totals,
         }
         print(json.dumps(result))
         return result
@@ -261,7 +271,6 @@ def handler(event, context):
     if action != "merge_ebs_volumes":
         raise ValueError(f"Unsupported action: {action}")
 
-    category = event["category"]
     tag_key = os.environ.get("TAG_KEY", "102307084sConfigEncoded")
     tag_value = os.environ["TAG_VALUE"]
     generator_node_role = os.environ.get("GENERATOR_NODE_ROLE", "generator")
@@ -314,7 +323,7 @@ def handler(event, context):
 
     result = {
         "status": "handed_off",
-        "category": category,
+        "categories": CATEGORIES,
         "generator_instances": [generator_instance_id],
         "evaluator_instance": evaluator_instance_id,
         "handoff_volume_id": volume_id,

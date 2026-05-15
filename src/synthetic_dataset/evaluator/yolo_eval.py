@@ -7,7 +7,6 @@ the ECS task definition / container override):
   STORAGE_TYPE      – "S3" | "EBS" | "EFS"  (default: EBS)
   DATA_BUCKET_NAME  – S3 bucket name            (required when STORAGE_TYPE=S3)
   DATA_MOUNT_PATH   – mounted filesystem root for training data (default: /data)
-  CATEGORY          – object category (e.g. "drone", "screw")
   CONFIG_ENCODED    – encoded config string written by the generator
   RESULTS_BUCKET    – S3 bucket for evaluation results (default: pipeline-results)
   EXECUTION_ID      – execution identifier shared with the metrics Lambda
@@ -16,19 +15,19 @@ the ECS task definition / container override):
 
 Expected generator output layout
 ---------------------------------
-EBS:  {DATA_MOUNT_PATH}/{CATEGORY}/train_images/{i:04d}.png
-      {DATA_MOUNT_PATH}/{CATEGORY}/labels/{i:04d}.txt
+EBS:  {DATA_MOUNT_PATH}/{class}/train_images/{i:04d}.png
+      {DATA_MOUNT_PATH}/{class}/labels/{i:04d}.txt
 
 S3 (mounted):
-    {DATA_MOUNT_PATH}/{DATA_BUCKET_NAME}/{CATEGORY}/train_images/{i:04d}.png
-    {DATA_MOUNT_PATH}/{DATA_BUCKET_NAME}/{CATEGORY}/labels/{i:04d}.txt
+    {DATA_MOUNT_PATH}/{DATA_BUCKET_NAME}/{class}/train_images/{i:04d}.png
+    {DATA_MOUNT_PATH}/{DATA_BUCKET_NAME}/{class}/labels/{i:04d}.txt
 
 EFS:  same layout as EBS under DATA_MOUNT_PATH
 
 Expected embedded evaluator input layout (for test set)
 -------------------------------------------------------
-    {EVALUATOR_INPUT_DIR}/{CATEGORY}/test_images/{name}.jpg|.png
-    {EVALUATOR_INPUT_DIR}/{CATEGORY}/test_labels/{name}.txt
+    {EVALUATOR_INPUT_DIR}/{class}/test_images/{name}.jpg|.png
+    {EVALUATOR_INPUT_DIR}/{class}/test_labels/{name}.txt
 
 
 map = mAP averaged across IoU thresholds 0.5 to 0.95 (in 0.05 steps) — this is the standard COCO metric
@@ -43,6 +42,7 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List
 
+from evaluator.constants import CATEGORIES
 from torch_fidelity import calculate_metrics
 from ultralytics import YOLO
 
@@ -50,12 +50,11 @@ from evaluator.utils import SPLIT_SEED, save_results, split_dataset, write_data_
 
 
 EVALUATOR_INPUT_DIR = Path("/app/input")
-_TEST_SUBSET_SEED: int = SPLIT_SEED ^ 0xA5A5A5A5
 _TOTAL_IMAGES: int = int(os.getenv("TOTAL_IMAGES"))
 _RESOLUTION: int = int(os.getenv("RESOLUTION"))
 _FID_MAX_SAMPLES: int = 1000
 _FID_BATCH_SIZE: int = 1
-_TEST_TOTAL_FRACTION_OF_TRAIN: float = 0.3
+_TEST_IMAGES_PER_CATEGORY: int = 50  # fixed test budget per class
 
 
 class YOLOEvaluator:
@@ -67,11 +66,11 @@ class YOLOEvaluator:
     environment variables so no path needs to be hard-coded.
     """
 
-    def __init__(self, model_path: str = "yolov8n.pt"):
+    def __init__(self, model_path: str = "yolov8n.pt", category: str = CATEGORIES[0]):
         """
         Initialise the evaluator.
 
-        Reads STORAGE_TYPE, CATEGORY, CONFIG_ENCODED and the matching storage
+        Reads STORAGE_TYPE, CONFIG_ENCODED and the matching storage
         endpoint (DATA_BUCKET_NAME for S3 / DATA_MOUNT_PATH for EBS) from the
         environment, then builds a data.yaml that points at the generator's
         output folder.
@@ -82,9 +81,10 @@ class YOLOEvaluator:
 
         Args:
             model_path: Path to YOLO model weights (default: yolov8n.pt).
+            category: Object category to evaluate (must be in CATEGORIES).
         """
+        self.category = category
         self.storage_type = os.getenv("STORAGE_TYPE")
-        self.category = os.getenv("CATEGORY")
         self.config_encoded = os.getenv("CONFIG_ENCODED")
         self._local_output_dir = Path(__file__).resolve().parent / "output"
         self._device = 0
@@ -131,12 +131,9 @@ class YOLOEvaluator:
         write_data_yaml(data_yaml_path, str(split_dir), category)
         return str(data_yaml_path)
 
-    def _prepare_test_eval_subsets(self) -> List[Dict]:
+    def _prepare_test_eval_dir(self) -> Dict:
         """
-        Create 3 non-overlapping test subsets for evaluation.
-
-        The total number of test images used across the 3 subsets is 30% of
-        the number of synthetic training images (capped by available test images).
+        Create evaluation directory with _TEST_IMAGES_PER_CATEGORY real test images.
         """
         real_dir_images = EVALUATOR_INPUT_DIR / self.category / "test_images"
         real_dir_labels = EVALUATOR_INPUT_DIR / self.category / "test_labels"
@@ -144,73 +141,44 @@ class YOLOEvaluator:
         print(f"Test label directory: {real_dir_labels}, exists: {real_dir_labels.exists()}, files: {list(real_dir_labels.iterdir()) if real_dir_labels.exists() else 'N/A'}")
 
         test_images = sorted(p for p in real_dir_images.iterdir())
-
-        target_total = int(_TOTAL_IMAGES * _TEST_TOTAL_FRACTION_OF_TRAIN)
-        print(f"Preparing test subsets: {_TOTAL_IMAGES} train images, {len(test_images)} available test images, target total across subsets: {target_total}")
-        selected_total = min(len(test_images), max(target_total, 3))
-        print(f"Selected {selected_total} test images for evaluation across 3 subsets")
-
-        rng = random.Random(_TEST_SUBSET_SEED)
-        print(f"Shuffling {len(test_images)} test images with seed {_TEST_SUBSET_SEED} for subset selection")
-        shuffled = list(test_images)
-        rng.shuffle(shuffled)
-        selected = shuffled[:selected_total]
-
-        base_size = selected_total // 3
-        remainder = selected_total % 3
-        sizes = [base_size + (1 if i < remainder else 0) for i in range(3)]
+        selected = test_images[:_TEST_IMAGES_PER_CATEGORY]
+        selected_total = len(selected)
+        print(f"Preparing test eval: {len(test_images)} available, using {selected_total} (cap={_TEST_IMAGES_PER_CATEGORY})")
 
         if self._tmpdir is None:
             self._tmpdir = tempfile.mkdtemp(prefix="yolo_eval_")
-        tmp_root = Path(self._tmpdir)
+        out_dir = Path(self._tmpdir) / "test_eval"
+        images_out = out_dir / "images" / "test"
+        labels_out = out_dir / "labels" / "test"
+        images_out.mkdir(parents=True, exist_ok=True)
+        labels_out.mkdir(parents=True, exist_ok=True)
 
-        subsets: List[Dict] = []
-        cursor = 0
-        for idx, size in enumerate(sizes, start=1):
-            subset_images = selected[cursor: cursor + size]
-            cursor += size
+        for img_path in selected:
+            dst_img = images_out / img_path.name
+            if not dst_img.exists():
+                os.symlink(img_path.resolve(), dst_img)
 
-            out_dir = tmp_root / "test_eval_sets" / f"set_{idx}"
-            images_out = out_dir / "images" / "test"
-            labels_out = out_dir / "labels" / "test"
-            images_out.mkdir(parents=True, exist_ok=True)
-            labels_out.mkdir(parents=True, exist_ok=True)
+            lbl_src = real_dir_labels / f"{img_path.stem}.txt"
+            if lbl_src.exists():
+                dst_lbl = labels_out / f"{img_path.stem}.txt"
+                if not dst_lbl.exists():
+                    os.symlink(lbl_src.resolve(), dst_lbl)
 
-            for img_path in subset_images:
-                dst_img = images_out / img_path.name
-                if not dst_img.exists():
-                    os.symlink(img_path.resolve(), dst_img)
+        data_yaml_path = out_dir / "data.yaml"
+        write_data_yaml(
+            data_yaml_path,
+            str(out_dir),
+            self.category,
+            train_dir="images/test",
+            val_dir="images/test",
+        )
 
-                lbl_src = real_dir_labels / f"{img_path.stem}.txt"
-                if lbl_src.exists():
-                    dst_lbl = labels_out / f"{img_path.stem}.txt"
-                    if not dst_lbl.exists():
-                        os.symlink(lbl_src.resolve(), dst_lbl)
-
-            data_yaml_path = out_dir / "data.yaml"
-            write_data_yaml(
-                data_yaml_path,
-                str(out_dir),
-                self.category,
-                train_dir="images/test",
-                val_dir="images/test",
-            )
-
-            subsets.append(
-                {
-                    "set_id": idx,
-                    "size": len(subset_images),
-                    "data_yaml": str(data_yaml_path),
-                    "images_dir": str(images_out),
-                    "target_total_images": target_total,
-                    "selected_total_images": selected_total,
-                    "train_image_count": _TOTAL_IMAGES,
-                    "available_test_images": len(test_images),
-                }
-            )
-
-        print(f"Prepared {len(subsets)} test subsets with sizes {[s['size'] for s in subsets]}")
-        return subsets
+        return {
+            "data_yaml": str(data_yaml_path),
+            "images_dir": str(images_out),
+            "selected_images": selected_total,
+            "available_test_images": len(test_images),
+        }
 
     def _materialize_fid_subset(self, image_files: List[Path], sample_count: int, tag: str, seed: int) -> Path:
         """Create a deterministic sampled image directory using symlinks."""
@@ -295,7 +263,6 @@ class YOLOEvaluator:
             "recall": results.box.mr,
         }
 
-    # TODO: errore sul calcolo del FID
     def calculate_fid(self) -> Dict:
         """
         Compute FID between held-out real images (test_images) and generated images (train_images).
@@ -357,58 +324,32 @@ class YOLOEvaluator:
             }
 
     def test(self) -> Dict:
-        """ Evaluate mAP on 3 test subsets and return per-set + aggregate stats. """
+        """ Evaluate mAP on real test images (up to _TEST_IMAGES_PER_CATEGORY). """
 
-        print("Evaluating test subsets for mAP...")
-        subsets = self._prepare_test_eval_subsets()
+        print("Evaluating on real test images...")
+        subset = self._prepare_test_eval_dir()
 
-        set_results: List[Dict] = []
-        map_values: List[float] = []
-
-        for subset in subsets:
-            map_result = self.model.val(
-                data=subset["data_yaml"],
-                device=self._device,
-                workers=0,
-            )
-            map_metrics = {
-                "mAP50": float(map_result.box.map50),
-                "mAP75": float(map_result.box.map75),
-                "mAP": float(map_result.box.map),
-                "precision": float(map_result.box.mp),
-                "recall": float(map_result.box.mr),
-            }
-
-            map_values.append(map_metrics["mAP"])
-
-            subset_real_dir = Path(subset["images_dir"])
-            subset_real_images = sorted(p for p in subset_real_dir.iterdir())
-            print(f"Subset {subset['set_id']} - real images: {len(subset_real_images)}, synthetic images: {_TOTAL_IMAGES}")
-
-            set_results.append(
-                {
-                    "set_id": subset["set_id"],
-                    "set_size": subset["size"],
-                    "map": map_metrics
-                }
-            )
+        result = self.model.val(
+            data=subset["data_yaml"],
+            device=self._device,
+            workers=0,
+        )
+        map_metrics = {
+            "mAP50": float(result.box.map50),
+            "mAP75": float(result.box.map75),
+            "mAP": float(result.box.map),
+            "precision": float(result.box.mp),
+            "recall": float(result.box.mr),
+        }
+        print(f"Test mAP [{self.category}]: {map_metrics}")
 
         return {
             "config": {
-                "num_sets": 3,
-                "split_seed": SPLIT_SEED,
-                "test_subset_seed": _TEST_SUBSET_SEED,
-                "target_total_fraction_of_train": _TEST_TOTAL_FRACTION_OF_TRAIN,
-                "target_total_images": subsets[0]["target_total_images"],
-                "selected_total_images": subsets[0]["selected_total_images"],
-                "train_image_count": subsets[0]["train_image_count"],
-                "available_test_images": subsets[0]["available_test_images"],
+                "test_images_cap": _TEST_IMAGES_PER_CATEGORY,
+                "selected_images": subset["selected_images"],
+                "available_test_images": subset["available_test_images"],
             },
-            "sets": set_results,
-            "mAP": {
-                "mean": float(statistics.mean(map_values)),
-                "std": float(statistics.stdev(map_values)) if len(map_values) > 1 else 0.0,
-            }
+            "mAP": map_metrics,
         }
 
     def __del__(self) -> None:
@@ -419,27 +360,64 @@ class YOLOEvaluator:
 # ── entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    evaluator = YOLOEvaluator(model_path="yolov8n.pt")
+    per_category_synthetic: List[Dict] = []
+    per_category_fid: List[Dict] = []
+    per_category_test: List[Dict] = []
+    last_config_encoded: str | None = None
 
-    train_results = evaluator.train(epochs=100)
+    for category in CATEGORIES:
+        print(f"\n=== Evaluating category: {category} ===")
+        evaluator = YOLOEvaluator(model_path="yolov8n.pt", category=category)
+        last_config_encoded = evaluator.config_encoded
 
-    map_metrics = evaluator.validate()
-    print("VALIDATE - mAP Metrics on Synthetic Data:", map_metrics)
+        evaluator.train(epochs=100)
 
-    fid_metrics = evaluator.calculate_fid()
-    print("FID Metrics:", fid_metrics)
+        map_metrics = evaluator.validate()
+        print(f"VALIDATE [{category}] - AP Metrics on Synthetic Data:", map_metrics)
+        per_category_synthetic.append(map_metrics)
 
-    test_evaluation = evaluator.test()
-    print("TEST - Test subset evaluation:", test_evaluation)
+        fid_metrics = evaluator.calculate_fid()
+        print(f"FID [{category}]:", fid_metrics)
+        per_category_fid.append(fid_metrics)
+
+        test_evaluation = evaluator.test()
+        print(f"TEST [{category}] - Test subset evaluation:", test_evaluation)
+        per_category_test.append({"category": category, **test_evaluation})
+
+    # mAP averaged across categories (= mean AP)
+    map_keys = ["mAP50", "mAP75", "mAP", "precision", "recall"]
+    averaged_synthetic = {k: statistics.mean(m[k] for m in per_category_synthetic) for k in map_keys}
+    print("\nAveraged mAP across categories:", averaged_synthetic)
+
+    valid_fids = [m["fid"] for m in per_category_fid if m["fid"] is not None]
+    averaged_fid = {
+        "fid": statistics.mean(valid_fids) if valid_fids else None,
+        "per_category": {cat: m for cat, m in zip(CATEGORIES, per_category_fid)},
+    }
+
+    test_map_values = [e["mAP"]["mAP"] for e in per_category_test]
+    averaged_test_map = {
+        "mean": statistics.mean(test_map_values),
+        "std": statistics.stdev(test_map_values) if len(test_map_values) > 1 else 0.0,
+    }
 
     destination = save_results(
         {
             "split_seed": SPLIT_SEED,
-            "test_subset_seed": _TEST_SUBSET_SEED,
-            "synthetic": map_metrics,
-            "fid": fid_metrics,
-            "test_subsets": test_evaluation,
+            "categories": CATEGORIES,
+            "per_category": {
+                cat: {"synthetic": synth, "fid": fid, "test": test}
+                for cat, synth, fid, test in zip(
+                    CATEGORIES, per_category_synthetic, per_category_fid, per_category_test
+                )
+            },
+            "synthetic": averaged_synthetic,
+            "fid": averaged_fid,
+            "test": {
+                "per_category": per_category_test,
+                "mAP": averaged_test_map,
+            },
         },
-        config_encoded=evaluator.config_encoded
+        config_encoded=last_config_encoded,
     )
     print(f"Evaluation results saved to {destination}")

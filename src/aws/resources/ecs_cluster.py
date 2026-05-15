@@ -108,7 +108,6 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
 
     evaluator_env: list[dict] = [
         {"Name": "STORAGE_TYPE",    "Value": storage_type},
-        {"Name": "CATEGORY",        "Value": {"Ref": "Category"}},
         {"Name": "CONFIG_ENCODED",  "Value": config.encode()},
         {"Name": "RESULTS_BUCKET",  "Value": {"Ref": "ResultsBucketName"}},
         {"Name": "SPLIT_SEED",      "Value": evaluator_seed},
@@ -305,7 +304,6 @@ def _get_model_env(config: ConfigurationSetAWS, storage_type: str, parallelism: 
         {"Name": "TOTAL_TASKS",                    "Value": str(parallelism["task_replicas"])},
         {"Name": "COMPUTE_UNITS",                  "Value": str(config.get_compute_units())},
         {"Name": "STORAGE_TYPE",                   "Value": storage_type},
-        {"Name": "CATEGORY",                       "Value": {"Ref": "Category"}},
         {"Name": "CONFIG_ENCODED",                 "Value": config.encode()},
         {"Name": "BASE_SEED",                      "Value": generator_seed},
     ]

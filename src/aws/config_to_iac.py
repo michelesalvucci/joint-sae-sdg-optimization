@@ -75,12 +75,7 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
                 "Type": "String",
                 "Default": RESULTS_BUCKET_NAME,
                 "Description": "Existing S3 bucket name used to persist evaluation results and cost reports.",
-            },
-            "Category": {
-                "Type": "String",
-                "Description": "Object category to generate and evaluate (e.g. airplane, drone, screw).",
-                "Default": "airplane"
-            },
+            }
         },
         "Resources": {},
         "Outputs": {},
@@ -172,15 +167,15 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
 if __name__ == "__main__":
     # Example: generate template for a sample configuration
     sample = ConfigurationSetAWS(
-        num_inference_steps=100,
-        resolution=640,
+        num_inference_steps=10,
+        resolution=256,
         scheduler=3,
         num_generated_images=100,
         generator_instance_type=2,
         evaluator_instance_type=0,
-        pricing_strategy=1,
-        compute_units=2,
-        storage_type=3
+        pricing_strategy=0,
+        compute_units=4,
+        storage_type=0
     )
 
     template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)
