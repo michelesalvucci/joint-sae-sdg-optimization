@@ -18,7 +18,6 @@ class Individual:
     accuracy: float = 0.0
     runtime: float = 0.0
     cost: float = 0.0
-    accuracy_std: float = 0.0
     cost_violation: float = 0.0
 
     def __init__(
@@ -26,14 +25,12 @@ class Individual:
         config: ConfigurationSet,
         accuracy: float = 0.0,
         runtime: float = 0.0,
-        cost: float = 0.0,
-        accuracy_std: float = 0.0,
+        cost: float = 0.0
     ):
         self.config = config
         self.accuracy = accuracy
         self.runtime = runtime
         self.cost = cost
-        self.accuracy_std = accuracy_std
 
     def set_cost_violation(self, violation: float):
         self.cost_violation = violation

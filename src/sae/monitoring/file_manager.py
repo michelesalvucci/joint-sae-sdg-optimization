@@ -15,9 +15,9 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
         feasible = config.compute_feasibility()
         # Oracle prediction, Only for simulation (can leave it), actual implementation should perform real run and write actual values
         if feasible:
-            accuracy, runtime, cost, _, _, _, accuracy_std = real_run_median(individual.config, fe_start=0)
+            accuracy, runtime, cost, _, _, _, _ = real_run_median(individual.config, fe_start=0)
         else:
-            accuracy, runtime, cost, accuracy_std = None, None, None, None
+            accuracy, runtime, cost = None, None, None
 
         rows.append({
             "num_inference_steps": config.get_num_inference_steps(),
@@ -41,8 +41,7 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
             "pred_cost": individual.cost,
             "accuracy": accuracy,
             "runtime": runtime,
-            "cost": cost,
-            "accuracy_std": accuracy_std,
+            "cost": cost
         })
 
     CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "candidates"

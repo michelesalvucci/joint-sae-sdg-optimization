@@ -40,7 +40,6 @@ class SurrogateModel:
         self._y_accuracy: list[float] = []
         self._y_runtime: list[float] = []
         self._y_cost: list[float] = []
-        self._y_accuracy_std: list[float] = []
         self._is_trained: bool = False
         self._surrogate_eval_count: int = 0
 
@@ -54,14 +53,12 @@ class SurrogateModel:
         self._y_accuracy = []
         self._y_runtime = []
         self._y_cost = []
-        self._y_accuracy_std = []
 
         for ind in individuals:
             self._X.append(self._config_to_features(ind.config))
             self._y_accuracy.append(ind.accuracy)
             self._y_runtime.append(ind.runtime)
             self._y_cost.append(ind.cost)
-            self._y_accuracy_std.append(ind.accuracy_std)
 
         self._fit()
 
@@ -71,7 +68,6 @@ class SurrogateModel:
             self._y_accuracy.append(ind.accuracy)
             self._y_runtime.append(ind.runtime)
             self._y_cost.append(ind.cost)
-            self._y_accuracy_std.append(ind.accuracy_std)
 
         self._fit()
 
@@ -141,19 +137,12 @@ class SurrogateModel:
         t_run = T_RUN * float(np.var(y_run_t))  # t = T * σ²
         y_cost_t = np.log1p(np.maximum(0.0, y_cost))
         t_cost = T_COST * float(np.var(y_cost_t))  # t = T * σ²
+
         self._rf_accuracy.set_params(min_impurity_decrease=t_acc)
         self._rf_runtime.set_params(min_impurity_decrease=t_run)
         self._rf_cost.set_params(min_impurity_decrease=t_cost)
 
-        # Sample weights for accuracy: inverse variance from measured std across
-        # repeated real runs. Points with higher noise are trusted less during
-        # training, so the forest fits more reliably to stable observations.
-        # Floor at 1e-4 prevents zero-std points from dominating completely.
-        acc_std_arr = np.maximum(np.array(self._y_accuracy_std), 1e-4)
-        acc_weights = 1.0 / (acc_std_arr ** 2)
-        acc_weights /= acc_weights.mean()  # normalise so overall scale is comparable
-
-        self._rf_accuracy.fit(X, y_acc, sample_weight=acc_weights)
+        self._rf_accuracy.fit(X, y_acc)
         self._rf_runtime.fit(X, y_run_t)
         # Augment cost features with log1p(runtime): cost is analytically linear in
         # runtime, so including it collapses most of the residual variance and lets
@@ -215,23 +204,17 @@ class SurrogateModel:
         all_y_acc   = [ind.accuracy     for ind in individuals]
         all_y_run   = [ind.runtime      for ind in individuals]
         all_y_cost  = [ind.cost         for ind in individuals]
-        all_y_std   = [ind.accuracy_std for ind in individuals]
 
         (X_tr, X_te,
          y_acc_tr, y_acc_te,
          y_run_tr, y_run_te,
-         y_cost_tr, y_cost_te,
-         y_std_tr, _) = train_test_split(
-            all_X, all_y_acc, all_y_run, all_y_cost, all_y_std,
-            test_size=0.2, random_state=42,
-        )
+         y_cost_tr, y_cost_te) = train_test_split(all_X, all_y_acc, all_y_run, all_y_cost, test_size=0.2, random_state=42)
 
         # Store only the training split so _fit() uses it
         self._X             = X_tr
         self._y_accuracy    = y_acc_tr
         self._y_runtime     = y_run_tr
         self._y_cost        = y_cost_tr
-        self._y_accuracy_std = y_std_tr
         self._fit()
 
         def _rmse_split(X, y_acc, y_run, y_cost, label: str) -> None:
