@@ -289,7 +289,7 @@ class YOLOEvaluator:
         """
         per_category: Dict = {}
         for category in self.categories:
-            per_category[category] = self.but(category)
+            per_category[category] = self._calculate_fid_for_category(category)
         valid_fids = [m["fid"] for m in per_category.values() if m["fid"] is not None]
         return {
             "fid": statistics.mean(valid_fids) if valid_fids else None,

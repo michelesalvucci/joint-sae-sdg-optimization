@@ -6,17 +6,17 @@ from .configuration_set import ConfigurationSet
 class ConfigurationSetAWS(ConfigurationSet):
 
     _GPU_TYPE_STR_TO_IDX: dict[str, int] = {
-        "T4":              0,
-        "A100G":           1,
-        "L4 Tensor Core":  2,
+        "T4":               0,
+        "A10G":             1,
+        "L4 Tensor Core":   2,
         "L40S Tensor Core": 3,
     }
 
     _VCPUS_GPU_TO_INSTANCE: dict[tuple, str] = {
         (4,  0): "g4dn.xlarge",  (8,  0): "g4dn.2xlarge",
         (16, 0): "g4dn.4xlarge", (32, 0): "g4dn.8xlarge",
-        (4,  1): "p4d.xlarge",   (8,  1): "p4d.2xlarge",
-        (16, 1): "p4d.4xlarge",  (32, 1): "p4d.8xlarge",
+        (4,  1): "g5.xlarge",    (8,  1): "g5.2xlarge",
+        (16, 1): "g5.4xlarge",   (32, 1): "g5.8xlarge",
         (4,  2): "g6.xlarge",    (8,  2): "g6.2xlarge",
         (16, 2): "g6.4xlarge",   (32, 2): "g6.8xlarge",
         (4,  3): "g6e.xlarge",   (8,  3): "g6e.2xlarge",
@@ -25,15 +25,14 @@ class ConfigurationSetAWS(ConfigurationSet):
 
     _VCPU_PER_INSTANCE: dict[str, int] = {
         "g4dn.xlarge":  4,  "g4dn.2xlarge": 8,  "g4dn.4xlarge": 16, "g4dn.8xlarge": 32,
-        "p4d.xlarge":   4,  "p4d.2xlarge":  8,  "p4d.4xlarge":  16, "p4d.8xlarge":  32,
+        "g5.xlarge":    4,  "g5.2xlarge":   8,  "g5.4xlarge":   16, "g5.8xlarge":   32,
         "g6.xlarge":    4,  "g6.2xlarge":   8,  "g6.4xlarge":   16, "g6.8xlarge":   32,
         "g6e.xlarge":   4,  "g6e.2xlarge":  8,  "g6e.4xlarge":  16, "g6e.8xlarge":  32,
         # kept for backward compat
         "g4dn.12xlarge": 48, "g4dn.16xlarge": 64,
-        "g5.xlarge": 4, "g5.2xlarge": 8, "g5.4xlarge": 16, "g5.8xlarge": 32,
         "g5.12xlarge": 48, "g5.16xlarge": 64,
         "g6.16xlarge": 64, "g6e.16xlarge": 64,
-        "g6f.large": 2, "gr6f.4xlarge": 16,
+        "g6f.large": 2, "g6f.4xlarge": 16,
     }
 
     """ 
@@ -54,7 +53,7 @@ class ConfigurationSetAWS(ConfigurationSet):
 
     _GPU_PER_INSTANCE: dict[str, int] = {
         "g4dn.xlarge":  1, "g4dn.2xlarge":  1, "g4dn.4xlarge":  1, "g4dn.8xlarge":  1,
-        "p4d.xlarge":   1, "p4d.2xlarge":   1, "p4d.4xlarge":   1, "p4d.8xlarge":   1,
+        "g5.xlarge":    1, "g5.2xlarge":    1, "g5.4xlarge":    1, "g5.8xlarge":    1,
         "g6.xlarge":    1, "g6.2xlarge":    1, "g6.4xlarge":    1, "g6.8xlarge":    1,
         "g6e.xlarge":   1, "g6e.2xlarge":   1, "g6e.4xlarge":   1, "g6e.8xlarge":   1,
     }
@@ -134,7 +133,7 @@ class ConfigurationSetAWS(ConfigurationSet):
     def violate_compute_constraint(self) -> float:
         available_vcpus = self._VCPU_CONTRAINTS["g"]
 
-        requested_vcpus_gen = self.__requested_vcpus_gen()
+        requested_vcpus_gen = self._generator_vcpus * self._compute_units
         requested_vcpus_eval = self._evaluator_vcpus
 
         if self.generator_and_evaluator_overlap():
@@ -165,16 +164,10 @@ class ConfigurationSetAWS(ConfigurationSet):
     
     @override
     def max_requested_vcpus(self) -> int:
-        requested_vcpus_gen = self.__requested_vcpus_gen()
+        requested_vcpus_gen = self._generator_vcpus * self._compute_units
         requested_vcpus_eval = self._evaluator_vcpus
         if self.generator_and_evaluator_overlap():
             return requested_vcpus_gen + requested_vcpus_eval
         else:
             return max(requested_vcpus_gen, requested_vcpus_eval)
-        
-    def __requested_vcpus_gen(self) -> int:
-        max_vcpus = max(ConfigurationSet._generator_vcpus_values)
-        if self._generator_vcpus == max_vcpus:
-            return self._generator_vcpus
-        return self._generator_vcpus * self._compute_units
 

@@ -21,9 +21,9 @@ class ConfigurationSet:
     _num_generated_images_values = [50, 75, 100]
     # Cloud parameters
     _generator_vcpus_values      = [4, 8, 16, 32]        # vCPU count options
-    _generator_gpu_type          = [0, 1, 2, 3]          # GPU type index: 0=T4, 1=A100G, 2=L4 Tensor Core, 3=L40S Tensor Core
+    _generator_gpu_type          = [0, 1, 2, 3]          # GPU type index: 0=T4, 1=A10G, 2=L4 Tensor Core, 3=L40S Tensor Core
     _evaluator_vcpus_values      = [4, 8, 16, 32]        # vCPU count options
-    _evaluator_gpu_type          = [0, 1, 2, 3]          # GPU type index: 0=T4, 1=A100G, 2=L4 Tensor Core, 3=L40S Tensor Core
+    _evaluator_gpu_type          = [0, 1, 2, 3]          # GPU type index: 0=T4, 1=A10G, 2=L4 Tensor Core, 3=L40S Tensor Core
     _compute_values              = [1, 2, 3, 4]          # parallel compute / GPU replica count
     _storage_type_values         = [0, 1, 2, 3]          # indices into _STORAGE_TYPE_STR_TO_IDX
 

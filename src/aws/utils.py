@@ -10,10 +10,26 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 
 # On-demand hourly rates (USD/hr) – eu-central-1
 INSTANCE_HOURLY_RATE: dict[str, float] = {
+    # T4 (G4dn)
     "g4dn.xlarge":  0.658,
+    "g4dn.2xlarge": 0.940,
     "g4dn.4xlarge": 1.505,
+    "g4dn.8xlarge": 2.720,
+    # A10G (g5)
     "g5.xlarge":    1.258,
-    "g4dn.12xlarge": 4.89
+    "g5.2xlarge":   1.516,
+    "g5.4xlarge":   2.031,
+    "g5.8xlarge":   3.061,
+    # L4 Tensor Core (g6)
+    "g6.xlarge":    1.006,
+    "g6.2xlarge":   1.222,
+    "g6.4xlarge":   1.655,
+    "g6.8xlarge":   2.519,
+    # L40S Tensor Core (g6e)
+    "g6e.xlarge":   2.327,
+    "g6e.2xlarge":  2.804,
+    "g6e.4xlarge":  3.757,
+    "g6e.8xlarge":  5.663,
 }
 
 # Storage cost per GB/month (used to normalise per-run cost)

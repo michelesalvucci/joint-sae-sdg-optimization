@@ -19,18 +19,50 @@ Prezzi calcolati su N. Virginia
 
 # On-demand hourly rates (USD/hr) for common ML GPU instances
 _INSTANCE_HOURLY_RATE: dict[str, float] = {
-    "g4dn.xlarge":    0.526,    # 1× NVIDIA T4,   4  vCPU,  16 GB
-    "g4dn.4xlarge":   1.204,    # 1× NVIDIA T4,  16  vCPU,  64 GB
-    "g5.xlarge":      1.006,    # 1× NVIDIA A10G, 4  vCPU,  16 GB
-    "g4dn.12xlarge":  3.912,    # 4× NVIDIA T4,  48  vCPU, 192 GB
+    # T4 (G4dn)
+    "g4dn.xlarge":    0.658,    # 1× NVIDIA T4,    4 vCPU,  16 GB
+    "g4dn.2xlarge":   0.940,    # 1× NVIDIA T4,    8 vCPU,  32 GB
+    "g4dn.4xlarge":   1.505,    # 1× NVIDIA T4,   16 vCPU,  64 GB
+    "g4dn.8xlarge":   2.720,    # 1× NVIDIA T4,   32 vCPU, 128 GB
+    # A10G (g5)
+    "g5.xlarge":      1.258,    # 1× NVIDIA A10G,  4 vCPU,  16 GB
+    "g5.2xlarge":     1.516,    # 1× NVIDIA A10G,  8 vCPU,  32 GB
+    "g5.4xlarge":     2.031,    # 1× NVIDIA A10G, 16 vCPU,  64 GB
+    "g5.8xlarge":     3.061,    # 1× NVIDIA A10G, 32 vCPU, 128 GB
+    # L4 Tensor Core (g6)
+    "g6.xlarge":      1.006,    # 1× NVIDIA L4,    4 vCPU,  16 GB
+    "g6.2xlarge":     1.222,    # 1× NVIDIA L4,    8 vCPU,  32 GB
+    "g6.4xlarge":     1.655,    # 1× NVIDIA L4,   16 vCPU,  64 GB
+    "g6.8xlarge":     2.519,    # 1× NVIDIA L4,   32 vCPU, 128 GB
+    # L40S Tensor Core (g6e)
+    "g6e.xlarge":     2.327,    # 1× NVIDIA L40S,  4 vCPU,  16 GB
+    "g6e.2xlarge":    2.804,    # 1× NVIDIA L40S,  8 vCPU,  32 GB
+    "g6e.4xlarge":    3.757,    # 1× NVIDIA L40S, 16 vCPU,  64 GB
+    "g6e.8xlarge":    5.663,    # 1× NVIDIA L40S, 32 vCPU, 128 GB
 }
 
 # Speed-up factor relative to g4dn.xlarge baseline
 _INSTANCE_SPEED: dict[str, float] = {
+    # T4 (G4dn)
     "g4dn.xlarge":   1.00,
-    "g4dn.4xlarge":  1.35,   # same T4 + wider CPU/memory bus
-    "g5.xlarge":     2.10,   # A10G between T4 and V100
-    "g4dn.12xlarge": 3.40,   # 4× T4 with NVLink — diminishing returns from synchronisation
+    "g4dn.2xlarge":  1.10,
+    "g4dn.4xlarge":  1.35,
+    "g4dn.8xlarge":  1.50,
+    # A10G (g5)
+    "g5.xlarge":     2.10,
+    "g5.2xlarge":    2.20,
+    "g5.4xlarge":    2.35,
+    "g5.8xlarge":    2.50,
+    # L4 Tensor Core (g6)
+    "g6.xlarge":     1.80,
+    "g6.2xlarge":    1.90,
+    "g6.4xlarge":    2.05,
+    "g6.8xlarge":    2.20,
+    # L40S Tensor Core (g6e)
+    "g6e.xlarge":    3.20,
+    "g6e.2xlarge":   3.35,
+    "g6e.4xlarge":   3.55,
+    "g6e.8xlarge":   3.80,
 }
 
 # Compute-unit (GPU replica) speed-up — diminishing returns from communication overhead
@@ -68,10 +100,26 @@ _STORAGE_THROUGHPUT: dict[tuple[str, str], float] = {
 # Represents how fast each GPU type consumes training data during
 # forward/backward passes; faster GPUs starve more easily on slow storage.
 _INSTANCE_DATA_APPETITE: dict[str, float] = {
-    "g4dn.xlarge":   120.0,   # T4: moderate throughput
-    "g4dn.4xlarge":  130.0,   # T4 + wider memory bus
-    "g5.xlarge":     200.0,   # A10G: mid-high throughput
-    "g4dn.12xlarge": 480.0,   # 4× T4 aggregate: 4 × 120 MB/s
+    # T4 (G4dn)
+    "g4dn.xlarge":   120.0,
+    "g4dn.2xlarge":  125.0,
+    "g4dn.4xlarge":  130.0,
+    "g4dn.8xlarge":  135.0,
+    # A10G (g5)
+    "g5.xlarge":     200.0,
+    "g5.2xlarge":    210.0,
+    "g5.4xlarge":    220.0,
+    "g5.8xlarge":    230.0,
+    # L4 Tensor Core (g6)
+    "g6.xlarge":     180.0,
+    "g6.2xlarge":    190.0,
+    "g6.4xlarge":    200.0,
+    "g6.8xlarge":    210.0,
+    # L40S Tensor Core (g6e)
+    "g6e.xlarge":    300.0,
+    "g6e.2xlarge":   315.0,
+    "g6e.4xlarge":   330.0,
+    "g6e.8xlarge":   345.0,
 }
 
 # YOLO checkpoint size at 640 px reference resolution (MB).
@@ -117,10 +165,10 @@ def compute_cost(cfg: ConfigurationSet, runtime_seconds: float) -> float:
 
     # Map instance types to number of GPUs
     instance_gpu_count = {
-        "g4dn.xlarge":   1,
-        "g4dn.4xlarge":  1,
-        "g5.xlarge":     1,
-        "g4dn.12xlarge": 4,
+        "g4dn.xlarge":   1, "g4dn.2xlarge":  1, "g4dn.4xlarge":  1, "g4dn.8xlarge":  1,
+        "g5.xlarge":     1, "g5.2xlarge":    1, "g5.4xlarge":    1, "g5.8xlarge":    1,
+        "g6.xlarge":     1, "g6.2xlarge":    1, "g6.4xlarge":    1, "g6.8xlarge":    1,
+        "g6e.xlarge":    1, "g6e.2xlarge":   1, "g6e.4xlarge":   1, "g6e.8xlarge":   1,
     }
     num_gpus = instance_gpu_count.get(instance_type, 1)
     
