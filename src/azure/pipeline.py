@@ -114,8 +114,7 @@ gpu_cluster = AmlCompute(
     size="Standard_NC6s_v3",  # TODO: study respective typologies
     min_instances=0,
     max_instances=4,
-    idle_time_before_scale_down=120,
-    tier="low_priority",  # spot equivalent
+    idle_time_before_scale_down=120
 )
 
 

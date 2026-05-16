@@ -245,11 +245,6 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
             lambda ind: ind.config.get_scheduler(),
         ),
         (
-            "Num Generated Images",
-            ConfigurationSet._num_generated_images_values,
-            lambda ind: ind.config.get_num_generated_images(),
-        ),
-        (
             "Generator Instance Type",
             list(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX.keys()),
             lambda ind: ind.config.get_generator_instance_type(),
@@ -258,11 +253,6 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
             "Evaluator Instance Type",
             list(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX.keys()),
             lambda ind: ind.config.get_evaluator_instance_type(),
-        ),
-        (
-            "Pricing Strategy",
-            list(ConfigurationSetAWS._PRICING_STRATEGY_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_pricing_strategy(),
         ),
         (
             "Compute Units",

@@ -2,8 +2,9 @@ from abc import abstractmethod
 
 
 KEYS = {
-    "num_inference_steps", "resolution", "scheduler", "num_generated_images",
-    "generator_instance_type", "evaluator_instance_type", "pricing_strategy",
+    "num_inference_steps", "resolution", "scheduler",
+    "generator_vcpus", "generator_gpu_type",
+    "evaluator_vcpus", "evaluator_gpu_type",
     "compute_units", "storage_type",
 }
 
@@ -13,31 +14,36 @@ class ConfigurationSet:
     _SCHED_STR_TO_IDX: dict[str, int] = {"Euler": 0, "DDIM": 1, "DPM": 2, "UNIPC": 3}
 
     """Discrete variables"""
-    # Model parameters
+    # Model parameters - 180 combinations
     _num_inference_steps_values = [4, 10, 25, 50, 100]
     _resolution_values          = [256, 512, 640]         # 256 e 512 presi da GeoDiffusion, 640 da Ultarlytics YOLOv8
     _scheduler_values           = [0, 1, 2, 3]
-    _num_generated_images_values = [100, 200, 500, 1000]
+    _num_generated_images_values = [50, 75, 100]
     # Cloud parameters
-    _generator_instance_type_values = [0, 1, 2, 3]   # indices into _INSTANCE_TYPE_STR_TO_IDX
-    _evaluator_instance_type_values = [0, 1, 2, 3]    # indices into _INSTANCE_TYPE_STR_TO_IDX
-    _pricing_strategy_values    = [0, 1]          # indices into _PRICING_STRATEGY_STR_TO_IDX
-    _compute_values             = [1, 2, 4]    # parallel compute / GPU replica count
-    _storage_type_values        = [0, 1, 2, 3]          # indices into _STORAGE_TYPE_STR_TO_IDX
+    _generator_vcpus_values      = [4, 8, 16, 32]        # vCPU count options
+    _generator_gpu_type          = [0, 1, 2, 3]          # GPU type index: 0=T4, 1=A100G, 2=L4 Tensor Core, 3=L40S Tensor Core
+    _evaluator_vcpus_values      = [4, 8, 16, 32]        # vCPU count options
+    _evaluator_gpu_type          = [0, 1, 2, 3]          # GPU type index: 0=T4, 1=A100G, 2=L4 Tensor Core, 3=L40S Tensor Core
+    _compute_values              = [1, 2, 3, 4]          # parallel compute / GPU replica count
+    _storage_type_values         = [0, 1, 2, 3]          # indices into _STORAGE_TYPE_STR_TO_IDX
+
 
     def __init__(
-        self, num_inference_steps, resolution, scheduler, num_generated_images, generator_instance_type,
-        evaluator_instance_type, pricing_strategy, compute_units, storage_type):
+        self, num_inference_steps, resolution, scheduler, num_generated_images,
+        generator_vcpus, generator_gpu_type,
+        evaluator_vcpus, evaluator_gpu_type,
+        compute_units, storage_type):
         self._num_inference_steps = num_inference_steps
         self._resolution = resolution
         self._scheduler = scheduler
         self._num_generated_images = num_generated_images
         # Cloud
-        self.generator_instance_type       = generator_instance_type
-        self.evaluator_instance_type       = evaluator_instance_type
-        self._pricing_strategy    = pricing_strategy
-        self._compute_units       = compute_units
-        self._storage_type        = storage_type
+        self._generator_vcpus      = generator_vcpus
+        self._generator_gpu_type   = generator_gpu_type
+        self._evaluator_vcpus      = evaluator_vcpus
+        self._evaluator_gpu_type   = evaluator_gpu_type
+        self._compute_units        = compute_units
+        self._storage_type         = storage_type
 
     def compute_feasibility(self) -> bool:
         return not self.constraint_violations_score() > 0.0
@@ -73,16 +79,6 @@ class ConfigurationSet:
     
     @property
     @abstractmethod
-    def _INSTANCE_TYPE_STR_TO_IDX(self) -> dict[str, int]:
-        raise NotImplementedError
-    
-    @property
-    @abstractmethod
-    def _PRICING_STRATEGY_STR_TO_IDX(self) -> dict[str, int]:
-        raise NotImplementedError
-    
-    @property
-    @abstractmethod
     def _STORAGE_TYPE_STR_TO_IDX(self) -> dict[str, int]:
         raise NotImplementedError
 
@@ -109,22 +105,29 @@ class ConfigurationSet:
         """Return the number of synthetic images generated per run (N for YOLOv7 training)."""
         return self._num_generated_images
 
+    @abstractmethod
     def get_generator_instance_type(self) -> str:
-        reverse_map = {v: k for k, v in self._INSTANCE_TYPE_STR_TO_IDX.items()}
-        return reverse_map.get(self.generator_instance_type)
+        raise NotImplementedError
 
     def get_instance_type(self) -> str:
         """Backward-compatible getter: use generator instance type as primary."""
         return self.get_generator_instance_type()
 
+    @abstractmethod
     def get_evaluator_instance_type(self) -> str:
-        reverse_map = {v: k for k, v in self._INSTANCE_TYPE_STR_TO_IDX.items()}
-        return reverse_map.get(self.evaluator_instance_type)
+        raise NotImplementedError
 
-    def get_pricing_strategy(self) -> str:
-        """Return the pricing strategy string: 'On-Demand' or 'Spot'."""
-        reverse_map = {v: k for k, v in self._PRICING_STRATEGY_STR_TO_IDX.items()}
-        return reverse_map.get(self._pricing_strategy, "On-Demand")
+    def get_generator_vcpus(self) -> int:
+        return self._generator_vcpus
+
+    def get_generator_gpu_type(self) -> int:
+        return self._generator_gpu_type
+
+    def get_evaluator_vcpus(self) -> int:
+        return self._evaluator_vcpus
+
+    def get_evaluator_gpu_type(self) -> int:
+        return self._evaluator_gpu_type
 
     def get_compute_units(self) -> int:
         """Return the number of parallel compute units (GPU replicas): 1, 2, 4, or 8."""
@@ -152,9 +155,10 @@ class ConfigurationSet:
             * len(ConfigurationSet._resolution_values)
             * len(ConfigurationSet._scheduler_values)
             * len(ConfigurationSet._num_generated_images_values)
-            * len(ConfigurationSet._generator_instance_type_values)
-            * len(ConfigurationSet._evaluator_instance_type_values)
-            * len(ConfigurationSet._pricing_strategy_values)
+            * len(ConfigurationSet._generator_vcpus_values)
+            * len(ConfigurationSet._generator_gpu_type)
+            * len(ConfigurationSet._evaluator_vcpus_values)
+            * len(ConfigurationSet._evaluator_gpu_type)
             * len(ConfigurationSet._compute_values)
             * len(ConfigurationSet._storage_type_values)
         )
@@ -164,8 +168,8 @@ class ConfigurationSet:
             f"steps{self._num_inference_steps}"
             f"_res{self._resolution}_sched{self._scheduler}"
             f"_nimgs{self._num_generated_images}"
-            f"_ginst{self.generator_instance_type}_einst{self.evaluator_instance_type}"
-            f"_pricing{self._pricing_strategy}"
+            f"_gvcpus{self._generator_vcpus}_ggpu{self._generator_gpu_type}"
+            f"_evcpus{self._evaluator_vcpus}_egpu{self._evaluator_gpu_type}"
             f"_compute{self._compute_units}_stype{self._storage_type}"
             f"_feasible{int(self.compute_feasibility())}"
         )
@@ -180,9 +184,10 @@ class ConfigurationSet:
             "res",
             "sched",
             "nimgs",
-            "ginst",
-            "einst",
-            "pricing",
+            "gvcpus",
+            "ggpu",
+            "evcpus",
+            "egpu",
             "compute",
             "stype",
             "feasible"
@@ -206,9 +211,10 @@ class ConfigurationSet:
             raise ValueError(f"Unknown scheduler: {scheduler_token}")
 
         num_generated_images = int(by_prefix.get("nimgs", "100"))
-        generator_instance_type = int(by_prefix.get("ginst", "0"))
-        evaluator_instance_type = int(by_prefix.get("einst", str(generator_instance_type)))
-        pricing_strategy = int(by_prefix.get("pricing", "0"))
+        generator_vcpus = int(by_prefix.get("gvcpus", "4"))
+        generator_gpu_type = int(by_prefix.get("ggpu", "0"))
+        evaluator_vcpus = int(by_prefix.get("evcpus", "4"))
+        evaluator_gpu_type = int(by_prefix.get("egpu", "0"))
         compute_units = int(by_prefix.get("compute", "1"))
         storage_type = int(by_prefix.get("stype", "0"))
 
@@ -218,9 +224,10 @@ class ConfigurationSet:
             resolution=resolution,
             scheduler=scheduler,
             num_generated_images=num_generated_images,
-            generator_instance_type=generator_instance_type,
-            evaluator_instance_type=evaluator_instance_type,
-            pricing_strategy=pricing_strategy,
+            generator_vcpus=generator_vcpus,
+            generator_gpu_type=generator_gpu_type,
+            evaluator_vcpus=evaluator_vcpus,
+            evaluator_gpu_type=evaluator_gpu_type,
             compute_units=compute_units,
             storage_type=storage_type
         )

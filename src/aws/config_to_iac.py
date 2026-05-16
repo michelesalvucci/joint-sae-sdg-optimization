@@ -23,7 +23,6 @@ def _ecr_repo_arn(repo_name: str) -> dict:
 
 
 def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 157, evaluator_seed: int = 42) -> dict[str, Any]:
-    pricing_strategy = config.get_pricing_strategy()
     storage_tier     = config.get_storage_type()
     if storage_tier.startswith("S3"):
         storage_type = "S3"
@@ -46,7 +45,7 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
     template: dict[str, Any] = {
         "AWSTemplateFormatVersion": "2010-09-09",
         "Description": (
-            f"Pipeline IaC - generator: {config.get_generator_instance_type()}, evaluator: {config.get_evaluator_instance_type()}, {pricing_strategy}, "
+            f"Pipeline IaC - generator: {config.get_generator_instance_type()}, evaluator: {config.get_evaluator_instance_type()}, "
             f"{storage_tier}, {parallelism['task_replicas']} replica(s). "
             f"Generated from ConfigurationSet.encode() = {config.encode()}"
         ),
@@ -171,9 +170,10 @@ if __name__ == "__main__":
         resolution=256,
         scheduler=3,
         num_generated_images=100,
-        generator_instance_type=2,
-        evaluator_instance_type=0,
-        pricing_strategy=0,
+        generator_vcpus=16,
+        generator_gpu_type=1,
+        evaluator_vcpus=4,
+        evaluator_gpu_type=0,
         compute_units=4,
         storage_type=0
     )
@@ -189,9 +189,4 @@ if __name__ == "__main__":
 
     print(f"Template written to {filename}")
     print(f"Config: {sample.encode()}")
-    print(f"Instance: {sample.get_instance_type()}, Pricing: {sample.get_pricing_strategy()}")
-    print(f"Storage: {sample.get_storage_type()}/{sample.get_storage_performance()}")
-    print(f"Parallelism: {compute_parallelism(sample)}")
-    print(f"Generator image: {GENERATOR_IMAGE_REPO}:{GENERATOR_IMAGE_VERSION}")
-    print(f"Evaluator image: {EVALUATOR_IMAGE_REPO}:{EVALUATOR_IMAGE_VERSION}")
-    print(f"Budget threshold: $1.00")
+

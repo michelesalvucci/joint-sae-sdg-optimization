@@ -12,27 +12,12 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 def build_state_machine_definition(
     config: ConfigurationSetAWS,
     parallelism: dict[str, Any],
-    is_spot: bool,
     storage_type: str,
     generator_capacity_provider_name: str,
     evaluator_capacity_provider_name: str,
     generator_instance_count: int,
     trainer_instance_count: int,
 ) -> dict[str, Any]:
-    """
-        State machine con:
-        - RecordStartTime: cattura timestamp di avvio e prepara task_assignments
-        - DistributeGenerationTasks (Map): lancia N generator task in parallelo,
-            ciascuno con IMAGES_TO_GENERATE e TASK_INDEX iniettati come env vars
-        - MergeGeneratedData: per EBS stacca i volumi dei generator e li merge-a
-            sul volume dell'istanza trainer/evaluator
-        - RunTrainerEvaluator: lancia un solo task finale di training/evaluation
-        - CollectMetrics: invoca Lambda per calcolo runtime e costi
-        - TeardownResources: stop esplicito dei task residui, pulizia bucket dati e delete stack
-
-    La distribuzione delle immagini è esplicita: ogni task sa esattamente
-    quante immagini generare, indipendentemente dal consumo di risorse.
-    """
 
     generator_ready_index = generator_instance_count - 1
     evaluator_ready_index = trainer_instance_count - 1
@@ -117,60 +102,18 @@ def build_state_machine_definition(
         "End": True,
     }
 
-    if is_spot:
-        run_single_task["Catch"] = [{
-            "ErrorEquals": [
-                "ECS.AmazonECSException",
-                "ECS.InvalidParameterException",
-                "States.TaskFailed",
-            ],
-            "ResultPath": "$.error_info",
-            "Next": "RecordInterruption",
-        }]
     # Map iterator definition (stati interni al Map)
     iterator_states: dict[str, Any] = {
         "InitTaskRetry": {
             "Type": "Pass",
             "Parameters": {
                 "task_index.$": "$.task_index",
-                "images_to_generate.$": "$.images_to_generate",
-                "spot_retries": 0,
+                "images_to_generate.$": "$.images_to_generate"
             },
             "Next": "RunSingleTask",
         },
         "RunSingleTask": run_single_task,
     }
-
-    if is_spot:
-        iterator_states["RecordInterruption"] = {
-            "Type": "Pass",
-            "Parameters": {
-                "task_index.$": "$.task_index",
-                "images_to_generate.$": "$.images_to_generate",
-                "spot_retries.$": "States.MathAdd($.spot_retries, 1)",
-                "error_info.$": "$.error_info",
-            },
-            "Next": "WaitForReProvisioning",
-        }
-        iterator_states["WaitForReProvisioning"] = {
-            "Type": "Wait",
-            "Seconds": 90,
-            "Next": "CheckMaxRetries",
-        }
-        iterator_states["CheckMaxRetries"] = {
-            "Type": "Choice",
-            "Choices": [{
-                "Variable": "$.spot_retries",
-                "NumericGreaterThanEquals": 5,
-                "Next": "SpotRetriesExhausted",
-            }],
-            "Default": "RunSingleTask",
-        }
-        iterator_states["SpotRetriesExhausted"] = {
-            "Type": "Fail",
-            "Error": "SpotRetriesExhausted",
-            "Cause": "Exceeded maximum Spot interruption retries (5) for this task.",
-        }
 
     # ─── Top-level states ──────────────────────────────────────────
     task_assignments = parallelism["task_assignments"]
@@ -179,14 +122,12 @@ def build_state_machine_definition(
         "execution_id.$": "$$.Execution.Id",
         "start_ts.$": "$.start_ts",
         "config_encoded.$": "$.config_encoded",
-        "spot_retries.$": "$.spot_retries",
         "interruption_timestamps.$": "$.interruption_timestamps",
         "task_assignments": task_assignments,
         "generator_start_ts.$": "$.generator_start.ts",
         "generator_end_ts.$": "$.generator_end.ts",
         "evaluator_start_ts.$": "$.evaluator_start.ts",
-        "evaluator_end_ts.$": "$.evaluator_end.ts",
-        "evaluator_spot_retries.$": "$.evaluator_spot_retries",
+        "evaluator_end_ts.$": "$.evaluator_end.ts"
     }
     if storage_type == "S3":
         collect_metrics_parameters["s3_dataset_size_bytes.$"] = "$.storage_measurement.dataset_size_bytes"
@@ -201,15 +142,8 @@ def build_state_machine_definition(
             "Parameters": {
                 "start_ts.$": "$$.Execution.StartTime",
                 "config_encoded": config.encode(),
-                "spot_retries": 0,
-                "evaluator_spot_retries": 0,
                 "interruption_timestamps": [],
-                "task_assignments": task_assignments,
-                **({
-                    "generator_wait_retries": {"count": 0},
-                    "evaluator_wait_retries": {"count": 0},
-                    "evaluator_merge_wait_retries": {"count": 0},
-                } if is_spot else {}),
+                "task_assignments": task_assignments
             },
             "Next": "ScaleUpGeneratorASG",
         },
@@ -249,7 +183,7 @@ def build_state_machine_definition(
                     "Next": "CheckGeneratorInstancesRegistered"
                 }
             ],
-            "Default": "IncrementGeneratorWaitRetries" if is_spot else "WaitForGeneratorClusterInstances",
+            "Default": "WaitForGeneratorClusterInstances"
         },
         "CheckGeneratorInstancesRegistered": {
             "Type": "Task",
@@ -354,7 +288,7 @@ def build_state_machine_definition(
                     "Next": "CheckEvaluatorInstancesRegistered"
                 }
             ],
-            "Default": "IncrementEvaluatorWaitRetries" if is_spot else "WaitForEvaluatorClusterInstances",
+            "Default": "WaitForEvaluatorClusterInstances"
         },
         "CheckEvaluatorInstancesRegistered": {
             "Type": "Task",
@@ -515,30 +449,8 @@ def build_state_machine_definition(
                 "IsPresent": True,
                 "Next": "MergeGeneratedData",
             }],
-            "Default": "IncrementEvaluatorMergeWaitRetries" if is_spot else "WaitForEvaluatorClusterInstancesForMerge",
+            "Default": "WaitForEvaluatorClusterInstancesForMerge"
         }
-
-        if is_spot:
-            states["IncrementEvaluatorMergeWaitRetries"] = {
-                "Type": "Pass",
-                "Parameters": {"count.$": "States.MathAdd($.evaluator_merge_wait_retries.count, 1)"},
-                "ResultPath": "$.evaluator_merge_wait_retries",
-                "Next": "CheckEvaluatorMergeWaitMaxRetries",
-            }
-            states["CheckEvaluatorMergeWaitMaxRetries"] = {
-                "Type": "Choice",
-                "Choices": [{
-                    "Variable": "$.evaluator_merge_wait_retries.count",
-                    "NumericGreaterThanEquals": 10,
-                    "Next": "EvaluatorInstancesForMergeExhausted",
-                }],
-                "Default": "WaitForEvaluatorClusterInstancesForMerge",
-            }
-            states["EvaluatorInstancesForMergeExhausted"] = {
-                "Type": "Fail",
-                "Error": "EvaluatorInstancesForMergeExhausted",
-                "Cause": "Exceeded maximum wait retries (10) for evaluator instances to become ready for EBS merge.",
-            }
 
         states["MergeGeneratedData"] = {
             "Type": "Task",
@@ -557,98 +469,6 @@ def build_state_machine_definition(
             else "ScaleUpEvaluatorASG"
         )
 
-    if is_spot:
-        states["RunTrainerEvaluator"]["Catch"] = [{
-            "ErrorEquals": [
-                "ECS.AmazonECSException",
-                "ECS.InvalidParameterException",
-                "States.TaskFailed",
-            ],
-            "ResultPath": "$.evaluator_error_info",
-            "Next": "RecordEvaluatorInterruption",
-        }]
-        states["RunTrainerEvaluator"]["Retry"] = [{
-            "ErrorEquals": ["ECS.ServiceException"],
-            "IntervalSeconds": 30,
-            "MaxAttempts": 2,
-            "BackoffRate": 2.0,
-        }]
-        states["RecordEvaluatorInterruption"] = {
-            "Type": "Pass",
-            "Parameters": {
-                "start_ts.$": "$.start_ts",
-                "config_encoded.$": "$.config_encoded",
-                "spot_retries.$": "$.spot_retries",
-                "evaluator_spot_retries.$": "States.MathAdd($.evaluator_spot_retries, 1)",
-                "interruption_timestamps.$": "$.interruption_timestamps",
-                "task_assignments.$": "$.task_assignments",
-                "generator_start.$": "$.generator_start",
-                "generator_end.$": "$.generator_end",
-                "evaluator_start.$": "$.evaluator_start",
-                "evaluator_error_info.$": "$.evaluator_error_info",
-            },
-            "Next": "WaitForEvaluatorReProvisioning",
-        }
-        states["WaitForEvaluatorReProvisioning"] = {
-            "Type": "Wait",
-            "Seconds": 90,
-            "Next": "CheckEvaluatorMaxRetries",
-        }
-        states["CheckEvaluatorMaxRetries"] = {
-            "Type": "Choice",
-            "Choices": [{
-                "Variable": "$.evaluator_spot_retries",
-                "NumericGreaterThanEquals": 5,
-                "Next": "EvaluatorSpotRetriesExhausted",
-            }],
-            "Default": "RunTrainerEvaluator",
-        }
-        states["EvaluatorSpotRetriesExhausted"] = {
-            "Type": "Fail",
-            "Error": "EvaluatorSpotRetriesExhausted",
-            "Cause": "Exceeded maximum Spot interruption retries (5) for the evaluator task.",
-        }
-        states["IncrementGeneratorWaitRetries"] = {
-            "Type": "Pass",
-            "Parameters": {"count.$": "States.MathAdd($.generator_wait_retries.count, 1)"},
-            "ResultPath": "$.generator_wait_retries",
-            "Next": "CheckGeneratorWaitMaxRetries",
-        }
-        states["CheckGeneratorWaitMaxRetries"] = {
-            "Type": "Choice",
-            "Choices": [{
-                "Variable": "$.generator_wait_retries.count",
-                "NumericGreaterThanEquals": 10,
-                "Next": "GeneratorInstancesExhausted",
-            }],
-            "Default": "WaitForGeneratorClusterInstances",
-        }
-        states["GeneratorInstancesExhausted"] = {
-            "Type": "Fail",
-            "Error": "GeneratorInstancesExhausted",
-            "Cause": "Exceeded maximum wait retries (10) for generator instances to become ready.",
-        }
-        states["IncrementEvaluatorWaitRetries"] = {
-            "Type": "Pass",
-            "Parameters": {"count.$": "States.MathAdd($.evaluator_wait_retries.count, 1)"},
-            "ResultPath": "$.evaluator_wait_retries",
-            "Next": "CheckEvaluatorWaitMaxRetries",
-        }
-        states["CheckEvaluatorWaitMaxRetries"] = {
-            "Type": "Choice",
-            "Choices": [{
-                "Variable": "$.evaluator_wait_retries.count",
-                "NumericGreaterThanEquals": 10,
-                "Next": "EvaluatorInstancesExhausted",
-            }],
-            "Default": "WaitForEvaluatorClusterInstances",
-        }
-        states["EvaluatorInstancesExhausted"] = {
-            "Type": "Fail",
-            "Error": "EvaluatorInstancesExhausted",
-            "Cause": "Exceeded maximum wait retries (10) for evaluator instances to become ready.",
-        }
-
     # Keep only storage-measurement states that can actually be reached in this definition.
     if storage_type != "EFS":
         states.pop("WaitForGeneratorPlacementReadiness", None)
@@ -658,14 +478,6 @@ def build_state_machine_definition(
         states.pop("MeasureDatasetSize", None)
 
     return {
-        "Comment": (
-            "Pipeline execution con generazione parallela e trainer/evaluator seriale. "
-            "Ogni generator task riceve IMAGES_TO_GENERATE e TASK_INDEX. "
-            "Per EBS i volumi dei generator vengono merge-ati sul volume finale prima del training. "
-            "A fine pipeline il teardown esplicito ferma i task residui, pulisce il bucket dati e avvia la delete dello stack. "
-            "Spot retry incluso nel runtime totale. "
-            f"Config: {config.encode()}"
-        ),
         "StartAt": "RecordStartTime",
         "States": states,
     }

@@ -6,31 +6,28 @@ import pandas as pd
 sys.path.append(str(Path(__file__).resolve().parent))
 from generation_manager import Individual
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from mock_oracle.real_run import real_run_median
+
 
 def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Path:
     rows = []
     for individual in candidates:
         config = individual.config
         feasible = config.compute_feasibility()
-        # Oracle prediction, Only for simulation (can leave it), actual implementation should perform real run and write actual values
-        if feasible:
-            accuracy, runtime, cost, _, _, _, _ = real_run_median(individual.config, fe_start=0)
-        else:
-            accuracy, runtime, cost = None, None, None
+        accuracy, runtime, cost = None, None, None
 
         rows.append({
             "num_inference_steps": config.get_num_inference_steps(),
             "resolution": config.get_resolution(),
             "scheduler": config._scheduler,
             "scheduler_value": config.get_scheduler(),
-            "num_generated_images": config.get_num_generated_images(),
-            "generator_instance_type": config.generator_instance_type,
-            "generator_instance_type_value": config.get_generator_instance_type(),
-            "evaluator_instance_type": config.evaluator_instance_type,
-            "evaluator_instance_type_value": config.get_evaluator_instance_type(),
-            "pricing_strategy": config._pricing_strategy,
-            "pricing_strategy_value": config.get_pricing_strategy(),
+            "generator_vcpus": config._generator_vcpus,
+            "generator_vcpus_value": config.get_generator_vcpus(),
+            "generator_gpu_type": config._generator_gpu_type,
+            "generator_instance_type": config.get_generator_instance_type(),
+            "evaluator_vcpus": config._evaluator_vcpus,
+            "evaluator_vcpus_value": config.get_evaluator_vcpus(),
+            "evaluator_gpu_type": config._evaluator_gpu_type,
+            "evaluator_instance_type": config.get_evaluator_instance_type(),
             "compute_units": config.get_compute_units(),
             "storage_type": config._storage_type,
             "storage_type_value": config.get_storage_type(),
@@ -58,10 +55,10 @@ def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
             "num_inference_steps": ind.config.get_num_inference_steps(),
             "resolution": ind.config.get_resolution(),
             "scheduler": ind.config.get_scheduler(),
-            "num_generated_images": ind.config.get_num_generated_images(),
-            "generator_instance_type": ind.config.get_generator_instance_type(),
-            "evaluator_instance_type": ind.config.get_evaluator_instance_type(),
-            "pricing_strategy": ind.config.get_pricing_strategy(),
+            "generator_vcpus": ind.config._generator_vcpus,
+            "generator_gpu_type": ind.config._generator_gpu_type,
+            "evaluator_vcpus": ind.config._evaluator_vcpus,
+            "evaluator_gpu_type": ind.config._evaluator_gpu_type,
             "compute_units": ind.config.get_compute_units(),
             "storage_type": ind.config.get_storage_type(),
             "accuracy": ind.accuracy,

@@ -19,8 +19,8 @@ from sae.surrogate_models import SurrogateModel
 # One name per raw decision variable (9 total)
 RAW_FEATURE_NAMES = [
     "steps", "resolution", "scheduler",
-    "gen_instance", "eval_instance",
-    "pricing", "compute", "storage", "num_images",
+    "gen_vcpus", "gen_gpu_type", "eval_vcpus", "eval_gpu_type",
+    "compute", "storage", "num_images",
 ]
 
 
@@ -32,9 +32,10 @@ def _individual_to_raw(ind: Individual) -> np.ndarray:
         float(cls._num_inference_steps_values.index(cfg.get_num_inference_steps())),
         float(cls._resolution_values.index(cfg.get_resolution())),
         float(cfg._scheduler),                                           # already 0-3
-        float(cfg.generator_instance_type),                              # already 0-3
-        float(cfg.evaluator_instance_type),                              # already 0-3
-        float(cfg._pricing_strategy),                                    # already 0-1
+        float(cls._generator_vcpus_values.index(cfg._generator_vcpus)), # vcpus index
+        float(cfg._generator_gpu_type),                                  # already 0-3
+        float(cls._evaluator_vcpus_values.index(cfg._evaluator_vcpus)), # vcpus index
+        float(cfg._evaluator_gpu_type),                                  # already 0-3
         float(cls._compute_values.index(cfg.get_compute_units())),
         float(cfg._storage_type),                                        # already 0-3
         float(cls._num_generated_images_values.index(cfg.get_num_generated_images())),
@@ -91,17 +92,18 @@ def _y_values(individuals: list, target: str) -> np.ndarray:
 
 
 def _raw_to_config(raw: np.ndarray) -> ConfigurationSetAWS:
-    """Reconstruct a ConfigurationSetAWS from a 9-element raw index vector."""
+    """Reconstruct a ConfigurationSetAWS from an 11-element raw index vector."""
     return ConfigurationSetAWS(
         num_inference_steps=ConfigurationSetAWS._num_inference_steps_values[int(raw[0])],
         resolution=ConfigurationSetAWS._resolution_values[int(raw[1])],
         scheduler=int(raw[2]),
-        generator_instance_type=int(raw[3]),
-        evaluator_instance_type=int(raw[4]),
-        pricing_strategy=int(raw[5]),
-        compute_units=ConfigurationSetAWS._compute_values[int(raw[6])],
-        storage_type=int(raw[7]),
-        num_generated_images=ConfigurationSetAWS._num_generated_images_values[int(raw[8])],
+        generator_vcpus=ConfigurationSetAWS._generator_vcpus_values[int(raw[3])],
+        generator_gpu_type=int(raw[4]),
+        evaluator_vcpus=ConfigurationSetAWS._evaluator_vcpus_values[int(raw[5])],
+        evaluator_gpu_type=int(raw[6]),
+        compute_units=ConfigurationSetAWS._compute_values[int(raw[7])],
+        storage_type=int(raw[8]),
+        num_generated_images=ConfigurationSetAWS._num_generated_images_values[int(raw[9])],
     )
 
 
@@ -123,11 +125,12 @@ def _generate_random_feasible(
         len(ConfigurationSetAWS._num_inference_steps_values),  # steps
         len(ConfigurationSetAWS._resolution_values),            # resolution
         len(ConfigurationSetAWS._scheduler_values),             # scheduler
-        len(ConfigurationSetAWS._generator_instance_type_values),  # gen_instance
-        len(ConfigurationSetAWS._evaluator_instance_type_values),  # eval_instance
-        len(ConfigurationSetAWS._pricing_strategy_values),     # pricing
-        len(ConfigurationSetAWS._compute_values),              # compute
-        len(ConfigurationSetAWS._storage_type_values),         # storage
+        len(ConfigurationSetAWS._generator_vcpus_values),       # gen_vcpus
+        len(ConfigurationSetAWS._generator_gpu_type),           # gen_gpu_type
+        len(ConfigurationSetAWS._evaluator_vcpus_values),       # eval_vcpus
+        len(ConfigurationSetAWS._evaluator_gpu_type),           # eval_gpu_type
+        len(ConfigurationSetAWS._compute_values),               # compute
+        len(ConfigurationSetAWS._storage_type_values),          # storage
     ]
 
     configs: list[ConfigurationSetAWS] = []
@@ -166,9 +169,10 @@ def generate_records(
             "resolution": cfg.get_resolution(),
             "scheduler": cfg._scheduler,
             "num_generated_images": cfg.get_num_generated_images(),
-            "generator_instance_type": cfg.generator_instance_type,
-            "evaluator_instance_type": cfg.evaluator_instance_type,
-            "pricing_strategy": cfg._pricing_strategy,
+            "generator_vcpus": cfg._generator_vcpus,
+            "generator_gpu_type": cfg._generator_gpu_type,
+            "evaluator_vcpus": cfg._evaluator_vcpus,
+            "evaluator_gpu_type": cfg._evaluator_gpu_type,
             "compute_units": cfg.get_compute_units(),
             "storage_type": cfg._storage_type,
             "accuracy": surrogate.predict_accuracy(cfg),
@@ -202,13 +206,15 @@ def plot_pdp(
     X_raw = np.array([_individual_to_raw(ind) for ind in individuals])
 
     inst_names = list(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX.keys())
+    gpu_type_names = ["T4", "A10G", "L4", "L40S"]
     domains: list[list] = [
         list(range(len(ConfigurationSetAWS._num_inference_steps_values))),
         list(range(len(ConfigurationSetAWS._resolution_values))),
         list(range(len(ConfigurationSetAWS._scheduler_values))),
-        list(range(len(ConfigurationSetAWS._generator_instance_type_values))),
-        list(range(len(ConfigurationSetAWS._evaluator_instance_type_values))),
-        list(range(len(ConfigurationSetAWS._pricing_strategy_values))),
+        list(range(len(ConfigurationSetAWS._generator_vcpus_values))),
+        list(range(len(ConfigurationSetAWS._generator_gpu_type))),
+        list(range(len(ConfigurationSetAWS._evaluator_vcpus_values))),
+        list(range(len(ConfigurationSetAWS._evaluator_gpu_type))),
         list(range(len(ConfigurationSetAWS._compute_values))),
         list(range(len(ConfigurationSetAWS._storage_type_values))),
         list(range(len(ConfigurationSetAWS._num_generated_images_values))),
@@ -217,9 +223,10 @@ def plot_pdp(
         ConfigurationSetAWS._num_inference_steps_values,
         ConfigurationSetAWS._resolution_values,
         ["Euler", "DDIM", "DPM", "UNIPC"],
-        inst_names,
-        inst_names,
-        list(ConfigurationSetAWS._PRICING_STRATEGY_STR_TO_IDX.keys()),
+        ConfigurationSetAWS._generator_vcpus_values,
+        gpu_type_names,
+        ConfigurationSetAWS._evaluator_vcpus_values,
+        gpu_type_names,
         ConfigurationSetAWS._compute_values,
         list(ConfigurationSetAWS._STORAGE_TYPE_STR_TO_IDX.keys()),
         ConfigurationSetAWS._num_generated_images_values,

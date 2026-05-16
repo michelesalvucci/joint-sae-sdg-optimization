@@ -8,7 +8,7 @@ sys.path.append(str(Path(__file__).parent.parent.parent))
 from entity.configuration_set_aws import ConfigurationSetAWS
 from aws.constants import ROOT_VOLUME_SIZE, STACK_NAME
 from aws.resources.tags import get_cost_tags, get_iu_tags
-from aws.utils import EFS_READ_COST_PER_GB, EFS_WRITE_COST_PER_GB, INSTANCE_HOURLY_RATE, PRICING_COST_MULT, STORAGE_COST_GB_MONTH
+from aws.utils import EFS_READ_COST_PER_GB, EFS_WRITE_COST_PER_GB, INSTANCE_HOURLY_RATE, STORAGE_COST_GB_MONTH
 from aws.resources.storage import set_ebs_provisioned_storage
 
 
@@ -23,7 +23,6 @@ def config_to_metrics_function(resources: dict, config: ConfigurationSetAWS, sto
     # ─── Cost calculation constants for Lambda ──────────────────────
     generator_hourly_rate = INSTANCE_HOURLY_RATE[config.get_generator_instance_type()]
     evaluator_hourly_rate = INSTANCE_HOURLY_RATE[config.get_evaluator_instance_type()]
-    pricing_mult  = PRICING_COST_MULT[config.get_pricing_strategy()]
     storage_key   = (storage_type, storage_perf)
     storage_gb_mo = STORAGE_COST_GB_MONTH.get(storage_key, 0.023)
 
@@ -94,7 +93,6 @@ def config_to_metrics_function(resources: dict, config: ConfigurationSetAWS, sto
                     "TAG_VALUE":                config.encode(),
                     "GENERATOR_HOURLY_RATE":    str(generator_hourly_rate),
                     "EVALUATOR_HOURLY_RATE":    str(evaluator_hourly_rate),
-                    "PRICING_MULT":             str(pricing_mult),
                     "STORAGE_GB_MONTH":         str(storage_gb_mo),
                     "GENERATOR_INSTANCE_TYPE":  config.get_generator_instance_type(),
                     "EVALUATOR_INSTANCE_TYPE":  config.get_evaluator_instance_type(),

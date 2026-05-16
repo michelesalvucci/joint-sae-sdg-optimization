@@ -12,9 +12,10 @@ if __name__ == "__main__":
         resolution=256,
         scheduler=3,
         num_generated_images=500,
-        generator_instance_type=3,
-        evaluator_instance_type=2,
-        pricing_strategy=0,
+        generator_vcpus=64,
+        generator_gpu_type=0,
+        evaluator_vcpus=16,
+        evaluator_gpu_type=0,
         compute_units=1,
         storage_type=3
     )

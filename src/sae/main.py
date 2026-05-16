@@ -2,9 +2,7 @@ from pathlib import Path
 
 from sae_algorithm import SaeAlgorithm
 from ablation_studies.a1_linear_model.linear_model_sae_algorithm import LinearBasedSaeAlgorithm
-from baselines.model_only.model_only_sae_algorithm import ModelOnlySaeAlgorithm
 import lhs_sampler
-import baselines.model_only.lhs_sampler as model_only_lhs_sampler
 
 
 def compile_args(parser_p):
@@ -56,19 +54,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.algorithm == "main":
         algorithm = SaeAlgorithm()
-    elif args.algorithm == "model-only":
-        algorithm = ModelOnlySaeAlgorithm()
     elif args.algorithm == "ablation-a1":
         algorithm = LinearBasedSaeAlgorithm()
     elif args.algorithm == "lhs-sampler":
         configurations = lhs_sampler.extract_lhs_samples(
-            provider=args.provider,
-            n_samples=args.n_samples,
-            seed=args.seed
-        )
-        exit(0)
-    elif args.algorithm == "model-only-lhs-sampler":
-        configurations = model_only_lhs_sampler.extract_lhs_samples(
             provider=args.provider,
             n_samples=args.n_samples,
             seed=args.seed

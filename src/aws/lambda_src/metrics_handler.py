@@ -13,7 +13,6 @@ def _parse_ts(ts: str) -> datetime:
 def handler(event, context):
     generator_hourly_rate    = float(os.environ["GENERATOR_HOURLY_RATE"])
     evaluator_hourly_rate    = float(os.environ["EVALUATOR_HOURLY_RATE"])
-    pricing_mult             = float(os.environ["PRICING_MULT"])
     storage_gb_month         = float(os.environ["STORAGE_GB_MONTH"])
     generator_instance_type  = os.environ["GENERATOR_INSTANCE_TYPE"]
     evaluator_instance_type  = os.environ["EVALUATOR_INSTANCE_TYPE"]
@@ -32,8 +31,6 @@ def handler(event, context):
     execution_id            = event["execution_id"]
     start_ts                = event["start_ts"]
     config_encoded          = event["config_encoded"]
-    spot_retries            = event.get("spot_retries", 0)
-    evaluator_spot_retries  = event.get("evaluator_spot_retries", 0)
     interruption_timestamps = event.get("interruption_timestamps", [])
     s3_dataset_size_bytes   = event.get("s3_dataset_size_bytes")
     efs_dataset_size_bytes  = event.get("efs_dataset_size_bytes")
@@ -57,8 +54,8 @@ def handler(event, context):
     evaluator_hours = ((evaluator_end_dt - evaluator_start_dt).total_seconds() + _SHUTDOWN_SECONDS) / 3600.0
 
     # ── Compute costs ─────────────────────────────────────────────
-    generator_compute_cost    = generator_hourly_rate * pricing_mult * generator_hours * generator_instance_count
-    evaluator_compute_cost    = evaluator_hourly_rate * pricing_mult * evaluator_hours * trainer_instance_count
+    generator_compute_cost    = generator_hourly_rate * generator_hours * generator_instance_count
+    evaluator_compute_cost    = evaluator_hourly_rate * evaluator_hours * trainer_instance_count
     total_compute_cost        = generator_compute_cost + evaluator_compute_cost
 
     generator_compute_cost_od = generator_hourly_rate * generator_hours * generator_instance_count
@@ -123,7 +120,7 @@ def handler(event, context):
     # ── Step Functions cost ───────────────────────────────────────
     generator_task_count = max(1, len(event.get("task_assignments", [])))
     storage_state_transitions = 1 if storage_type in {"S3", "EFS"} else (1 if storage_type == "EBS" else 0)
-    state_transitions    = 5 + generator_task_count + storage_state_transitions + (spot_retries * 3)
+    state_transitions    = 5 + generator_task_count + storage_state_transitions
     step_functions_cost  = state_transitions * 0.000025
 
     # ── Totals ────────────────────────────────────────────────────
@@ -135,7 +132,6 @@ def handler(event, context):
         "config_encoded": config_encoded,
         "generator_instance_type": generator_instance_type,
         "evaluator_instance_type": evaluator_instance_type,
-        "pricing_strategy": "Spot" if pricing_mult < 1.0 else "On-Demand",
         "storage":        f"{storage_type}/{storage_perf}",
         "compute_units":  compute_units,
         "generator_instance_count": generator_instance_count,
@@ -151,8 +147,6 @@ def handler(event, context):
             "generator_seconds":  round(generator_hours * 3600, 2),
             "evaluator_seconds":  round(evaluator_hours * 3600, 2),
         },
-        "spot_retries":            spot_retries,
-        "evaluator_spot_retries":  evaluator_spot_retries,
         "interruption_timestamps": interruption_timestamps,
         "s3_requests": {
             "__get_head_count": s3_get_count,
@@ -182,7 +176,6 @@ def handler(event, context):
             "S3 request costs use amplification factors calibrated from Cost Explorer: "
             "Tier-2 (GET/HEAD) = 2.10x, Tier-1 (LIST) = 1.09x per logical filesystem read; "
             "LIST requests (12.5x more expensive than GET) dominate the S3 request bill. "
-            f"Spot rate = On-Demand × 0.72."
         ),
     }
 

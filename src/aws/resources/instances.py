@@ -187,14 +187,7 @@ def _build_launch_template(config: ConfigurationSetAWS, storage_type: str, stora
                         "Tags": role_tags,
                     },
                 ],
-                "UserData": {"Fn::Base64": {"Fn::Sub": build_user_data(node_role, storage_type)}},
-                **({"InstanceMarketOptions": {
-                    "MarketType": "spot",
-                    "SpotOptions": {
-                        "SpotInstanceType": "one-time",
-                        "InstanceInterruptionBehavior": "terminate",
-                    },
-                }} if config.get_pricing_strategy() == "Spot" else {}),
+                "UserData": {"Fn::Base64": {"Fn::Sub": build_user_data(node_role, storage_type)}}
             },
         },
     }

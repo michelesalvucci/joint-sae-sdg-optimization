@@ -120,7 +120,6 @@ def config_to_pipeline(resources: dict, config: ConfigurationSetAWS,
     state_machine_def = build_state_machine_definition(
         config=config,
         parallelism=parallelism,
-        is_spot=config.get_pricing_strategy() == "Spot",
         storage_type=storage_type,
         generator_capacity_provider_name=generator_capacity_provider_name,
         evaluator_capacity_provider_name=evaluator_capacity_provider_name,

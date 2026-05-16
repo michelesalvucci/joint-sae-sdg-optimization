@@ -146,7 +146,7 @@ class SurrogateModel:
         self._rf_runtime.fit(X, y_run_t)
         # Augment cost features with log1p(runtime): cost is analytically linear in
         # runtime, so including it collapses most of the residual variance and lets
-        # the forest focus on the non-linear remainder (storage, pricing, etc.).
+        # the forest focus on the non-linear remainder (storage, etc.).
         # At prediction time we substitute the surrogate runtime prediction.
         X_cost = np.column_stack([X, y_run_t])
         self._rf_cost.fit(X_cost, y_cost_t)
@@ -170,14 +170,13 @@ class SurrogateModel:
         resolution_idx = cfg_cls._resolution_values.index(cfg.get_resolution())
         num_generated_images_idx = cfg_cls._num_generated_images_values.index(cfg.get_num_generated_images())
 
-        gen_inst_oh = [0.0, 0.0, 0.0, 0.0]
-        gen_inst_oh[cfg_cls._INSTANCE_TYPE_STR_TO_IDX[cfg.get_generator_instance_type()]] = 1.0
+        gen_vcpus_idx = cfg_cls._generator_vcpus_values.index(cfg._generator_vcpus)
+        gen_gpu_oh = [0.0] * len(cfg_cls._generator_gpu_type)
+        gen_gpu_oh[cfg._generator_gpu_type] = 1.0
 
-        eval_inst_oh = [0.0, 0.0, 0.0, 0.0]
-        eval_inst_oh[cfg_cls._INSTANCE_TYPE_STR_TO_IDX[cfg.get_evaluator_instance_type()]] = 1.0
-
-        pricing_oh = [0.0, 0.0]
-        pricing_oh[cfg_cls._PRICING_STRATEGY_STR_TO_IDX[cfg.get_pricing_strategy()]] = 1.0
+        eval_vcpus_idx = cfg_cls._evaluator_vcpus_values.index(cfg._evaluator_vcpus)
+        eval_gpu_oh = [0.0] * len(cfg_cls._evaluator_gpu_type)
+        eval_gpu_oh[cfg._evaluator_gpu_type] = 1.0
 
         compute_units_idx = cfg_cls._compute_values.index(cfg.get_compute_units())
 
@@ -188,9 +187,10 @@ class SurrogateModel:
             float(num_inference_steps_idx),
             float(resolution_idx),
             *sched_oh,
-            *gen_inst_oh,
-            *eval_inst_oh,
-            *pricing_oh,
+            float(gen_vcpus_idx),
+            *gen_gpu_oh,
+            float(eval_vcpus_idx),
+            *eval_gpu_oh,
             float(compute_units_idx),
             *storage_oh,
             float(num_generated_images_idx),

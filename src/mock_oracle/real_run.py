@@ -33,12 +33,6 @@ _INSTANCE_SPEED: dict[str, float] = {
     "g4dn.12xlarge": 3.40,   # 4× T4 with NVLink — diminishing returns from synchronisation
 }
 
-# Pricing strategy: cost multiplier (relative to On-Demand)
-_PRICING_COST_MULT: dict[str, float] = {
-    "On-Demand":  1.00,
-    "Spot":       0.28,    # ~72 % discount — typical AWS Spot for GPU instances
-}
-
 # Compute-unit (GPU replica) speed-up — diminishing returns from communication overhead
 _COMPUTE_SPEED: dict[int, float] = {1: 1.0, 2: 1.85, 4: 3.40, 8: 6.00}
 
@@ -108,14 +102,13 @@ def compute_cost(cfg: ConfigurationSet, runtime_seconds: float) -> float:
     given the ConfigurationSet and the actual (or predicted) wall-clock runtime.
 
     Cost = compute_cost + storage_cost
-        compute_cost = hourly_rate * pricing_multiplier * compute_units * runtime / 3600
+        compute_cost = hourly_rate * compute_units * runtime / 3600
         storage_cost = base_rate[storage_type][storage_perf] * (res / 512)^2
     
     Note: compute_multiplier applies only to the generation phase (~3/4 of runtime),
     and is divided for multi-GPU instances since compute units execute there.
     """
     instance_type    = cfg.get_instance_type()
-    pricing_strategy = cfg.get_pricing_strategy()
     storage_type     = cfg.get_storage_type()
     storage_perf     = cfg.get_storage_performance()
     res              = cfg.get_resolution()
@@ -132,16 +125,15 @@ def compute_cost(cfg: ConfigurationSet, runtime_seconds: float) -> float:
     num_gpus = instance_gpu_count.get(instance_type, 1)
     
     hourly_rate   = _INSTANCE_HOURLY_RATE[instance_type]
-    cost_mult     = _PRICING_COST_MULT[pricing_strategy]
     
     # Generation phase: ~3/4 of runtime, compute_units multiplier applies
     gen_runtime = runtime_seconds * 0.75
     gen_compute_units = compute_units / num_gpus
-    gen_compute_cost = hourly_rate * cost_mult * gen_compute_units * gen_runtime / 3600.0
+    gen_compute_cost = hourly_rate * gen_compute_units * gen_runtime / 3600.0
     
     # Training phase: ~1/4 of runtime, no compute multiplier (single-GPU training)
     train_runtime = runtime_seconds * 0.25
-    train_compute_cost = hourly_rate * cost_mult * train_runtime / 3600.0
+    train_compute_cost = hourly_rate * train_runtime / 3600.0
     
     compute_cost_ = gen_compute_cost + train_compute_cost
 
@@ -264,12 +256,12 @@ def __real_run(
       Calibration: N=100, res=640, T4 → 0.024 × 100 × 50 ≈ 120 s
 
     Both phases share the same cloud speed-up factors:
-      instance_type, compute_units, pricing_strategy overhead.
+      instance_type, compute_units overhead.
     Storage I/O is charged once (Phase 1 dataset loading + Phase 2 checkpoint I/O).
 
     Cost model
     ----------
-    cost = (hourly_rate × pricing_multiplier × total_runtime) / 3600
+    cost = (hourly_rate × total_runtime) / 3600
          + storage_cost_base × (res / 512)²   [normalised per-run I/O cost]
     """
     steps    = configurationSet.get_num_inference_steps()
@@ -280,7 +272,6 @@ def __real_run(
     n_images = configurationSet.get_num_generated_images()  # N synthetic training images
     # Cloud params
     instance_type    = configurationSet.get_instance_type()
-    pricing_strategy = configurationSet.get_pricing_strategy()
     compute_units    = configurationSet.get_compute_units()
     storage_type     = configurationSet.get_storage_type()
     storage_perf     = configurationSet.get_storage_performance()
@@ -475,13 +466,7 @@ def __real_run(
     runtime = gen_runtime + train_runtime
 
     # Relative Gaussian noise
-    if pricing_strategy == "Spot":
-        rng_interruption = np.random.default_rng(seed)
-        interruptions = rng_interruption.choice([0, 1, 2, 3], p=[0.7, 0.2, 0.09, 0.01])
-        interruption_penalty = 0.25 * interruptions  # each interruption adds 25%
-        #print(f"Simulated Spot interruptions: {interruptions}")
-    else:
-        interruption_penalty = 0.0
+    interruption_penalty = 0.0
 
     cost = compute_cost(configurationSet, runtime)
 

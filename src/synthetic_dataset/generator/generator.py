@@ -78,13 +78,6 @@ def _env_int(name: str) -> int:
     return int(val)
 
 
-def _env_float(name: str) -> float:
-    val = os.environ.get(name)
-    if val is None:
-        raise RuntimeError(f"Required environment variable '{name}' is not set")
-    return float(val)
-
-
 # ── helpers ───────────────────────────────────────────────────────────────────
 _s3_client = None
 

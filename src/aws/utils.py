@@ -16,11 +16,6 @@ INSTANCE_HOURLY_RATE: dict[str, float] = {
     "g4dn.12xlarge": 4.89
 }
 
-PRICING_COST_MULT: dict[str, float] = {
-    "On-Demand": 1.00,
-    "Spot":      0.72,
-}
-
 # Storage cost per GB/month (used to normalise per-run cost)
 STORAGE_COST_GB_MONTH: dict[tuple[str, str], float] = {
     ("S3",  "Standard"):    0.0245,

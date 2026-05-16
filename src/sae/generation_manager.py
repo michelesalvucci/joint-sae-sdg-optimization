@@ -273,9 +273,10 @@ class GenerationManager:
             len(ConfigurationSet._scheduler_values),
             len(ConfigurationSet._num_generated_images_values),
             # Cloud parameters
-            len(ConfigurationSet._generator_instance_type_values),
-            len(ConfigurationSet._evaluator_instance_type_values),
-            len(ConfigurationSet._pricing_strategy_values),
+            len(ConfigurationSet._generator_vcpus_values),
+            len(ConfigurationSet._generator_gpu_type),
+            len(ConfigurationSet._evaluator_vcpus_values),
+            len(ConfigurationSet._evaluator_gpu_type),
             len(ConfigurationSet._compute_values),
             len(ConfigurationSet._storage_type_values)
         ]
@@ -309,9 +310,10 @@ class GenerationManager:
             nearest_idx(cfg.get_num_generated_images(),
                         ConfigurationSet._num_generated_images_values),
             # Cloud parameters
-            int(cfg.generator_instance_type) % len(ConfigurationSetAWS._generator_instance_type_values),
-            int(cfg.evaluator_instance_type) % len(ConfigurationSetAWS._evaluator_instance_type_values),
-            int(cfg._pricing_strategy)    % len(ConfigurationSetAWS._pricing_strategy_values),
+            nearest_idx(cfg._generator_vcpus, ConfigurationSet._generator_vcpus_values),
+            int(cfg._generator_gpu_type) % len(ConfigurationSet._generator_gpu_type),
+            nearest_idx(cfg._evaluator_vcpus, ConfigurationSet._evaluator_vcpus_values),
+            int(cfg._evaluator_gpu_type) % len(ConfigurationSet._evaluator_gpu_type),
             nearest_idx(cfg.get_compute_units(), compute_vals),
             int(cfg._storage_type)        % len(ConfigurationSetAWS._storage_type_values),
         ]
@@ -324,11 +326,12 @@ class GenerationManager:
             scheduler=genes[2],
             num_generated_images=ConfigurationSet._num_generated_images_values[genes[3]],
             # Cloud parameters
-            generator_instance_type=genes[4],
-            evaluator_instance_type=genes[5],
-            pricing_strategy=genes[6],
-            compute_units=ConfigurationSet._compute_values[genes[7]],
-            storage_type=genes[8],
+            generator_vcpus=ConfigurationSet._generator_vcpus_values[genes[4]],
+            generator_gpu_type=genes[5],
+            evaluator_vcpus=ConfigurationSet._evaluator_vcpus_values[genes[6]],
+            evaluator_gpu_type=genes[7],
+            compute_units=ConfigurationSet._compute_values[genes[8]],
+            storage_type=genes[9],
         )
 
     def _correct_genes(self, genes: list[int]) -> list[int]:
