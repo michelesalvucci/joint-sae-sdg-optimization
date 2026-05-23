@@ -245,14 +245,24 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
             lambda ind: ind.config.get_scheduler(),
         ),
         (
-            "Generator Instance Type",
-            list(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_generator_instance_type(),
+            "Generator vCPUs",
+            ConfigurationSet._generator_vcpus_values,
+            lambda ind: ind.config._generator_vcpus,
         ),
         (
-            "Evaluator Instance Type",
-            list(ConfigurationSetAWS._INSTANCE_TYPE_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_evaluator_instance_type(),
+            "Generator GPU Type",
+            list(ConfigurationSetAWS._GPU_TYPE_STR_TO_IDX.keys()),
+            lambda ind: ind.config.get_generator_gpu_type(),
+        ),
+        (
+            "Evaluator vCPUs",
+            ConfigurationSet._evaluator_vcpus_values,
+            lambda ind: ind.config._evaluator_vcpus,
+        ),
+        (
+            "Evaluator GPU Type",
+            list(ConfigurationSetAWS._GPU_TYPE_STR_TO_IDX.keys()),
+            lambda ind: ind.config.get_evaluator_gpu_type(),
         ),
         (
             "Compute Units",
