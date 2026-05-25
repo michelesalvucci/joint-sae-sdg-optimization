@@ -1,9 +1,11 @@
+# R1 - Initial population samples
+
 Samples were collected using LHS, for the initial iteration of data collection, followed by a search space analysis as detailed in Sections 4.4, 6.1, and Appendix C.
 - Seed: 46
 - Feasible samples: 45
 - Measured samples: 31
 - Expended budget: around 80.58$
-
+- Provider: AWS.
 
 Nr. inference steps|Res|Scheduler|Generated images|Generator instance|Evaluator instance|Pricing|Compute units|Storge|Feasible|Accuracy|Runtime|Cost|FID|Accuracy (validation set)|Runtime (m)|Storage cost|Root volume cost|Gen. runtime|Eval. runtime|Dataset size (GB)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
