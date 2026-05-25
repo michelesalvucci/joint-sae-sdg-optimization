@@ -35,7 +35,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             self.state = pickle.load(f)
 
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
-              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_C: float = 1.5, bar_T: float = 14400.0):
+              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_A: float = 0.37, bar_C: float = 1.5, bar_T: float = 3600):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
@@ -69,7 +69,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         # Algorithm 1 - 4: Models=BuildSurrogate(Traindata)
         surrogate_models = self.surrogate_model(random_forest_state_seed)
-        surrogate_models.init_design_check_overfitting(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
+        surrogate_models.initial_design(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
 
         pareto_front = []
         for i in population:
@@ -107,6 +107,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "NP": len(population),
             "worst_observation": worst_observation,
             "P_0": P_0,
+            "bar_A": bar_A,
             "bar_C": bar_C,
             "bar_T": bar_T
         })
@@ -201,7 +202,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         generation_manager.calculate_fitness_objectives(Q_tmp_population)
 
         # Algorithm 1 - 14: (FC)=CalculateFitness_constraints(Q);
-        generation_manager.calculate_fitness_constraints(Q_tmp_population, self.state["bar_C"], self.state["bar_T"]) 
+        generation_manager.calculate_fitness_constraints(Q_tmp_population, self.state["bar_A"], self.state["bar_C"], self.state["bar_T"])
 
         # Algorithm 1 - 15: R=ImprovedStochasticRanking(FO, FC, fe, FE)
         # Algorithm 2
@@ -215,8 +216,12 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
-        print("candidates cost violation", candidates[0].cost_violation if len(candidates) > 0 else "N/A")
-        measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility() and ind.cost_violation == 0, candidates))
+
+        for candidate in candidates:
+            print(f"Candidate for real evaluation: predicted accuracy={candidate.accuracy:.4f}, predicted runtime={candidate.runtime:.2f}s, predicted cost=${candidate.cost:.4f}, cost violation={candidate.cost_violation:.4f}, accuracy violation={candidate.accuracy_violation:.4f}, runtime violation={candidate.runtime_violation:.4f}")
+
+        # measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility() and ind.cost_violation == 0 and ind.accuracy_violation == 0, candidates))
+        measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
 
         run_logger.log_generation_stats(fe, self.state["FE"], population, archive)
 
@@ -278,7 +283,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         """
 
         # Clone population
-        Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost) for ind in population]
+        Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost, accuracy_violation=ind.accuracy_violation, cost_violation=ind.cost_violation, runtime_violation=ind.runtime_violation) for ind in population]
 
         # Algorithm 3 - 1: Set Tn empty
         T_n = [] # individuals to be real evaluated (expensive evaluation)
@@ -363,7 +368,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         surrogate_models: SurrogateModel = self.state["surrogate"]
 
         chart_tracker.plot_all()
-        chart_tracker.plot_top_distributions(archive, n=30)
+        chart_tracker.plot_top_distributions(self.state["pareto_front"], n=30)
 
         # Final log and cleanup
         run_logger.log_space_coverage(

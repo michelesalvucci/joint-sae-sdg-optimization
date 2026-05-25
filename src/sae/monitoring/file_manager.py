@@ -34,9 +34,9 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
             "pred_accuracy": individual.accuracy,
             "pred_runtime": individual.runtime,
             "pred_cost": individual.cost,
-            "accuracy": accuracy,
-            "runtime": runtime,
-            "cost": cost
+            "accuracy": individual.accuracy,
+            "runtime": individual.runtime,
+            "cost": individual.cost
         })
 
     CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "candidates"

@@ -106,7 +106,7 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
             ax.plot(gen, pmeans, color=colour, linewidth=1.8, linestyle="--", label="Pop mean")
             # Archive: filled band + mean line (darker)
             # ax.fill_between(gen, amins, amaxs, alpha=0.25, color=colour)
-            ax.plot(gen, ameans, color=colour, linewidth=2.2, label="Archive mean")
+            # ax.plot(gen, ameans, color=colour, linewidth=2.2, label="Archive mean")
             # Pareto front: filled band + mean line (darker)
             # ax.fill_between(gen, pfmins, pfmaxs, alpha=0.15, color=colour)
             ax.plot(gen, pfmeans, color=colour, linewidth=2.2, marker="o", markersize=4, label="Pareto front mean")

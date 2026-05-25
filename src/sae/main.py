@@ -17,8 +17,9 @@ def compile_args(parser_p):
     start_p.add_argument("--parent-sampler-seed", type=int, default=123, metavar="N")
     start_p.add_argument("--random-forest-state-seed", type=int, default=42, metavar="N")
     start_p.add_argument("--p0", type=float, default=0.45, metavar="F")
+    start_p.add_argument("--bar-A", type=float, default=0.37, metavar="F") # The accuracy constraint
     start_p.add_argument("--bar-C", type=float, default=1.5, metavar="F") # The budget
-    start_p.add_argument("--bar-T", type=float, default=14400.0, metavar="F") # The time limit in seconds (4 hours)
+    start_p.add_argument("--bar-T", type=float, default=3600.0, metavar="F") # The time limit in seconds (1 hour)
 
     resume_p = mode.add_parser("resume")
     resume_p.add_argument("--checkpoint", required=True, metavar="PKL")
@@ -73,6 +74,7 @@ if __name__ == "__main__":
                         random_forest_state_seed=args.random_forest_state_seed,
                         provider=args.provider,
                         P_0=args.p0,
+                        bar_A=args.bar_A,
                         bar_C=args.bar_C,
                         bar_T=args.bar_T
         )

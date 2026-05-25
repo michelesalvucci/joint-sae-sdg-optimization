@@ -19,24 +19,44 @@ class Individual:
     runtime: float = 0.0
     cost: float = 0.0
     cost_violation: float = 0.0
+    accuracy_violation: float = 0.0
+    runtime_violation: float = 0.0
 
     def __init__(
         self,
         config: ConfigurationSet,
         accuracy: float = 0.0,
         runtime: float = 0.0,
-        cost: float = 0.0
+        cost: float = 0.0,
+        accuracy_violation: float = 0.0,
+        cost_violation: float = 0.0,
+        runtime_violation: float = 0.0
     ):
         self.config = config
         self.accuracy = accuracy
         self.runtime = runtime
         self.cost = cost
+        self.accuracy_violation = accuracy_violation
+        self.cost_violation = cost_violation
+        self.runtime_violation = runtime_violation
 
     def set_cost_violation(self, violation: float):
         self.cost_violation = violation
 
     def get_cost_violation(self) -> float:
         return self.cost_violation
+    
+    def set_accuracy_violation(self, violation: float):
+        self.accuracy_violation = violation
+    
+    def get_accuracy_violation(self) -> float:
+        return self.accuracy_violation
+    
+    def set_runtime_violation(self, violation: float):  
+        self.runtime_violation = violation
+
+    def get_runtime_violation(self) -> float:
+        return self.runtime_violation
 
 
 class GenerationManager:
@@ -168,9 +188,10 @@ class GenerationManager:
             fitness = r(individual) + d(individual)
             self.FO.append(fitness)
 
-    def calculate_fitness_constraints(self, tmp_population: list[Individual], bar_C: float, bar_T: float):
+    def calculate_fitness_constraints(self, tmp_population: list[Individual], bar_A: float, bar_C: float, bar_T: float):
         """
             tmp_popultion: list 
+            bar_A: accuracy constraint of single run
             bar_C: budget constraint of single run
             bar_T: time constraint of single run
         """
@@ -183,8 +204,13 @@ class GenerationManager:
                 individual.cost_violation = max(0, individual.cost - bar_C)  # Absolute excess cost
                 contraint_violation += max(0,(individual.cost - bar_C) / bar_C)  # Normalized excess cost
 
+            if individual.accuracy is not None and individual.accuracy < bar_A:
+                individual.accuracy_violation = max(0, bar_A - individual.accuracy)  # Absolute shortfall
+                contraint_violation += max(0, (bar_A - individual.accuracy) / bar_A)  # Normalized shortfall
+
             if individual.runtime is not None and individual.runtime >= bar_T:
-                contraint_violation += 1.0
+                individual.runtime_violation = max(0, individual.runtime - bar_T)  # Absolute excess time
+                contraint_violation += max(0, (individual.runtime - bar_T) / bar_T)  # Normalized excess time
 
             self.FC.append(contraint_violation)
 
