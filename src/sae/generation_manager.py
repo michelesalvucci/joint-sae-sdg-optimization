@@ -225,6 +225,7 @@ class GenerationManager:
 
         # Algorithm 2 - 4: P(i)=fe/FE*P0;
         P_i = P_0 * (fe / FE)
+        print(f"[ranking gen fe={fe}] P_i={P_i:.4f} (P_0={P_0}, fe/FE={fe}/{FE}={fe/FE:.4f})")
 
         # Algorithm 2 - 3: for i=1:NP do - Bubble sorting
         for i in range(N_P):

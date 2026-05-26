@@ -6,7 +6,6 @@ import matplotlib
 matplotlib.use("Agg")   # non-interactive backend; works without a display
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
-import numpy as np
 
 
 
@@ -34,37 +33,31 @@ def _savefig(fig: "plt.Figure", path: Path) -> None:
 # ── Chart 1: RMSE ─────────────────────────────────────────────────────────────
 
 def plot_rmse(tracking: dict, out_dir: str | Path = "logs", tag: str = "") -> Path:
-    fe       = tracking["fe"]
-    rmse_acc = tracking["rmse_acc"]
-    rmse_run = tracking["rmse_run"]
+    fe        = tracking["fe"]
+    rmse_acc  = tracking["rmse_acc"]
+    rmse_run  = tracking["rmse_run"]
+    rmse_cost = tracking.get("rmse_cost", [])
 
-    # For runtime, rmse_run is in log1p(runtime) space. Convert it to a
-    # multiplicative relative error for easier interpretation/comparison:
-    #   rel = exp(rmse_run) - 1   (≈ percentage / 100)
-    rmse_run_rel = tracking.get(
-    "rmse_run_rel",
-    [float(np.expm1(max(0.0, v))) for v in rmse_run],
-    )
+    series = [
+        (rmse_acc,  "RMSE accuracy", _C_ACC,  "o"),
+        (rmse_run,  "RMSE runtime",  _C_RUN,  "s"),
+        (rmse_cost, "RMSE cost",     _C_COST, "^"),
+    ]
 
-    fig, ax = plt.subplots(figsize=(9, 4))
-    ax2 = ax.twinx()
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=False)
 
-    ax.plot(fe, rmse_acc, color=_C_ACC,  marker="o", markersize=3,
-            linewidth=1.5, label="RMSE accuracy")
-    ax2.plot(fe, [100.0 * float(v) for v in rmse_run_rel], color=_C_RUN, marker="s", markersize=3,
-            linewidth=1.5, label="RMSE runtime (relative, %)")
+    for ax, (values, label, colour, marker) in zip(axes, series):
+        if values:
+            ax.plot(fe, values, color=colour, marker=marker, markersize=3,
+                    linewidth=1.5)
+            ax.set_ylim(min(values), max(values))
+        ax.set_xlabel("Function evaluations (fe)", fontsize=10)
+        ax.set_ylabel("RMSE", fontsize=10)
+        ax.set_title(label, fontsize=11)
+        ax.grid(True, linestyle="--", alpha=0.4)
+        ax.yaxis.set_minor_locator(mticker.AutoMinorLocator())
 
-    ax.set_xlabel("Function evaluations (fe)", fontsize=11)
-    ax.set_ylabel("RMSE accuracy (abs)", fontsize=11)
-    ax2.set_ylabel("RMSE runtime (relative, %)", fontsize=11)
-    ax.set_title("Surrogate RMSE over time", fontsize=13)
-
-    lines1, labels1 = ax.get_legend_handles_labels()
-    lines2, labels2 = ax2.get_legend_handles_labels()
-    ax.legend(lines1 + lines2, labels1 + labels2, fontsize=10)
-
-    ax.grid(True, linestyle="--", alpha=0.4)
-    ax.yaxis.set_minor_locator(mticker.AutoMinorLocator())
+    fig.suptitle("Surrogate RMSE over time", fontsize=13, y=1.02)
     fig.tight_layout()
 
     fname = f"rmse_{tag}.png" if tag else "rmse.png"
@@ -336,7 +329,7 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
 
 def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> Path:
     """
-    Plot the min/mean/max constraint violation score across the population
+    Plot the mean constraint violation score across the population
     at each generation.
 
     Returns the path of the saved PNG file.
@@ -354,16 +347,12 @@ def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> P
     mins, means, maxs = _unzip_stats(pop_cv[:n])
 
     fig, ax = plt.subplots(figsize=(9, 4))
-    ax.fill_between(gen[:n], mins, maxs, alpha=0.2, color=_C_ACC, label="Min–Max range")
     ax.plot(gen[:n], means, color=_C_ACC, marker="o", markersize=3,
             linewidth=1.5, label="Mean")
-    ax.plot(gen[:n], mins,  color=_C_ACC, linewidth=0.8, linestyle=":")
-    ax.plot(gen[:n], maxs,  color=_C_ACC, linewidth=0.8, linestyle=":")
 
     ax.set_xlabel("Generation", fontsize=11)
     ax.set_ylabel("Constraint violation score", fontsize=11)
     ax.set_title("Population constraint violation over time", fontsize=13)
-    ax.legend(fontsize=10)
     ax.grid(True, linestyle="--", alpha=0.4)
     fig.tight_layout()
 
