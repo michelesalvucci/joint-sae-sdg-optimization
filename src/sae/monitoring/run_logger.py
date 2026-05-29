@@ -1,5 +1,4 @@
 import logging
-import math
 from datetime import datetime
 from pathlib import Path
 
@@ -105,9 +104,12 @@ class RunLogger:
         print(f"Generated {candidates} promising candidates, and {measurable_count} measurable candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.")
         self.info(f"Generated {candidates} promising candidates, and {measurable_count} feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.")
 
-    def log_surrogate_accuracy(self, accuracy_rmse: float, runtime_rmse: float, cost_rmse: float) -> None:
-        print(f"Surrogate RMSE - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse:.4f}, Cost: {cost_rmse:.4f}")
-        self.info(f"Surrogate RMSE - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse:.4f}, Cost: {cost_rmse:.4f}")
+    def log_surrogate_accuracy(self, accuracy_rmse: float, runtime_rmse_log: float, cost_rmse_log: float, runtime_rmse_orig: float, cost_rmse_orig: float) -> None:
+        print(f"Surrogate RMSE (log1p space) - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse_log:.4f}, Cost: {cost_rmse_log:.4f}")
+        self.info(f"Surrogate RMSE (log1p space) - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse_log:.4f}, Cost: {cost_rmse_log:.4f}")
+
+        print(f"Surrogate RMSE (original space) - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse_orig:.2f}s, Cost: ${cost_rmse_orig:.4f}")
+        self.info(f"Surrogate RMSE (original space) - Accuracy: {accuracy_rmse:.4f}, Runtime: {runtime_rmse_orig:.2f}s, Cost: ${cost_rmse_orig:.4f}")
 
     # ── generation / population stats ─────────────────────────────────────────
 

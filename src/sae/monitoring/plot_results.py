@@ -81,14 +81,14 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
     gen = tracking.get("gen", list(range(len(fe))))
 
     obj_keys = [
-        ("pop_acc",  "arc_acc",  "pf_acc",  "cand_acc",  "Accuracy (↑)",        _C_ACC),
-        ("pop_run",  "arc_run",  "pf_run",  "cand_run",  "Runtime  [s] (↓)",    _C_RUN),
-        ("pop_cost", "arc_cost", "pf_cost", "cand_cost", "Cost  [$] (↓)",       _C_COST),
+        ("pop_acc",  "arc_acc",  "pf_acc",  "cand_acc",  "Accuracy (↑)",        _C_ACC,  "bar_A"),
+        ("pop_run",  "arc_run",  "pf_run",  "cand_run",  "Runtime  [s] (↓)",    _C_RUN,  "bar_T"),
+        ("pop_cost", "arc_cost", "pf_cost", "cand_cost", "Cost  [$] (↓)",       _C_COST, "bar_C"),
     ]
 
     fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharey=False)
 
-    for ax, (pop_key, arc_key, pf_key, cand_key, ylabel, colour) in zip(axes, obj_keys):
+    for ax, (pop_key, arc_key, pf_key, cand_key, ylabel, colour, constraint_key) in zip(axes, obj_keys):
         if tracking.get(pop_key) and tracking.get(arc_key) and tracking.get(pf_key):
             pmins, pmeans, pmaxs = _unzip_stats(tracking[pop_key])
             amins, ameans, amaxs = _unzip_stats(tracking[arc_key])
@@ -102,7 +102,7 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
             # ax.plot(gen, ameans, color=colour, linewidth=2.2, label="Archive mean")
             # Pareto front: filled band + mean line (darker)
             # ax.fill_between(gen, pfmins, pfmaxs, alpha=0.15, color=colour)
-            ax.plot(gen, pfmeans, color=colour, linewidth=2.2, marker="o", markersize=4, label="Pareto front mean")
+            ax.plot(gen, pfmeans, color=colour, linewidth=2.2, label="Pareto front mean")
 
         # Real-evaluated candidates: mean only, skipping NaN entries
         cand_series = tracking.get(cand_key, [])
@@ -115,12 +115,17 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
             valid_means = [m for m in cmeans if not (isinstance(m, float) and math.isnan(m))]
             if valid_gen:
                 ax.plot(valid_gen, valid_means, color=colour, linewidth=1.8, linestyle=":",
-                        marker="*", markersize=7, zorder=5, label="Candidates (real-eval) mean")
+                        marker="o", markersize=4, zorder=5, label="Candidates (real-eval) mean")
 
         ax.set_xlabel("Generation", fontsize=10)
         ax.set_ylabel(ylabel, fontsize=10)
         ax.set_title(ylabel, fontsize=11)
         ax.grid(True, linestyle="--", alpha=0.4)
+
+        constraint_val = tracking.get(constraint_key)
+        if constraint_val is not None:
+            ax.axhline(constraint_val, color="red", linewidth=1.5, linestyle="--",
+                       label=f"Constraint ({constraint_key}={constraint_val})", zorder=6)
 
         handles, labels = ax.get_legend_handles_labels()
         by_label = dict(zip(labels, handles))
@@ -190,24 +195,7 @@ def plot_real_run_costs(tracking: dict, out_dir: str | Path = "logs") -> Path:
 
 # ── Chart 5: Parameter distributions among top-N individuals ─────────────────
 
-def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = "logs", n: int = 30) -> Path:
-    """
-    For each configuration parameter, plot a bar chart showing how often
-    each discrete value appears among the *top-N* individuals (sorted by
-    descending accuracy, then ascending runtime, then ascending cost).
-
-    Parameters
-    ----------
-    individuals:
-        Full archive (list of ``Individual`` objects).  Will be sorted and
-        trimmed to the top *n* internally.
-    out_dir:
-        Directory where the PNG is written.
-    n:
-        How many top individuals to consider
-
-    Returns the path of the saved PNG file.
-    """
+def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = "logs") -> Path:
     from entity.configuration_set import ConfigurationSet
     from entity.configuration_set_aws import ConfigurationSetAWS
 
@@ -215,7 +203,7 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
         individuals,
         key=lambda ind: (-float(ind.accuracy), float(ind.runtime), float(ind.cost)),
     )
-    top = sorted_inds[:n]
+    top = sorted_inds
 
     if not top:
         return Path(out_dir) / "param_distributions.png"
@@ -226,6 +214,11 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
             "Inference Steps",
             ConfigurationSet._num_inference_steps_values,
             lambda ind: ind.config.get_num_inference_steps(),
+        ),
+        (
+            "Num Generated Images",
+            ConfigurationSet._num_generated_images_values,
+            lambda ind: ind.config.get_num_generated_images(),
         ),
         (
             "Resolution",

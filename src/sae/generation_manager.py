@@ -231,32 +231,28 @@ class GenerationManager:
         for i in range(N_P):
             # Algorithm 2 - 5: for j=1:|T| − 1 do
             for j in range(len(T)-1):
-                # feasible_j  = self.FC[j]   == 0
-                # feasible_j1 = self.FC[j+1] == 0
 
                 swap = False
 
-                """ Original Algorithm 2"""
-                U = self.ranking_rng.uniform(0, 1)
-                # Algorithm 2 - 6: if U(0,1)>>P(i) then
-                if U > P_i:
-                    # Algorithm 2 -7: if SU  j >SU  j+1 then
-                    if self.FO[j] > self.FO[j+1]:
-                        swap = True
-                else:
-                    # Algorithm 2 - 12: if SC  j >SC  j+1 then
-                    if self.FC[j] > self.FC[j+1]: 
-                        swap = True
-
-                # if feasible_j and feasible_j1:
-                # # Both feasible → prefer better objective value
-                #     swap = FO[j] > FO[j+1]
-                # elif not feasible_j and not feasible_j1:
-                #     # Both infeasible → prefer lower constraint violation
-                #     swap = FC[j] > FC[j+1]
+                # # Original Algorithm 2
+                # U = self.ranking_rng.uniform(0, 1)
+                # # Algorithm 2 - 6: if U(0,1)>>P(i) then
+                # if U > P_i:
+                #     # Algorithm 2 -7: if SU  j >SU  j+1 then
+                #     if self.FO[j] > self.FO[j+1]:
+                #         swap = True
                 # else:
-                #     # Mixed → feasible always wins
-                #     swap = not feasible_j  # j is infeasible, j+1 is feasible
+                #     # Algorithm 2 - 12: if SC  j >SC  j+1 then
+                #     if self.FC[j] > self.FC[j+1]: 
+                #         swap = True
+
+                # Smooth weighted combination: transitions continuously from pure-objective
+                # (P_i=0) to pure-constraint (P_i=1), avoiding the binary coin-flip
+                # discontinuity of the original Algorithm 2 at P_i=0.5.
+                score_j  = (1 - P_i) * self.FO[j]   + P_i * self.FC[j]
+                score_j1 = (1 - P_i) * self.FO[j+1] + P_i * self.FC[j+1]
+                if score_j > score_j1:
+                    swap = True
 
                 if swap:
                     # Algorithm 2 - 8: Exchange Tj and Tj+1;

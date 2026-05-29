@@ -18,7 +18,7 @@ def read_pareto_front(csv_path: str | Path) -> list[Individual]:
 
 # Ideal (best possible) values for each objective.
 IDEAL_ACCURACY = 0.373
-IDEAL_RUNTIME  = 30.0
+IDEAL_RUNTIME  = 0.0
 IDEAL_COST     = 0.01
 
 
@@ -133,7 +133,7 @@ def _hv3d(points: list[tuple[float, float, float]], ref: tuple[float, float, flo
 if __name__ == "__main__":
     file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front.csv"
     front = read_pareto_front(file_path)
-    worst_point = (0.1553003621236107, 19359.053065228, 28.08277893452664)
+    worst_point = (0.331, 4698.77, 7.83)
     hv = hypervolume(front, worst_point)
     print(f"Pareto front size : {len(front)}")
     print(f"Hypervolume       : {hv:.6f}")

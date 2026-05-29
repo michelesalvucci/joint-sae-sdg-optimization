@@ -10,8 +10,8 @@ from generation_manager import Individual
 K = 100   # k: number of CARTs, as in Gu et al. (2022, p. 2706)
 # Splitting tolerance factors (min_impurity_decrease = T_* * σ²), as in Gu et al (2022, p. 2706)
 T_ACC = 1e-4
-T_RUN = 2.5e-5 # Runtime tends to have higher variance (even in log1p space), so using the same T for both targets can underfit the runtime forest.
-T_COST = 1e-4#2.5e-5
+T_RUN = 1e-4 # Runtime tends to have higher variance (even in log1p space), so using the same T for both targets can underfit the runtime forest.
+T_COST = 2.5e-5#2.5e-5
 
 
 class SurrogateModel:
@@ -29,6 +29,7 @@ class SurrogateModel:
         )
         self._rf_runtime = RandomForestRegressor(
             n_estimators=K,
+            oob_score=True,   # add this
             random_state=random_state,
         )
         self._rf_cost = RandomForestRegressor(
@@ -93,20 +94,7 @@ class SurrogateModel:
         pred = float(self._rf_cost.predict(x_cost)[0])
         return float(max(0.0, np.expm1(pred)))
 
-    def get_rmse(self) -> tuple[float, float, float]:
-        """
-        Compute RMSE of all surrogates on the current training set.
-
-        This gives an estimate of model uncertainty used in the correction:
-            acc_lcb  = predicted_accuracy - rmse_accuracy
-            run_lcb  = predicted_runtime  + rmse_runtime
-            cost_lcb = predicted_cost     + rmse_cost
-
-        Returns
-        -------
-        tuple[float, float, float]
-            (rmse_accuracy, rmse_runtime, rmse_cost)
-        """
+    def get_rmse(self) -> tuple[float, float, float, float, float]:
         self._check_trained()
         X        = np.array(self._X)
         y_acc    = np.array(self._y_accuracy)
@@ -117,13 +105,14 @@ class SurrogateModel:
         X_cost = np.column_stack([X, np.log1p(np.maximum(0.0, y_run))])
         pred_cost = self._rf_cost.predict(X_cost)
         rmse_acc = float(np.sqrt(np.mean((pred_acc - y_acc) ** 2)))
-        # rmse_run = float(np.sqrt(np.mean((pred_run - y_run) ** 2)))
-        # rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost) ** 2)))
         y_run_t = np.log1p(np.maximum(0.0, y_run))
-        rmse_run = float(np.sqrt(np.mean((pred_run - y_run_t) ** 2)))
+        rmse_run_log = float(np.sqrt(np.mean((pred_run - y_run_t) ** 2)))
         y_cost_t = np.log1p(np.maximum(0.0, y_cost))
-        rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
-        return rmse_acc, rmse_run, rmse_cost
+        rmse_cost_log = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
+        # Original-space RMSE: back-transform log1p predictions via expm1
+        rmse_run_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_run)) - y_run) ** 2)))
+        rmse_cost_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_cost)) - y_cost) ** 2)))
+        return rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig
 
     def _fit(self) -> None:
         X = np.array(self._X)
@@ -151,6 +140,7 @@ class SurrogateModel:
         X_cost = np.column_stack([X, y_run_t])
         self._rf_cost.fit(X_cost, y_cost_t)
         self._is_trained = True
+        print("Runtime OOB R²:", self._rf_runtime.oob_score_)
 
     def _check_trained(self) -> None:
         if not self._is_trained:
@@ -208,7 +198,7 @@ class SurrogateModel:
         (X_tr, X_te,
          y_acc_tr, y_acc_te,
          y_run_tr, y_run_te,
-         y_cost_tr, y_cost_te) = train_test_split(all_X, all_y_acc, all_y_run, all_y_cost, test_size=0.2, random_state=42)
+         y_cost_tr, y_cost_te) = train_test_split(all_X, all_y_acc, all_y_run, all_y_cost, test_size=0.15, random_state=42)
 
         # Store only the training split so _fit() uses it
         self._X             = X_tr

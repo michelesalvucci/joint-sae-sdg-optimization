@@ -12,9 +12,10 @@ class ChartTracker:
 
     tracking: dict[str, list]
 
-    def __init__(self, surrogate_models, population, initial_pf, *, initial_fe: int | None = None):
+    def __init__(self, surrogate_models, population, initial_pf, *, initial_fe: int | None = None,
+                 bar_A: float | None = None, bar_C: float | None = None, bar_T: float | None = None):
         # ── initialise tracking for end-of-run charts ────────────────────────────
-        _rmse_acc0, _rmse_run0, _rmse_cost0 = surrogate_models.get_rmse()
+        _rmse_acc0, _rmse_run0, _rmse_cost0, *_ = surrogate_models.get_rmse()
         _pop_acc0  = [ind.accuracy for ind in population]
         _pop_run0  = [ind.runtime  for ind in population]
         _pop_cost0 = [ind.cost     for ind in population]
@@ -55,10 +56,14 @@ class ChartTracker:
             "batch_cost":      [],  # cost of each real-eval batch
             "cumulative_cost": [],  # running total (GA real runs only)
             "_cumcost_acc":    0.0, # internal accumulator
+            # objective constraints (for plotting)
+            "bar_A":           bar_A,
+            "bar_C":           bar_C,
+            "bar_T":           bar_T,
         }
 
     def record_metrics(self, fe, surrogate_models, population, archive, pareto_front, *, batch_cost: float = 0.0, candidates: list = None):
-        _rmse_a, _rmse_r, _rmse_c = surrogate_models.get_rmse()
+        _rmse_a, _rmse_r, _rmse_c, *_ = surrogate_models.get_rmse()
         self._gen_counter += 1
         self.tracking["fe"].append(fe)
         self.tracking["gen"].append(self._gen_counter)
@@ -96,9 +101,9 @@ class ChartTracker:
     def plot_all(self) -> None:
         plot_results.plot_all(self.tracking, out_dir=str(_PLOT_DIR))
 
-    def plot_top_distributions(self, archive: list, n: int = 30) -> None:
+    def plot_top_distributions(self, pareto_front: list) -> None:
         """Plot the parameter value distribution among the top-N archive individuals."""
-        plot_results.plot_parameter_distributions(archive, out_dir=str(_PLOT_DIR), n=n)
+        plot_results.plot_parameter_distributions(pareto_front, out_dir=str(_PLOT_DIR))
 
     def _mmm(self, vals: list[float]) -> tuple[float, float, float]:
         """Return (min, mean, max) for a non-empty list, else (0, 0, 0)."""

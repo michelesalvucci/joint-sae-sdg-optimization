@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 
 KEYS = {
-    "num_inference_steps", "resolution", "scheduler",
+    "num_inference_steps", "resolution", "scheduler", "num_generated_images",
     "generator_vcpus", "generator_gpu_type",
     "evaluator_vcpus", "evaluator_gpu_type",
     "compute_units", "storage_type",

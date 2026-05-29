@@ -60,6 +60,25 @@ def load_individuals(csv_path: Path) -> list[Individual]:
     return individuals
 
 
+def _plot_std_importance(importances: np.ndarray, feature_names: list, title: str, out_path: Path) -> None:
+    order = importances.argsort()[::-1]
+    names = [feature_names[i] for i in order]
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.barh(
+        names[::-1],
+        importances[order][::-1],
+        align="center",
+    )
+    ax.set_xlabel("Mean decrease in impurity (MDI)")
+    ax.set_title(title)
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    print(f"Saved: {out_path}")
+
+
 def _plot_importance(result, feature_names: list, title: str, out_path: Path) -> None:
     order = result.importances_mean.argsort()[::-1]
     means = result.importances_mean[order]
@@ -108,8 +127,21 @@ def main(csv_path: Path, random_state: int) -> None:
         rf = RandomForestRegressor(n_estimators=K, random_state=random_state)
         rf.fit(X_train, y_tr)
 
+        std_imp = rf.feature_importances_
+        print("  Standard (MDI) feature importances:")
+        for i in std_imp.argsort()[::-1]:
+            print(f"  {RAW_FEATURE_NAMES[i]:<20}{std_imp[i]:.3f}")
+
+        _plot_std_importance(
+            std_imp,
+            RAW_FEATURE_NAMES,
+            title=f"Standard Importance (MDI) — {label}",
+            out_path=out_dir / f"standard_importance_{target}.png",
+        )
+
         r = permutation_importance(rf, X_val, y_val, n_repeats=30, random_state=random_state)
 
+        print("  Permutation feature importances:")
         for i in r.importances_mean.argsort()[::-1]:
             if r.importances_mean[i] - 2 * r.importances_std[i] > 0:
                 print(f"  {RAW_FEATURE_NAMES[i]:<20}"

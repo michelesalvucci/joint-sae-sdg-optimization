@@ -16,6 +16,7 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 _CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
 
 _MAX_CONSECUTIVE_NO_CANDIDATES = 25
+_RMSE_REDUCTION = 0.15
 
 
 class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
@@ -82,7 +83,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                 pareto_front.append(i)
 
         print(f"Initial design completed: {len(population)} configurations evaluated with "f"total cost ${cumulative_cost:.4f} and total FE {fe}.")
-        chart_tracker = ChartTracker(surrogate_models, population, pareto_front, initial_fe=fe)
+        chart_tracker = ChartTracker(surrogate_models, population, pareto_front, initial_fe=fe,
+                                     bar_A=bar_A, bar_C=bar_C, bar_T=bar_T)
         run_logger.log_space_coverage(
             fe=fe,
             total_combinations=ConfigurationSet.total_combinations(),
@@ -245,12 +247,10 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
-            # TODO: simulation, actual implementation should perform "return"
-            """
             return
-            """
-            input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
-            self.resume(checkpoint_file, candidates_file)
+
+            #input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
+            #self.resume(checkpoint_file, candidates_file)
         else:
             chart_tracker.record_metrics(fe, surrogate_models, population, archive, pareto_front, batch_cost=0.0)
 
@@ -289,8 +289,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         T_n = [] # individuals to be real evaluated (expensive evaluation)
 
         # Algorithm 3 - 3: Estimate error of m RF models, denoting as E.
-        accuracy_rmse, runtime_rmse, cost_rmse = surrogate_model.get_rmse()
-        run_logger.log_surrogate_accuracy(accuracy_rmse, runtime_rmse, cost_rmse)
+        accuracy_rmse, runtime_rmse, cost_rmse, runtime_rmse_orig, cost_rmse_orig = surrogate_model.get_rmse()
+        run_logger.log_surrogate_accuracy(accuracy_rmse, runtime_rmse, cost_rmse, runtime_rmse_orig, cost_rmse_orig)
 
         # Algorithm 3 - 4: Modify T based on E, denoting as TE.
         T_E = []
@@ -299,12 +299,9 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                 continue
             if individual.accuracy is None or individual.runtime is None or individual.cost is None:
                 continue
-            individual.accuracy = individual.accuracy - accuracy_rmse
-            # runtime and cost are in original space, but RMSE is in log1p-space.
-            # An error of `rmse` in log1p-space is a multiplicative factor of exp(rmse)
-            # in original space, so we scale rather than shift.
-            individual.runtime = individual.runtime * float(np.exp(runtime_rmse))
-            individual.cost = individual.cost * float(np.exp(cost_rmse))
+            individual.accuracy = individual.accuracy - (accuracy_rmse * _RMSE_REDUCTION)
+            individual.runtime = individual.runtime + (runtime_rmse_orig * _RMSE_REDUCTION)
+            individual.cost = individual.cost + (cost_rmse_orig * _RMSE_REDUCTION)
 
             T_E.append(individual)
 
@@ -368,7 +365,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         surrogate_models: SurrogateModel = self.state["surrogate"]
 
         chart_tracker.plot_all()
-        chart_tracker.plot_top_distributions(self.state["pareto_front"], n=30)
+        chart_tracker.plot_top_distributions(self.state["pareto_front"])
 
         # Final log and cleanup
         run_logger.log_space_coverage(
