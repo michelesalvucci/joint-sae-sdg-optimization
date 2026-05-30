@@ -1,6 +1,6 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
-  "Description": "Pipeline IaC - generator: g4dn.xlarge, evaluator: g4dn.2xlarge, EBS gp3, 1 replica(s). Generated from ConfigurationSet.encode() = steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+  "Description": "Pipeline IaC - generator: g4dn.4xlarge, evaluator: g6e.2xlarge, EBS gp3, 1 replica(s). Generated from ConfigurationSet.encode() = steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1",
   "Parameters": {
     "GeneratorImage": {
       "Type": "String",
@@ -42,7 +42,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -123,7 +123,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -204,7 +204,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -285,7 +285,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -356,7 +356,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -445,7 +445,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -576,7 +576,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -659,7 +659,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -816,7 +816,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -899,7 +899,7 @@
           "ImageId": {
             "Fn::Sub": "{{resolve:ssm:/aws/service/ecs/optimized-ami/amazon-linux-2023/gpu/recommended/image_id}}"
           },
-          "InstanceType": "g4dn.xlarge",
+          "InstanceType": "g4dn.4xlarge",
           "IamInstanceProfile": {
             "Arn": {
               "Fn::GetAtt": [
@@ -937,7 +937,7 @@
               "Tags": [
                 {
                   "Key": "102307084ConfigEncoded",
-                  "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                  "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
                 },
                 {
                   "Key": "iu:environment",
@@ -1014,7 +1014,7 @@
               "Tags": [
                 {
                   "Key": "102307084ConfigEncoded",
-                  "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                  "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
                 },
                 {
                   "Key": "iu:environment",
@@ -1099,7 +1099,7 @@
           "ImageId": {
             "Fn::Sub": "{{resolve:ssm:/aws/service/ecs/optimized-ami/amazon-linux-2023/gpu/recommended/image_id}}"
           },
-          "InstanceType": "g4dn.2xlarge",
+          "InstanceType": "g6e.2xlarge",
           "IamInstanceProfile": {
             "Arn": {
               "Fn::GetAtt": [
@@ -1129,7 +1129,7 @@
               "Tags": [
                 {
                   "Key": "102307084ConfigEncoded",
-                  "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                  "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
                 },
                 {
                   "Key": "iu:environment",
@@ -1206,7 +1206,7 @@
               "Tags": [
                 {
                   "Key": "102307084ConfigEncoded",
-                  "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                  "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
                 },
                 {
                   "Key": "iu:environment",
@@ -1325,7 +1325,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1",
             "PropagateAtLaunch": true
           },
           {
@@ -1448,7 +1448,7 @@
           },
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1",
             "PropagateAtLaunch": true
           },
           {
@@ -1536,7 +1536,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -1620,7 +1620,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -1704,7 +1704,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -1817,7 +1817,7 @@
             "Arn"
           ]
         },
-        "Cpu": "4096",
+        "Cpu": "16384",
         "ContainerDefinitions": [
           {
             "Name": "generator",
@@ -1833,7 +1833,7 @@
               },
               {
                 "Name": "RESOLUTION",
-                "Value": "512"
+                "Value": "640"
               },
               {
                 "Name": "SCHEDULER",
@@ -1841,7 +1841,7 @@
               },
               {
                 "Name": "TOTAL_IMAGES",
-                "Value": "100"
+                "Value": "75"
               },
               {
                 "Name": "TOTAL_TASKS",
@@ -1857,7 +1857,7 @@
               },
               {
                 "Name": "CONFIG_ENCODED",
-                "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
               },
               {
                 "Name": "BASE_SEED",
@@ -1905,7 +1905,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2006,7 +2006,7 @@
               },
               {
                 "Name": "CONFIG_ENCODED",
-                "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
               },
               {
                 "Name": "RESULTS_BUCKET",
@@ -2020,11 +2020,11 @@
               },
               {
                 "Name": "TOTAL_IMAGES",
-                "Value": "100"
+                "Value": "75"
               },
               {
                 "Name": "RESOLUTION",
-                "Value": "512"
+                "Value": "640"
               },
               {
                 "Name": "DATA_MOUNT_PATH",
@@ -2068,7 +2068,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2212,7 +2212,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2314,7 +2314,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2387,7 +2387,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2514,7 +2514,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2599,12 +2599,12 @@
               "Ref": "ResultsBucketName"
             },
             "TAG_KEY": "102307084ConfigEncoded",
-            "TAG_VALUE": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
-            "GENERATOR_HOURLY_RATE": "0.658",
-            "EVALUATOR_HOURLY_RATE": "0.94",
+            "TAG_VALUE": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1",
+            "GENERATOR_HOURLY_RATE": "1.505",
+            "EVALUATOR_HOURLY_RATE": "2.804",
             "STORAGE_GB_MONTH": "0.0952",
-            "GENERATOR_INSTANCE_TYPE": "g4dn.xlarge",
-            "EVALUATOR_INSTANCE_TYPE": "g4dn.2xlarge",
+            "GENERATOR_INSTANCE_TYPE": "g4dn.4xlarge",
+            "EVALUATOR_INSTANCE_TYPE": "g6e.2xlarge",
             "STORAGE_TYPE": "EBS",
             "STORAGE_PERF": "Standard",
             "COMPUTE_UNITS": "1",
@@ -2624,7 +2624,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2752,7 +2752,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2844,7 +2844,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -2995,7 +2995,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -3082,7 +3082,7 @@
             },
             "STORAGE_TYPE": "EBS",
             "DELETE_DELAY_SECONDS": "20",
-            "CONFIG_ENCODED": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "CONFIG_ENCODED": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           }
         },
         "Code": {
@@ -3091,7 +3091,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -3294,7 +3294,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -3376,7 +3376,7 @@
         "Environment": {
           "Variables": {
             "TAG_KEY": "102307084ConfigEncoded",
-            "TAG_VALUE": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "TAG_VALUE": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1",
             "GENERATOR_NODE_ROLE": "generator",
             "EVALUATOR_NODE_ROLE": "evaluator",
             "DATA_DEVICE_NAME": "/dev/xvdf",
@@ -3390,7 +3390,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -3620,7 +3620,7 @@
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -3696,12 +3696,12 @@
           ]
         },
         "DefinitionString": {
-          "Fn::Sub": "{\n  \"StartAt\": \"RecordStartTime\",\n  \"States\": {\n    \"RecordStartTime\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"start_ts.$\": \"$$.Execution.StartTime\",\n        \"config_encoded\": \"steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1\",\n        \"interruption_timestamps\": [],\n        \"task_assignments\": [\n          {\n            \"task_index\": 0,\n            \"images_to_generate\": 100\n          }\n        ]\n      },\n      \"Next\": \"ScaleUpGeneratorASG\"\n    },\n    \"ScaleUpGeneratorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${GeneratorAutoScalingGroup}\",\n        \"DesiredCapacity\": 1\n      },\n      \"ResultPath\": null,\n      \"Next\": \"WaitForGeneratorClusterInstances\"\n    },\n    \"WaitForGeneratorClusterInstances\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 60,\n      \"Next\": \"CheckGeneratorInstances\"\n    },\n    \"CheckGeneratorInstances\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == generator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.generator_cluster_status\",\n      \"Next\": \"AreGeneratorInstancesReady\"\n    },\n    \"AreGeneratorInstancesReady\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.generator_cluster_status.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"CheckGeneratorInstancesRegistered\"\n        }\n      ],\n      \"Default\": \"WaitForGeneratorClusterInstances\"\n    },\n    \"CheckGeneratorInstancesRegistered\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:describeContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"ContainerInstances.$\": \"$.generator_cluster_status.ContainerInstanceArns\"\n      },\n      \"ResultPath\": \"$.generator_instances_desc\",\n      \"Next\": \"RecordGeneratorStart\"\n    },\n    \"RecordGeneratorStart\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.generator_start\",\n      \"Next\": \"DistributeGenerationTasks\"\n    },\n    \"DistributeGenerationTasks\": {\n      \"Type\": \"Map\",\n      \"ItemsPath\": \"$.task_assignments\",\n      \"MaxConcurrency\": 1,\n      \"Iterator\": {\n        \"StartAt\": \"InitTaskRetry\",\n        \"States\": {\n          \"InitTaskRetry\": {\n            \"Type\": \"Pass\",\n            \"Parameters\": {\n              \"task_index.$\": \"$.task_index\",\n              \"images_to_generate.$\": \"$.images_to_generate\"\n            },\n            \"Next\": \"RunSingleTask\"\n          },\n          \"RunSingleTask\": {\n            \"Type\": \"Task\",\n            \"Resource\": \"arn:aws:states:::ecs:runTask.sync\",\n            \"Parameters\": {\n              \"Cluster\": \"${ECSCluster}\",\n              \"TaskDefinition\": \"${GeneratorTask}\",\n              \"Group\": \"generator\",\n              \"CapacityProviderStrategy\": [\n                {\n                  \"CapacityProvider\": \"Salvucci-102307084-Stack-generator-cp\",\n                  \"Weight\": 1\n                }\n              ],\n              \"PlacementConstraints\": [\n                {\n                  \"Type\": \"distinctInstance\"\n                }\n              ],\n              \"PlacementStrategy\": [\n                {\n                  \"Type\": \"spread\",\n                  \"Field\": \"instanceId\"\n                }\n              ],\n              \"PropagateTags\": \"TASK_DEFINITION\",\n              \"Overrides\": {\n                \"ContainerOverrides\": [\n                  {\n                    \"Name\": \"generator\",\n                    \"Environment\": [\n                      {\n                        \"Name\": \"EXECUTION_ID\",\n                        \"Value.$\": \"$$.Execution.Id\"\n                      },\n                      {\n                        \"Name\": \"CONFIG_ENCODED\",\n                        \"Value\": \"steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1\"\n                      },\n                      {\n                        \"Name\": \"IMAGES_TO_GENERATE\",\n                        \"Value.$\": \"States.Format('{}', $.images_to_generate)\"\n                      },\n                      {\n                        \"Name\": \"TASK_INDEX\",\n                        \"Value.$\": \"States.Format('{}', $.task_index)\"\n                      },\n                      {\n                        \"Name\": \"TOTAL_TASKS\",\n                        \"Value\": \"1\"\n                      }\n                    ]\n                  }\n                ]\n              }\n            },\n            \"ResultPath\": \"$.task_result\",\n            \"TimeoutSeconds\": 14400,\n            \"Retry\": [\n              {\n                \"ErrorEquals\": [\n                  \"ECS.AmazonECSException\",\n                  \"ECS.InvalidParameterException\",\n                  \"States.TaskFailed\"\n                ],\n                \"IntervalSeconds\": 20,\n                \"MaxAttempts\": 8,\n                \"BackoffRate\": 1.5\n              },\n              {\n                \"ErrorEquals\": [\n                  \"ECS.ServiceException\"\n                ],\n                \"IntervalSeconds\": 30,\n                \"MaxAttempts\": 3,\n                \"BackoffRate\": 2.0\n              }\n            ],\n            \"End\": true\n          }\n        }\n      },\n      \"ResultPath\": \"$.map_results\",\n      \"Next\": \"ResolveGeneratorInstanceSubnet\"\n    },\n    \"ScaleUpEvaluatorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${TrainerEvaluatorAutoScalingGroup}\",\n        \"DesiredCapacity\": 1,\n        \"VpcZoneIdentifier.$\": \"$.generator_instance_ec2.Reservations[0].Instances[0].SubnetId\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"WaitForEvaluatorClusterInstancesForMerge\"\n    },\n    \"RemoveGeneratorScaleInProtection\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${ScaleInHandlerLambda.Arn}\",\n      \"Parameters\": {\n        \"node_role\": \"generator\",\n        \"asg_name\": \"${GeneratorAutoScalingGroup}\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"ScaleDownGeneratorASG\"\n    },\n    \"ScaleDownGeneratorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${GeneratorAutoScalingGroup}\",\n        \"DesiredCapacity\": 0\n      },\n      \"ResultPath\": null,\n      \"Next\": \"RecordGeneratorEnd\"\n    },\n    \"RecordGeneratorEnd\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.generator_end\",\n      \"Next\": \"WaitForEvaluatorClusterInstances\"\n    },\n    \"WaitForEvaluatorClusterInstances\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 30,\n      \"Next\": \"CheckEvaluatorInstances\"\n    },\n    \"CheckEvaluatorInstances\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == evaluator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.evaluator_cluster_status\",\n      \"Next\": \"AreEvaluatorInstancesReady\"\n    },\n    \"AreEvaluatorInstancesReady\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.evaluator_cluster_status.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"CheckEvaluatorInstancesRegistered\"\n        }\n      ],\n      \"Default\": \"WaitForEvaluatorClusterInstances\"\n    },\n    \"CheckEvaluatorInstancesRegistered\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:describeContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"ContainerInstances.$\": \"$.evaluator_cluster_status.ContainerInstanceArns\"\n      },\n      \"ResultPath\": \"$.evaluator_instances_desc\",\n      \"Next\": \"RecordEvaluatorStart\"\n    },\n    \"RecordEvaluatorStart\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.evaluator_start\",\n      \"Next\": \"RunTrainerEvaluator\"\n    },\n    \"RunTrainerEvaluator\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::ecs:runTask.sync\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"TaskDefinition\": \"${TrainerEvaluatorTask}\",\n        \"Group\": \"trainer-evaluator\",\n        \"CapacityProviderStrategy\": [\n          {\n            \"CapacityProvider\": \"Salvucci-102307084-Stack-trainer-evaluator-cp\",\n            \"Weight\": 1\n          }\n        ],\n        \"PropagateTags\": \"TASK_DEFINITION\",\n        \"Overrides\": {\n          \"ContainerOverrides\": [\n            {\n              \"Name\": \"evaluator\",\n              \"Environment\": [\n                {\n                  \"Name\": \"EXECUTION_ID\",\n                  \"Value.$\": \"$$.Execution.Id\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"ResultPath\": \"$.evaluation_task_result\",\n      \"TimeoutSeconds\": 14400,\n      \"Next\": \"RemoveEvaluatorScaleInProtection\"\n    },\n    \"RemoveEvaluatorScaleInProtection\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${ScaleInHandlerLambda.Arn}\",\n      \"Parameters\": {\n        \"node_role\": \"evaluator\",\n        \"asg_name\": \"${TrainerEvaluatorAutoScalingGroup}\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"ScaleDownEvaluatorASG\"\n    },\n    \"ScaleDownEvaluatorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${TrainerEvaluatorAutoScalingGroup}\",\n        \"DesiredCapacity\": 0\n      },\n      \"ResultPath\": null,\n      \"Next\": \"RecordEvaluatorEnd\"\n    },\n    \"RecordEvaluatorEnd\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.evaluator_end\",\n      \"Next\": \"CollectMetrics\"\n    },\n    \"CollectMetrics\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${MetricsLambda.Arn}\",\n      \"Parameters\": {\n        \"execution_id.$\": \"$$.Execution.Id\",\n        \"start_ts.$\": \"$.start_ts\",\n        \"config_encoded.$\": \"$.config_encoded\",\n        \"interruption_timestamps.$\": \"$.interruption_timestamps\",\n        \"task_assignments\": [\n          {\n            \"task_index\": 0,\n            \"images_to_generate\": 100\n          }\n        ],\n        \"generator_start_ts.$\": \"$.generator_start.ts\",\n        \"generator_end_ts.$\": \"$.generator_end.ts\",\n        \"evaluator_start_ts.$\": \"$.evaluator_start.ts\",\n        \"evaluator_end_ts.$\": \"$.evaluator_end.ts\"\n      },\n      \"ResultPath\": \"$.metrics\",\n      \"Next\": \"TeardownResources\"\n    },\n    \"TeardownResources\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${TeardownLambda.Arn}\",\n      \"Parameters\": {\n        \"action\": \"prepare_stack_deletion\",\n        \"reason\": \"pipeline_succeeded\",\n        \"config_encoded.$\": \"$.config_encoded\"\n      },\n      \"ResultPath\": \"$.teardown\",\n      \"Next\": \"Done\"\n    },\n    \"Done\": {\n      \"Type\": \"Succeed\"\n    },\n    \"ResolveGeneratorInstanceSubnet\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ec2:describeInstances\",\n      \"Parameters\": {\n        \"InstanceIds.$\": \"States.Array($.generator_instances_desc.ContainerInstances[0].Ec2InstanceId)\"\n      },\n      \"ResultPath\": \"$.generator_instance_ec2\",\n      \"Next\": \"ScaleUpEvaluatorASG\"\n    },\n    \"WaitForEvaluatorClusterInstancesForMerge\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 30,\n      \"Next\": \"CheckEvaluatorInstancesForMerge\"\n    },\n    \"CheckEvaluatorInstancesForMerge\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == evaluator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.evaluator_cluster_status_for_merge\",\n      \"Next\": \"AreEvaluatorInstancesReadyForMerge\"\n    },\n    \"AreEvaluatorInstancesReadyForMerge\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.evaluator_cluster_status_for_merge.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"MergeGeneratedData\"\n        }\n      ],\n      \"Default\": \"WaitForEvaluatorClusterInstancesForMerge\"\n    },\n    \"MergeGeneratedData\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${StorageOrchestratorLambda.Arn}\",\n      \"Parameters\": {\n        \"action\": \"merge_ebs_volumes\",\n        \"config_encoded\": \"steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1\"\n      },\n      \"ResultPath\": \"$.storage_orchestration\",\n      \"Next\": \"RemoveGeneratorScaleInProtection\"\n    }\n  }\n}"
+          "Fn::Sub": "{\n  \"StartAt\": \"RecordStartTime\",\n  \"States\": {\n    \"RecordStartTime\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"start_ts.$\": \"$$.Execution.StartTime\",\n        \"config_encoded\": \"steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1\",\n        \"interruption_timestamps\": [],\n        \"task_assignments\": [\n          {\n            \"task_index\": 0,\n            \"images_to_generate\": 75\n          }\n        ]\n      },\n      \"Next\": \"ScaleUpGeneratorASG\"\n    },\n    \"ScaleUpGeneratorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${GeneratorAutoScalingGroup}\",\n        \"DesiredCapacity\": 1\n      },\n      \"ResultPath\": null,\n      \"Next\": \"WaitForGeneratorClusterInstances\"\n    },\n    \"WaitForGeneratorClusterInstances\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 60,\n      \"Next\": \"CheckGeneratorInstances\"\n    },\n    \"CheckGeneratorInstances\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == generator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.generator_cluster_status\",\n      \"Next\": \"AreGeneratorInstancesReady\"\n    },\n    \"AreGeneratorInstancesReady\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.generator_cluster_status.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"CheckGeneratorInstancesRegistered\"\n        }\n      ],\n      \"Default\": \"WaitForGeneratorClusterInstances\"\n    },\n    \"CheckGeneratorInstancesRegistered\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:describeContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"ContainerInstances.$\": \"$.generator_cluster_status.ContainerInstanceArns\"\n      },\n      \"ResultPath\": \"$.generator_instances_desc\",\n      \"Next\": \"RecordGeneratorStart\"\n    },\n    \"RecordGeneratorStart\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.generator_start\",\n      \"Next\": \"DistributeGenerationTasks\"\n    },\n    \"DistributeGenerationTasks\": {\n      \"Type\": \"Map\",\n      \"ItemsPath\": \"$.task_assignments\",\n      \"MaxConcurrency\": 1,\n      \"Iterator\": {\n        \"StartAt\": \"InitTaskRetry\",\n        \"States\": {\n          \"InitTaskRetry\": {\n            \"Type\": \"Pass\",\n            \"Parameters\": {\n              \"task_index.$\": \"$.task_index\",\n              \"images_to_generate.$\": \"$.images_to_generate\"\n            },\n            \"Next\": \"RunSingleTask\"\n          },\n          \"RunSingleTask\": {\n            \"Type\": \"Task\",\n            \"Resource\": \"arn:aws:states:::ecs:runTask.sync\",\n            \"Parameters\": {\n              \"Cluster\": \"${ECSCluster}\",\n              \"TaskDefinition\": \"${GeneratorTask}\",\n              \"Group\": \"generator\",\n              \"CapacityProviderStrategy\": [\n                {\n                  \"CapacityProvider\": \"Salvucci-102307084-Stack-generator-cp\",\n                  \"Weight\": 1\n                }\n              ],\n              \"PlacementConstraints\": [\n                {\n                  \"Type\": \"distinctInstance\"\n                }\n              ],\n              \"PlacementStrategy\": [\n                {\n                  \"Type\": \"spread\",\n                  \"Field\": \"instanceId\"\n                }\n              ],\n              \"PropagateTags\": \"TASK_DEFINITION\",\n              \"Overrides\": {\n                \"ContainerOverrides\": [\n                  {\n                    \"Name\": \"generator\",\n                    \"Environment\": [\n                      {\n                        \"Name\": \"EXECUTION_ID\",\n                        \"Value.$\": \"$$.Execution.Id\"\n                      },\n                      {\n                        \"Name\": \"CONFIG_ENCODED\",\n                        \"Value\": \"steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1\"\n                      },\n                      {\n                        \"Name\": \"IMAGES_TO_GENERATE\",\n                        \"Value.$\": \"States.Format('{}', $.images_to_generate)\"\n                      },\n                      {\n                        \"Name\": \"TASK_INDEX\",\n                        \"Value.$\": \"States.Format('{}', $.task_index)\"\n                      },\n                      {\n                        \"Name\": \"TOTAL_TASKS\",\n                        \"Value\": \"1\"\n                      }\n                    ]\n                  }\n                ]\n              }\n            },\n            \"ResultPath\": \"$.task_result\",\n            \"TimeoutSeconds\": 14400,\n            \"Retry\": [\n              {\n                \"ErrorEquals\": [\n                  \"ECS.AmazonECSException\",\n                  \"ECS.InvalidParameterException\",\n                  \"States.TaskFailed\"\n                ],\n                \"IntervalSeconds\": 20,\n                \"MaxAttempts\": 8,\n                \"BackoffRate\": 1.5\n              },\n              {\n                \"ErrorEquals\": [\n                  \"ECS.ServiceException\"\n                ],\n                \"IntervalSeconds\": 30,\n                \"MaxAttempts\": 3,\n                \"BackoffRate\": 2.0\n              }\n            ],\n            \"End\": true\n          }\n        }\n      },\n      \"ResultPath\": \"$.map_results\",\n      \"Next\": \"ResolveGeneratorInstanceSubnet\"\n    },\n    \"ScaleUpEvaluatorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${TrainerEvaluatorAutoScalingGroup}\",\n        \"DesiredCapacity\": 1,\n        \"VpcZoneIdentifier.$\": \"$.generator_instance_ec2.Reservations[0].Instances[0].SubnetId\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"WaitForEvaluatorClusterInstancesForMerge\"\n    },\n    \"RemoveGeneratorScaleInProtection\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${ScaleInHandlerLambda.Arn}\",\n      \"Parameters\": {\n        \"node_role\": \"generator\",\n        \"asg_name\": \"${GeneratorAutoScalingGroup}\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"ScaleDownGeneratorASG\"\n    },\n    \"ScaleDownGeneratorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${GeneratorAutoScalingGroup}\",\n        \"DesiredCapacity\": 0\n      },\n      \"ResultPath\": null,\n      \"Next\": \"RecordGeneratorEnd\"\n    },\n    \"RecordGeneratorEnd\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.generator_end\",\n      \"Next\": \"WaitForEvaluatorClusterInstances\"\n    },\n    \"WaitForEvaluatorClusterInstances\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 30,\n      \"Next\": \"CheckEvaluatorInstances\"\n    },\n    \"CheckEvaluatorInstances\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == evaluator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.evaluator_cluster_status\",\n      \"Next\": \"AreEvaluatorInstancesReady\"\n    },\n    \"AreEvaluatorInstancesReady\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.evaluator_cluster_status.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"CheckEvaluatorInstancesRegistered\"\n        }\n      ],\n      \"Default\": \"WaitForEvaluatorClusterInstances\"\n    },\n    \"CheckEvaluatorInstancesRegistered\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:describeContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"ContainerInstances.$\": \"$.evaluator_cluster_status.ContainerInstanceArns\"\n      },\n      \"ResultPath\": \"$.evaluator_instances_desc\",\n      \"Next\": \"RecordEvaluatorStart\"\n    },\n    \"RecordEvaluatorStart\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.evaluator_start\",\n      \"Next\": \"RunTrainerEvaluator\"\n    },\n    \"RunTrainerEvaluator\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::ecs:runTask.sync\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"TaskDefinition\": \"${TrainerEvaluatorTask}\",\n        \"Group\": \"trainer-evaluator\",\n        \"CapacityProviderStrategy\": [\n          {\n            \"CapacityProvider\": \"Salvucci-102307084-Stack-trainer-evaluator-cp\",\n            \"Weight\": 1\n          }\n        ],\n        \"PropagateTags\": \"TASK_DEFINITION\",\n        \"Overrides\": {\n          \"ContainerOverrides\": [\n            {\n              \"Name\": \"evaluator\",\n              \"Environment\": [\n                {\n                  \"Name\": \"EXECUTION_ID\",\n                  \"Value.$\": \"$$.Execution.Id\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"ResultPath\": \"$.evaluation_task_result\",\n      \"TimeoutSeconds\": 14400,\n      \"Next\": \"RemoveEvaluatorScaleInProtection\"\n    },\n    \"RemoveEvaluatorScaleInProtection\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${ScaleInHandlerLambda.Arn}\",\n      \"Parameters\": {\n        \"node_role\": \"evaluator\",\n        \"asg_name\": \"${TrainerEvaluatorAutoScalingGroup}\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"ScaleDownEvaluatorASG\"\n    },\n    \"ScaleDownEvaluatorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${TrainerEvaluatorAutoScalingGroup}\",\n        \"DesiredCapacity\": 0\n      },\n      \"ResultPath\": null,\n      \"Next\": \"RecordEvaluatorEnd\"\n    },\n    \"RecordEvaluatorEnd\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.evaluator_end\",\n      \"Next\": \"CollectMetrics\"\n    },\n    \"CollectMetrics\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${MetricsLambda.Arn}\",\n      \"Parameters\": {\n        \"execution_id.$\": \"$$.Execution.Id\",\n        \"start_ts.$\": \"$.start_ts\",\n        \"config_encoded.$\": \"$.config_encoded\",\n        \"interruption_timestamps.$\": \"$.interruption_timestamps\",\n        \"task_assignments\": [\n          {\n            \"task_index\": 0,\n            \"images_to_generate\": 75\n          }\n        ],\n        \"generator_start_ts.$\": \"$.generator_start.ts\",\n        \"generator_end_ts.$\": \"$.generator_end.ts\",\n        \"evaluator_start_ts.$\": \"$.evaluator_start.ts\",\n        \"evaluator_end_ts.$\": \"$.evaluator_end.ts\"\n      },\n      \"ResultPath\": \"$.metrics\",\n      \"Next\": \"TeardownResources\"\n    },\n    \"TeardownResources\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${TeardownLambda.Arn}\",\n      \"Parameters\": {\n        \"action\": \"prepare_stack_deletion\",\n        \"reason\": \"pipeline_succeeded\",\n        \"config_encoded.$\": \"$.config_encoded\"\n      },\n      \"ResultPath\": \"$.teardown\",\n      \"Next\": \"Done\"\n    },\n    \"Done\": {\n      \"Type\": \"Succeed\"\n    },\n    \"ResolveGeneratorInstanceSubnet\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ec2:describeInstances\",\n      \"Parameters\": {\n        \"InstanceIds.$\": \"States.Array($.generator_instances_desc.ContainerInstances[0].Ec2InstanceId)\"\n      },\n      \"ResultPath\": \"$.generator_instance_ec2\",\n      \"Next\": \"ScaleUpEvaluatorASG\"\n    },\n    \"WaitForEvaluatorClusterInstancesForMerge\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 30,\n      \"Next\": \"CheckEvaluatorInstancesForMerge\"\n    },\n    \"CheckEvaluatorInstancesForMerge\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == evaluator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.evaluator_cluster_status_for_merge\",\n      \"Next\": \"AreEvaluatorInstancesReadyForMerge\"\n    },\n    \"AreEvaluatorInstancesReadyForMerge\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.evaluator_cluster_status_for_merge.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"MergeGeneratedData\"\n        }\n      ],\n      \"Default\": \"WaitForEvaluatorClusterInstancesForMerge\"\n    },\n    \"MergeGeneratedData\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${StorageOrchestratorLambda.Arn}\",\n      \"Parameters\": {\n        \"action\": \"merge_ebs_volumes\",\n        \"config_encoded\": \"steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1\"\n      },\n      \"ResultPath\": \"$.storage_orchestration\",\n      \"Next\": \"RemoveGeneratorScaleInProtection\"\n    }\n  }\n}"
         },
         "Tags": [
           {
             "Key": "102307084ConfigEncoded",
-            "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+            "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
           },
           {
             "Key": "iu:environment",
@@ -3779,7 +3779,7 @@
       }
     },
     "102307084ConfigEncoded": {
-      "Value": "steps10_res512_sched2_nimgs100_gvcpus4_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+      "Value": "steps10_res640_sched2_nimgs75_gvcpus16_ggpu0_evcpus8_egpu3_compute1_stype1_feasible1"
     },
     "ResultsBucketName": {
       "Value": {

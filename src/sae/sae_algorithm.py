@@ -248,6 +248,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             if offline == False:
                 chart_tracker.plot_all()
+                chart_tracker.plot_top_distributions(self.state["pareto_front"])
                 write_pareto_front_to_csv(self.state["pareto_front"])
                 self.__generate_aws_templates(measurable_candidates)
                 return
