@@ -191,8 +191,10 @@ class RunLogger:
             )
 
     def log_reference_point(self, state: dict) -> None:
-        print("Worst observation during the run: ", state["worst_observation"].config.encode(), " with predicted accuracy ", state["worst_observation"].accuracy, " predicted runtime ", state["worst_observation"].runtime, " and predicted cost ", state["worst_observation"].cost)
-        self.info("Worst observation during the run: " + state["worst_observation"].config.encode() + " with predicted accuracy " + str(state["worst_observation"].accuracy) + " predicted runtime " + str(state["worst_observation"].runtime) + " and predicted cost " + str(state["worst_observation"].cost))
+        print(f"Worst accuracy {state['worst_accuracy']:.4f}, worst runtime {state['worst_runtime']:.2f}s, worst cost ${state['worst_cost']:.4f}")
+        print(f"Ideal accuracy {state['best_accuracy']:.4f}, ideal runtime {state['best_runtime']:.2f}s, ideal cost ${state['best_cost']:.4f}")
+        self.info(f"Worst accuracy {state['worst_accuracy']:.4f}, worst runtime {state['worst_runtime']:.2f}s, worst cost ${state['worst_cost']:.4f}")
+        self.info(f"Ideal accuracy {state['best_accuracy']:.4f}, ideal runtime {state['best_runtime']:.2f}s, ideal cost ${state['best_cost']:.4f}")
 
     def close(self) -> None:
         """Flush and close both output files."""

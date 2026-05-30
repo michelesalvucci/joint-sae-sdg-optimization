@@ -274,19 +274,6 @@ class GenerationManager:
         return (x.accuracy > y.accuracy and x.runtime <= y.runtime and x.cost <= y.cost) or \
             (x.accuracy >= y.accuracy and x.runtime < y.runtime and x.cost <= y.cost) or \
             (x.accuracy >= y.accuracy and x.runtime <= y.runtime and x.cost < y.cost)
-    
-    def assess_worst_observation(self, current_worst_observation: Individual, population: list[Individual]) -> Individual:
-        if current_worst_observation is None:
-            for individual in population:
-                if individual.config.compute_feasibility():
-                    if current_worst_observation is None or GenerationManager.assess_pareto_dominance(current_worst_observation, individual):
-                        current_worst_observation = individual
-            return current_worst_observation
-        
-        for individual in population:
-            if individual.config.compute_feasibility() and GenerationManager.assess_pareto_dominance(current_worst_observation, individual):
-                current_worst_observation = individual
-        return current_worst_observation
 
     @property
     def GENE_RANGES(self) -> list[int]:

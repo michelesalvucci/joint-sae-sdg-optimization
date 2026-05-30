@@ -74,12 +74,12 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         pareto_front = []
         for i in population:
-            is_dominated = False
+            dominates = True
             for j in population:
                 if i != j and GenerationManager.assess_pareto_dominance(j, i):
-                    is_dominated = True
+                    dominates = False
                     break
-            if not is_dominated:
+            if dominates:
                 pareto_front.append(i)
 
         print(f"Initial design completed: {len(population)} configurations evaluated with "f"total cost ${cumulative_cost:.4f} and total FE {fe}.")
@@ -90,8 +90,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             total_combinations=ConfigurationSet.total_combinations(),
             surrogate_evals=surrogate_models.surrogate_eval_count,
         )
-
-        worst_observation: Individual = generation_manager.assess_worst_observation(None, population)
 
         self.state.update({
             "fe": fe,
@@ -106,8 +104,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "generation_manager": generation_manager,
             "pareto_front": pareto_front,
             "consecutive_no_candidates": 0,
-            "NP": len(population),
-            "worst_observation": worst_observation,
+            "NP": 100, # as in Gu et al. 2022, p. 2706
             "P_0": P_0,
             "bar_A": bar_A,
             "bar_C": bar_C,
@@ -197,6 +194,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 11: Q=CombinePC(POP, CM);
         Q_tmp_population: list[Individual] = population + rf_evaluated_offspring
 
+        self.update_worst_and_ideal_values(Q_tmp_population)
+
         # Algorithm 1 - 12: Q=CorrectLR(Q);
         # Not needed in the present implementation
 
@@ -212,9 +211,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         # Algorithm 1 - 16: if |Q| > P then  17: POP=Q(R(1:P));  18: end if
         population =  R[:self.state["NP"]] if len(R) > self.state["NP"] else R
-
-        # Update worst observation
-        worst_observation: Individual = generation_manager.assess_worst_observation(self.state["worst_observation"], population)
 
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
@@ -236,8 +232,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "surrogate": surrogate_models,
             "run_logger": run_logger,
             "chart_tracker": chart_tracker,
-            "pareto_front": pareto_front,
-            "worst_observation": worst_observation
+            "pareto_front": pareto_front
         })
 
         if len(measurable_candidates) > 0:
@@ -247,12 +242,15 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
-            #chart_tracker.plot_all()
+            offline: bool = False
 
-            #return
-
-            input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
-            self.resume(checkpoint_file, candidates_file)
+            if offline == False:
+                chart_tracker.plot_all()
+                write_pareto_front_to_csv(self.state["pareto_front"])
+                return
+            else:
+                #input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
+                self.resume(checkpoint_file, candidates_file)
         else:
             chart_tracker.record_metrics(fe, surrogate_models, population, archive, pareto_front, batch_cost=0.0)
 
@@ -310,12 +308,12 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # 5: for i=1: NP do
         # 6: if TEi dominates TRn then
         for i in T_E:
-            is_dominated = False
+            dominates = True
             for j in pareto_front:
                 if i != j and GenerationManager.assess_pareto_dominance(j, i):
-                    is_dominated = True
+                    dominates = False
                     break
-            if not is_dominated and i not in T_n:
+            if dominates and i not in T_n:
                 T_n.append(i)
 
         return T_n
@@ -327,12 +325,12 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         combined = pareto_front + candidates
         new_pareto_front = []
         for i in combined:
-            is_dominated = False
+            dominates = True
             for j in combined:
                 if i != j and GenerationManager.assess_pareto_dominance(j, i):
-                    is_dominated = True
+                    dominates = False
                     break
-            if not is_dominated:
+            if dominates:
                 new_pareto_front.append(i)
         return new_pareto_front
 
@@ -384,6 +382,29 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
         # Write the pareto front to a CSV file
         write_pareto_front_to_csv(self.state["pareto_front"])
+
+    def update_worst_and_ideal_values(self, population: list[Individual]):
+        worst_acc = min(ind.accuracy for ind in population if ind.accuracy is not None)
+        worst_runtime = max(ind.runtime for ind in population if ind.runtime is not None)
+        worst_cost = max(ind.cost for ind in population if ind.cost is not None)
+
+        best_acc = max(ind.accuracy for ind in population if ind.accuracy is not None)
+        best_runtime = min(ind.runtime for ind in population if ind.runtime is not None)
+        best_cost = min(ind.cost for ind in population if ind.cost is not None)
+
+        if self.state.get("worst_accuracy") is None or worst_acc < self.state["worst_accuracy"]:
+            self.state["worst_accuracy"] = worst_acc
+        if self.state.get("worst_runtime") is None or worst_runtime > self.state["worst_runtime"]:
+            self.state["worst_runtime"] = worst_runtime
+        if self.state.get("worst_cost") is None or worst_cost > self.state["worst_cost"]:
+            self.state["worst_cost"] = worst_cost
+
+        if self.state.get("best_accuracy") is None or best_acc > self.state["best_accuracy"]:
+            self.state["best_accuracy"] = best_acc
+        if self.state.get("best_runtime") is None or best_runtime < self.state["best_runtime"]:
+            self.state["best_runtime"] = best_runtime
+        if self.state.get("best_cost") is None or best_cost < self.state["best_cost"]:
+            self.state["best_cost"] = best_cost
     
     def surrogate_model(self, random_state: int) -> U:
         return SurrogateModel(random_state=random_state)

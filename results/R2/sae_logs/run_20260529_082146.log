@@ -1,6 +1,0 @@
-2026-05-29T08:21:46  [space_coverage fe=45] total_space=737,280  surrogate_evals=0 (0.0000%)  real_evals=45 (0.006104%)
-2026-05-29T08:21:47  [surrogate_prediction gen=1 fe=45] batch=45  pred_acc={'min': 0.227005, 'mean': 0.311491, 'max': 0.379584}  pred_run={'min': 818.618314, 'mean': 1881.150348, 'max': 3659.364454}  pred_cost={'min': 0.523339, 'mean': 1.475427, 'max': 3.951634}
-2026-05-29T08:21:47  Surrogate RMSE (log1p space) - Accuracy: 0.0120, Runtime: 0.1734, Cost: 0.1066
-2026-05-29T08:21:47  Surrogate RMSE (original space) - Accuracy: 0.0120, Runtime: 668.81s, Cost: $0.4460
-2026-05-29T08:21:47  [generation_stats gen=1 fe=45] pop=45 arc=0  pop_acc={'min': 0.211, 'mean': 0.324547, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1637.045218, 'max': 4492.63}  pop_cost={'min': 0.23, 'mean': 1.252736, 'max': 4.27}  arc_acc={'min': None, 'mean': None, 'max': None}  arc_run={'min': None, 'mean': None, 'max': None}  arc_cost={'min': None, 'mean': None, 'max': None}  adaptive_P=0.2132
-2026-05-29T08:21:47  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
