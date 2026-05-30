@@ -44,6 +44,7 @@ class ChartTracker:
             "pf_run":          [self._mmm(_pf_run0)],
             "pf_cost":         [self._mmm(_pf_cost0)],
             "pop_cv":          [self._mmm([ind.config.constraint_violations_score() + ind.get_cost_violation() + ind.get_accuracy_violation() for ind in population])],
+            "p_i":             [0.0],  # will be updated in record_metrics()
             "tau_acc":         [float("nan")],
             "tau_run":         [float("nan")],
             "tau":             [float("nan")],
@@ -62,7 +63,7 @@ class ChartTracker:
             "bar_T":           bar_T,
         }
 
-    def record_metrics(self, fe, surrogate_models, population, archive, pareto_front, *, batch_cost: float = 0.0, candidates: list = None):
+    def record_metrics(self, fe, surrogate_models, population, archive, pareto_front, *, batch_cost: float = 0.0, candidates: list = None, P_0: float, FE: int):
         _rmse_a, _rmse_r, _rmse_c, *_ = surrogate_models.get_rmse()
         self._gen_counter += 1
         self.tracking["fe"].append(fe)
@@ -81,6 +82,9 @@ class ChartTracker:
         self.tracking["pf_run"].append(self._mmm([i.runtime  for i in pareto_front]))
         self.tracking["pf_cost"].append(self._mmm([i.cost     for i in pareto_front]))
         self.tracking["pop_cv"].append(self._mmm([i.config.constraint_violations_score() + i.get_cost_violation() + i.get_accuracy_violation() for i in population]))
+        if self.tracking.get("p_i") is None:
+            self.tracking["p_i"] = [0.0]
+        self.tracking["p_i"].append(P_0 * (fe / FE))
         # real-evaluated candidates stats
         _nan3 = (float("nan"), float("nan"), float("nan"))
         if candidates:

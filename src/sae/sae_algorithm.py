@@ -1,3 +1,4 @@
+import json
 import pickle
 from pathlib import Path
 import numpy as np
@@ -12,6 +13,7 @@ from surrogate_models import SurrogateModel
 sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import KEYS, ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
+from aws.config_to_iac import config_to_cloudformation
 
 _CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
 
@@ -148,7 +150,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 21: Models=UpdateRF(Models, Archive)
         surrogate_models.retrain(real_evaluated_candidates)
 
-        chart_tracker.record_metrics(fe, surrogate_models, population, archive, self.state["pareto_front"], batch_cost=batch_cost, candidates=real_evaluated_candidates)
+        chart_tracker.record_metrics(fe, surrogate_models, population, archive, self.state["pareto_front"], batch_cost=batch_cost, candidates=real_evaluated_candidates, P_0=self.state["P_0"], FE=self.state["FE"])
         print("$$$ Cumulative cost: ", cumulative_cost)
 
         # Algorithm 1 - 22: fe=fe+ |Archive|
@@ -247,12 +249,13 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             if offline == False:
                 chart_tracker.plot_all()
                 write_pareto_front_to_csv(self.state["pareto_front"])
+                self.__generate_aws_templates(measurable_candidates)
                 return
             else:
                 #input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
                 self.resume(checkpoint_file, candidates_file)
         else:
-            chart_tracker.record_metrics(fe, surrogate_models, population, archive, pareto_front, batch_cost=0.0)
+            chart_tracker.record_metrics(fe, surrogate_models, population, archive, pareto_front, batch_cost=0.0, candidates=[], P_0=self.state["P_0"], FE=self.state["FE"])
 
             run_logger.log_no_candidate_gen(fe)
 
@@ -419,4 +422,27 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             return ConfigurationSetAWS(**{k: v for k, v in row.to_dict().items() if k in KEYS})
         else:
             raise ValueError(f"Unsupported provider: {provider}")
+        
+    def __generate_aws_templates(self, measurable_candidates: list[Individual]):
+        for candidate in measurable_candidates:
+            sample = ConfigurationSetAWS(
+                num_inference_steps=candidate.config._num_inference_steps,
+                resolution=candidate.config._resolution,
+                scheduler=candidate.config._scheduler,
+                num_generated_images=candidate.config._num_generated_images,
+                generator_vcpus=candidate.config._generator_vcpus,
+                generator_gpu_type=candidate.config._generator_gpu_type,
+                evaluator_vcpus=candidate.config._evaluator_vcpus,
+                evaluator_gpu_type=candidate.config._evaluator_gpu_type,
+                compute_units=candidate.config._compute_units,
+                storage_type=candidate.config._storage_type
+            )
 
+            template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)
+            config_encoded = sample.encode()
+            output_dir = Path(__file__).parent.parent.parent / "configurations" / "aws" / f"pipeline_template_{config_encoded}"
+            output_dir.mkdir(parents=True, exist_ok=True)
+            filename = output_dir / f"pipeline_template_{config_encoded}.json"
+            if not filename.exists():
+                with filename.open("w") as f:
+                    json.dump(template, f, indent=2, default=str)

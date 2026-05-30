@@ -323,11 +323,12 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
 def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> Path:
     """
     Plot the mean constraint violation score across the population
-    at each generation.
+    and the constraint-handling probability p_i at each generation.
 
     Returns the path of the saved PNG file.
     """
     pop_cv = tracking.get("pop_cv", [])
+    p_i    = tracking.get("p_i", [])
     gen    = tracking.get("gen", list(range(len(pop_cv))))
 
     fname = "constraint_violation.png"
@@ -339,14 +340,31 @@ def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> P
     n = min(len(pop_cv), len(gen))
     mins, means, maxs = _unzip_stats(pop_cv[:n])
 
-    fig, ax = plt.subplots(figsize=(9, 4))
-    ax.plot(gen[:n], means, color=_C_ACC, marker="o", markersize=3,
-            linewidth=1.5, label="Mean")
+    fig, ax1 = plt.subplots(figsize=(9, 4))
 
-    ax.set_xlabel("Generation", fontsize=11)
-    ax.set_ylabel("Constraint violation score", fontsize=11)
-    ax.set_title("Population constraint violation over time", fontsize=13)
-    ax.grid(True, linestyle="--", alpha=0.4)
+    ax1.plot(gen[:n], means, color=_C_ACC, marker="o", markersize=3,
+             linewidth=1.5, label="Mean CV")
+    ax1.set_xlabel("Generation", fontsize=11)
+    ax1.set_ylabel("Mean constraint violation score", fontsize=11, color=_C_ACC)
+    ax1.tick_params(axis="y", labelcolor=_C_ACC)
+    ax1.grid(True, linestyle="--", alpha=0.4)
+
+    if p_i:
+        ax2 = ax1.twinx()
+        np_i = min(len(p_i), len(gen))
+        ax2.plot(gen[:np_i], p_i[:np_i], color=_C_RUN, marker="s", markersize=3,
+                 linewidth=1.5, linestyle="--", label="$p_i$")
+        ax2.set_ylabel("$p_i$", fontsize=11, color=_C_RUN)
+        ax2.set_ylim(0.0, 1.0)
+        ax2.tick_params(axis="y", labelcolor=_C_RUN)
+
+        lines1, labels1 = ax1.get_legend_handles_labels()
+        lines2, labels2 = ax2.get_legend_handles_labels()
+        ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=9, loc="upper right")
+    else:
+        ax1.legend(fontsize=9)
+
+    ax1.set_title("Population constraint violation and $p_i$ over time", fontsize=13)
     fig.tight_layout()
 
     _savefig(fig, path)
