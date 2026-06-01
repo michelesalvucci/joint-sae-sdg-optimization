@@ -40,21 +40,12 @@ _CLOUD_PARAM_VALUES = {
 }
 
 
-def _load_latest_surrogate():
-    checkpoints = sorted(
-        _CHECKPOINT_DIR.glob("checkpoint_fe*_gen*.pkl"),
-        key=lambda p: (
-            int(p.stem.split("_fe")[1].split("_gen")[0]),
-            int(p.stem.split("_gen")[1]),
-        ),
-    )
-    if not checkpoints:
-        raise FileNotFoundError(f"No checkpoints found in {_CHECKPOINT_DIR}")
-    latest = checkpoints[-1]
-    print(f"Loading surrogate from {latest.name}")
-    with open(latest, "rb") as f:
-        state = pickle.load(f)
-    return state["surrogate"]
+def _load_surrogate():
+    """Load the SurrogateModel from the most recent SAE checkpoint."""
+    RF_DIR = _REPO_ROOT / "data" / "trained_random_forest.pkl"
+    with open(RF_DIR, "rb") as f:
+        rf = pickle.load(f)
+    return rf
 
 
 def _build_candidate_pool() -> List[ConfigurationSetAWS]:
@@ -123,7 +114,7 @@ def _compute_pareto_front(individuals: List[Individual]) -> List[Individual]:
 
 def sample(n_samples: int = 95, n_init: int = 10, seed: int = 58043) -> List[ConfigurationSetAWS]:
     rng = np.random.default_rng(seed)
-    surrogate = _load_latest_surrogate()
+    surrogate = _load_surrogate()
 
     candidates = _build_candidate_pool()
     total_candidates = len(candidates)
@@ -231,4 +222,4 @@ def extract_bo_samples(n_samples: int = 95, n_init: int = 10, seed: int = 58043)
 
 
 if __name__ == "__main__":
-    extract_bo_samples(n_samples=95, n_init=45, seed=62092)
+    extract_bo_samples(n_samples=95, n_init=45, seed=10340)

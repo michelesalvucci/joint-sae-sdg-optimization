@@ -97,4 +97,4 @@ def extract_grid_samples(n_samples: int = None, seed: int = None):
 
 
 if __name__ == "__main__":
-    extract_grid_samples(n_samples=95, seed=10913)
+    extract_grid_samples(n_samples=95, seed=62823)

@@ -14,26 +14,15 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 _DATA_DIR = _REPO_ROOT / "data"
-_CHECKPOINT_DIR = _REPO_ROOT / "results" / "R2" / "checkpoints"
-_CSV_PATH = _DATA_DIR / "model_onnly_random_search_samples.csv"
+_CSV_PATH = _DATA_DIR / "model_only_grid_search_samples.csv"
 
 
-def _load_latest_surrogate():
+def _load_surrogate():
     """Load the SurrogateModel from the most recent SAE checkpoint."""
-    checkpoints = sorted(
-        _CHECKPOINT_DIR.glob("checkpoint_fe*_gen*.pkl"),
-        key=lambda p: (
-            int(p.stem.split("_fe")[1].split("_gen")[0]),
-            int(p.stem.split("_gen")[1]),
-        ),
-    )
-    if not checkpoints:
-        raise FileNotFoundError(f"No checkpoints found in {_CHECKPOINT_DIR}")
-    latest = checkpoints[-1]
-    print(f"Loading surrogate from {latest.name}")
-    with open(latest, "rb") as f:
-        state = pickle.load(f)
-    return state["surrogate"]
+    RF_DIR = _REPO_ROOT / "data" / "trained_random_forest.pkl"
+    with open(RF_DIR, "rb") as f:
+        rf = pickle.load(f)
+    return rf
 
 
 def _load_configurations() -> list[ConfigurationSetAWS]:
@@ -69,7 +58,7 @@ def _compute_pareto_front(individuals: list[Individual]) -> list[Individual]:
 
 
 def run():
-    surrogate = _load_latest_surrogate()
+    surrogate = _load_surrogate()
     configs = _load_configurations()
     print(f"Loaded {len(configs)} configurations from {_CSV_PATH.name}")
 

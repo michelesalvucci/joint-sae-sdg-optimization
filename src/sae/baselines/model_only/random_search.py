@@ -92,10 +92,10 @@ def extract_random_samples(n_samples: int, seed: int):
             "cost":                 None,
         })
 
-    out_path = Path(__file__).resolve().parent.parent.parent.parent.parent / "data" / "model_onnly_random_search_samples.csv"
+    out_path = Path(__file__).resolve().parent.parent.parent.parent.parent / "data" / "model_only_random_search_samples.csv"
     pd.DataFrame(rows).to_csv(out_path, index=False)
     print(f"Configurations written to {out_path}")
 
 
 if __name__ == "__main__":
-    extract_random_samples(n_samples=95, seed=58043)
+    extract_random_samples(n_samples=95, seed=34394)
