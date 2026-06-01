@@ -168,14 +168,14 @@ if __name__ == "__main__":
     sample = ConfigurationSetAWS(
         num_inference_steps=10,
         resolution=640,
-        scheduler=0,
-        num_generated_images=100,
+        scheduler=2,
+        num_generated_images=75,
         generator_vcpus=16,
         generator_gpu_type=0,
         evaluator_vcpus=8,
-        evaluator_gpu_type=2,
-        compute_units=2,
-        storage_type=3
+        evaluator_gpu_type=3,
+        compute_units=1,
+        storage_type=1
     )
 
     template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)
