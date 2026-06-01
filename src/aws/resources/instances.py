@@ -129,12 +129,14 @@ def config_to_instances(resources: dict, config: ConfigurationSetAWS,
         launch_template_ref="GeneratorLaunchTemplate",
         desired_capacity=generator_instance_count,
         node_role="generator",
+        storage_type=storage_type,
     )
     resources["TrainerEvaluatorAutoScalingGroup"] = _build_auto_scaling_group(
         config,
         launch_template_ref="TrainerEvaluatorLaunchTemplate",
         desired_capacity=trainer_instance_count,
         node_role="evaluator",
+        storage_type=storage_type,
     )
 
     return resources
@@ -192,14 +194,15 @@ def _build_launch_template(config: ConfigurationSetAWS, storage_type: str, stora
         },
     }
 
-def _build_auto_scaling_group(config: ConfigurationSetAWS, launch_template_ref: str, desired_capacity: int, node_role: str) -> dict[str, Any]:
+def _build_auto_scaling_group(config: ConfigurationSetAWS, launch_template_ref: str, desired_capacity: int, node_role: str, storage_type: str = "") -> dict[str, Any]:
+    az_suffixes = ("A", "B") if storage_type == "EBS" else ("A", "B", "C")
     return {
         "Type": "AWS::AutoScaling::AutoScalingGroup",
         "Properties": {
             "MinSize": "0",
             "MaxSize": str(desired_capacity),
             "DesiredCapacity": "0",
-            "VPCZoneIdentifier": [{"Ref": f"PipelineSubnet{s}"} for s in ("A", "B", "C")],
+            "VPCZoneIdentifier": [{"Ref": f"PipelineSubnet{s}"} for s in az_suffixes],
             "LaunchTemplate": {
                 "LaunchTemplateId": {"Ref": launch_template_ref},
                 "Version": {"Fn::GetAtt": [launch_template_ref, "LatestVersionNumber"]},
