@@ -1295,9 +1295,6 @@
           },
           {
             "Ref": "PipelineSubnetB"
-          },
-          {
-            "Ref": "PipelineSubnetC"
           }
         ],
         "LaunchTemplate": {
@@ -1418,9 +1415,6 @@
           },
           {
             "Ref": "PipelineSubnetB"
-          },
-          {
-            "Ref": "PipelineSubnetC"
           }
         ],
         "LaunchTemplate": {
