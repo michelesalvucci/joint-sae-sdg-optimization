@@ -249,7 +249,13 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             if offline == False:
                 chart_tracker.plot_all()
                 chart_tracker.plot_top_distributions(self.state["pareto_front"])
-                write_pareto_front_to_csv(self.state["pareto_front"])
+                filtered_pareto_front = [
+                    ind for ind in self.state["pareto_front"]
+                    if ind.accuracy >= self.state["bar_A"] 
+                    and ind.runtime <= self.state["bar_T"]
+                    and ind.cost <= self.state["bar_C"]
+                ]
+                write_pareto_front_to_csv(filtered_pareto_front)
                 self.__generate_aws_templates(measurable_candidates)
                 return
             else:
@@ -327,10 +333,11 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
          Remove dominated solutions
         """
         combined = pareto_front + candidates
+        comined_filtered = combined #[ind for ind in combined if ind.accuracy >= self.state["bar_A"] and ind.runtime <= self.state["bar_T"] and ind.cost <= self.state["bar_C"]]
         new_pareto_front = []
-        for i in combined:
+        for i in comined_filtered:
             dominates = True
-            for j in combined:
+            for j in comined_filtered:
                 if i != j and GenerationManager.assess_pareto_dominance(j, i):
                     dominates = False
                     break
@@ -385,7 +392,13 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         run_logger.close()
 
         # Write the pareto front to a CSV file
-        write_pareto_front_to_csv(self.state["pareto_front"])
+        filtered_pareto_front = [
+            ind for ind in self.state["pareto_front"]
+            if ind.accuracy >= self.state["bar_A"] 
+            and ind.runtime <= self.state["bar_T"]
+            and ind.cost <= self.state["bar_C"]
+        ]
+        write_pareto_front_to_csv(filtered_pareto_front)
 
     def update_worst_and_ideal_values(self, population: list[Individual]):
         worst_acc = min(ind.accuracy for ind in population if ind.accuracy is not None)

@@ -1,0 +1,4 @@
+num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,feasible,violation_score,pred_accuracy,pred_runtime,pred_cost,accuracy,runtime,cost
+10,512,2,DPM,75,8,0,g4dn.2xlarge,16,3,g6e.4xlarge,1,1,EBS gp3,True,0.0,0.36618537703869064,1446.1796381864542,0.5793600305813995,0.36618537703869064,1446.1796381864542,0.5793600305813995
+10,640,2,DPM,75,16,0,g4dn.4xlarge,8,3,g6e.2xlarge,1,1,EBS gp3,True,0.0,0.36875632941964326,1465.0052408384076,0.6388592830723243,0.36875632941964326,1465.0052408384076,0.6388592830723243
+10,512,0,Euler,100,8,1,g5.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,True,0.0,0.3903554960863102,1641.506375885155,0.7223292936356854,0.3903554960863102,1641.506375885155,0.7223292936356854

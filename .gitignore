@@ -25,3 +25,4 @@ src/aws/configurations/**
 output.csv
 commands.sh
 configurations/**
+results/practitioner_baseline_aws/revised/**
