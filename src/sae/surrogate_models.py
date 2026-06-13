@@ -186,7 +186,7 @@ class SurrogateModel:
             float(num_generated_images_idx),
         ]
 
-    def init_design_check_overfitting(self, individuals: list[Individual]) -> None:
+    def init_design_check_overfitting(self, individuals: list[Individual], test_random_state=234123, test_size=0.2) -> None:
         """Train on 80 % of individuals, score on the held-out 20 % to check overfitting."""
         from sklearn.model_selection import train_test_split
 
@@ -198,7 +198,7 @@ class SurrogateModel:
         (X_tr, X_te,
          y_acc_tr, y_acc_te,
          y_run_tr, y_run_te,
-         y_cost_tr, y_cost_te) = train_test_split(all_X, all_y_acc, all_y_run, all_y_cost, test_size=0.15, random_state=42)
+         y_cost_tr, y_cost_te) = train_test_split(all_X, all_y_acc, all_y_run, all_y_cost, test_size=test_size, random_state=test_random_state)
 
         # Store only the training split so _fit() uses it
         self._X             = X_tr
@@ -207,7 +207,7 @@ class SurrogateModel:
         self._y_cost        = y_cost_tr
         self._fit()
 
-        def _rmse_split(X, y_acc, y_run, y_cost, label: str) -> None:
+        def _rmse_split(X, y_acc, y_run, y_cost, label: str) -> tuple[float, float, float]:
             from scipy.stats import kendalltau
             X_arr     = np.array(X)
             y_acc_a   = np.array(y_acc)
@@ -227,16 +227,18 @@ class SurrogateModel:
             tau_acc,  _ = kendalltau(y_acc_a, pred_acc)
             tau_run,  _ = kendalltau(y_run_t, pred_run)
             tau_cost, _ = kendalltau(y_cost_t, pred_cost)
-            print(f"[{label:5s}] Kendall τ  acc={tau_acc:.4f}  runtime(log)={tau_run:.4f}  cost(log)={tau_cost:.4f}")
+            # print(f"[{label:5s}] Kendall τ  acc={tau_acc:.4f}  runtime(log)={tau_run:.4f}  cost(log)={tau_cost:.4f}")
 
-            print(f"  {'#':>3}  {'acc_true':>10} {'acc_pred':>10}  "
-                    f"{'run_true(log)':>13} {'run_pred(log)':>13}  "
-                    f"{'cost_true(log)':>14} {'cost_pred(log)':>14}")
-            for i in range(len(y_acc_a)):
-                print(f"  {i:>3}  {y_acc_a[i]:>10.4f} {pred_acc[i]:>10.4f}  "
-                        f"{y_run_t[i]:>13.4f} {pred_run[i]:>13.4f}  "
-                        f"{y_cost_t[i]:>14.4f} {pred_cost[i]:>14.4f}")
+            # print(f"  {'#':>3}  {'acc_true':>10} {'acc_pred':>10}  "
+            #         f"{'run_true(log)':>13} {'run_pred(log)':>13}  "
+            #         f"{'cost_true(log)':>14} {'cost_pred(log)':>14}")
+            # for i in range(len(y_acc_a)):
+            #     print(f"  {i:>3}  {y_acc_a[i]:>10.4f} {pred_acc[i]:>10.4f}  "
+            #             f"{y_run_t[i]:>13.4f} {pred_run[i]:>13.4f}  "
+            #             f"{y_cost_t[i]:>14.4f} {pred_cost[i]:>14.4f}")
+
+            return tau_acc, tau_run, tau_cost
 
         print(f"Train size: {len(X_tr)}   Test size: {len(X_te)}")
         _rmse_split(X_tr, y_acc_tr, y_run_tr, y_cost_tr, "TRAIN")
-        _rmse_split(X_te, y_acc_te, y_run_te, y_cost_te, "TEST ")
+        return _rmse_split(X_te, y_acc_te, y_run_te, y_cost_te, "TEST ")
