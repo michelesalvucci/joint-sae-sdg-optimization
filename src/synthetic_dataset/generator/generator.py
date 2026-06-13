@@ -1,11 +1,4 @@
 """
-ControlNet-based image generator.
-
-Instead of generating images from a text prompt alone, this module takes COCO
-filtered images as structural input and uses Stable Diffusion + ControlNet
-(Canny edge conditioning) to replace the pixels while preserving the exact
-position of every object.
-
 All hyper-parameters and sharding settings are read from environment variables
 injected by the ECS task definition / container override:
 
@@ -23,12 +16,6 @@ injected by the ECS task definition / container override:
 Sharding: each replica generates ⌊TOTAL_IMAGES/TOTAL_TASKS⌋ images (the first
 *remainder* replicas take one extra image), and writes them at a global index
 offset so file names never collide across tasks.
-
-Input  : images/labels embedded in the container image under the local input root.
-Process: Canny edge extraction → ControlNet conditioning → SD generation.
-Output : synthetic images + copied labels.
-Labeling: original COCO .txt labels (YOLO format, class index 0) are copied
-          as-is — no teacher needed.
 
 Directory layout expected for inputs (COCO download):
     {GENERATOR_INPUT_DIR}/{category}/images/{name}.jpg

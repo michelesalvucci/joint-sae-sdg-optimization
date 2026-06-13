@@ -74,6 +74,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         surrogate_models = self.surrogate_model(random_forest_state_seed)
         surrogate_models.initial_design(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
 
+        # TODO extract method
         pareto_front = []
         for i in population:
             dominates = True
@@ -83,6 +84,13 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                     break
             if dominates:
                 pareto_front.append(i)
+        filtered_pareto_front = [
+                    ind for ind in pareto_front
+                    if ind.accuracy >= bar_A 
+                    and ind.runtime <= bar_T
+                    and ind.cost <= bar_C
+        ]
+        write_pareto_front_to_csv(filtered_pareto_front, path=Path(__file__).resolve().parent.parent.parent / "logs" / "final_results" / "lhs_pareto_front.csv")
 
         print(f"Initial design completed: {len(population)} configurations evaluated with "f"total cost ${cumulative_cost:.4f} and total FE {fe}.")
         chart_tracker = ChartTracker(surrogate_models, population, pareto_front, initial_fe=fe,

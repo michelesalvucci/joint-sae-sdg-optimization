@@ -49,3 +49,61 @@
 2026-06-06T17:48:48  Surrogate RMSE (original space) - Accuracy: 0.0110, Runtime: 579.05s, Cost: $0.4543
 2026-06-06T17:48:48  [generation_stats gen=10 fe=68] pop=100 arc=23  pop_acc={'min': 0.211, 'mean': 0.335576, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1231.147095, 'max': 4492.63}  pop_cost={'min': 0.226, 'mean': 0.693536, 'max': 3.916}  arc_acc={'min': 0.245, 'mean': 0.355, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1564.692174, 'max': 2002.85}  arc_cost={'min': 0.196, 'mean': 0.601435, 'max': 1.744}  adaptive_P=0.3221
 2026-06-06T17:48:48  Generated 8 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-07T07:41:54  [surrogate_prediction gen=11 fe=69] batch=100  pred_acc={'min': 0.2217, 'mean': 0.330682, 'max': 0.390839}  pred_run={'min': 846.571342, 'mean': 1360.570863, 'max': 3109.82896}  pred_cost={'min': 0.253447, 'mean': 0.73696, 'max': 2.359057}
+2026-06-07T07:41:54  Surrogate RMSE (log1p space) - Accuracy: 0.0108, Runtime: 0.1465, Cost: 0.0861
+2026-06-07T07:41:54  Surrogate RMSE (original space) - Accuracy: 0.0108, Runtime: 545.08s, Cost: $0.4364
+2026-06-07T07:41:54  [generation_stats gen=11 fe=69] pop=100 arc=24  pop_acc={'min': 0.211, 'mean': 0.332049, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1203.8772, 'max': 4492.63}  pop_cost={'min': 0.226, 'mean': 0.685851, 'max': 3.916}  arc_acc={'min': 0.245, 'mean': 0.354958, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1557.249583, 'max': 2002.85}  arc_cost={'min': 0.196, 'mean': 0.606292, 'max': 1.744}  adaptive_P=0.3268
+2026-06-07T07:41:54  Generated 10 promising candidates, and 2 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-07T07:56:45  [surrogate_prediction gen=11 fe=69] batch=100  pred_acc={'min': 0.2217, 'mean': 0.330682, 'max': 0.390839}  pred_run={'min': 846.571342, 'mean': 1360.570863, 'max': 3109.82896}  pred_cost={'min': 0.253447, 'mean': 0.73696, 'max': 2.359057}
+2026-06-07T07:56:45  Surrogate RMSE (log1p space) - Accuracy: 0.0108, Runtime: 0.1465, Cost: 0.0861
+2026-06-07T07:56:45  Surrogate RMSE (original space) - Accuracy: 0.0108, Runtime: 545.08s, Cost: $0.4364
+2026-06-07T07:56:45  [generation_stats gen=11 fe=69] pop=100 arc=24  pop_acc={'min': 0.211, 'mean': 0.332049, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1203.8772, 'max': 4492.63}  pop_cost={'min': 0.226, 'mean': 0.685851, 'max': 3.916}  arc_acc={'min': 0.245, 'mean': 0.354958, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1557.249583, 'max': 2002.85}  arc_cost={'min': 0.196, 'mean': 0.606292, 'max': 1.744}  adaptive_P=0.3268
+2026-06-07T07:56:45  Generated 10 promising candidates, and 2 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-07T08:38:47  [surrogate_prediction gen=12 fe=71] batch=100  pred_acc={'min': 0.227046, 'mean': 0.333262, 'max': 0.388975}  pred_run={'min': 818.397608, 'mean': 1325.423865, 'max': 3763.240437}  pred_cost={'min': 0.365687, 'mean': 0.790676, 'max': 3.764427}
+2026-06-07T08:38:47  Surrogate RMSE (log1p space) - Accuracy: 0.0107, Runtime: 0.1445, Cost: 0.0880
+2026-06-07T08:38:47  Surrogate RMSE (original space) - Accuracy: 0.0107, Runtime: 543.25s, Cost: $0.4291
+2026-06-07T08:38:47  [generation_stats gen=12 fe=71] pop=100 arc=26  pop_acc={'min': 0.211, 'mean': 0.334712, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1236.264989, 'max': 4492.63}  pop_cost={'min': 0.226, 'mean': 0.661795, 'max': 3.916}  arc_acc={'min': 0.245, 'mean': 0.355308, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1547.507692, 'max': 2002.85}  arc_cost={'min': 0.196, 'mean': 0.627962, 'max': 1.744}  adaptive_P=0.3363
+2026-06-07T08:38:47  Generated 14 promising candidates, and 4 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-13T07:38:58  [surrogate_prediction gen=13 fe=75] batch=100  pred_acc={'min': 0.225435, 'mean': 0.324624, 'max': 0.390129}  pred_run={'min': 841.2943, 'mean': 1304.103641, 'max': 3358.597895}  pred_cost={'min': 0.242648, 'mean': 0.666465, 'max': 2.451522}
+2026-06-13T07:38:58  Surrogate RMSE (log1p space) - Accuracy: 0.0105, Runtime: 0.1387, Cost: 0.0854
+2026-06-13T07:38:58  Surrogate RMSE (original space) - Accuracy: 0.0105, Runtime: 517.75s, Cost: $0.4222
+2026-06-13T07:38:58  [generation_stats gen=13 fe=75] pop=100 arc=30  pop_acc={'min': 0.211, 'mean': 0.330291, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1214.059094, 'max': 4492.63}  pop_cost={'min': 0.226, 'mean': 0.627837, 'max': 3.916}  arc_acc={'min': 0.245, 'mean': 0.3546, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1498.561, 'max': 2002.85}  arc_cost={'min': 0.196, 'mean': 0.624333, 'max': 1.744}  adaptive_P=0.3553
+2026-06-13T07:38:58  Generated 17 promising candidates, and 6 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-13T11:04:04  [surrogate_prediction gen=14 fe=81] batch=100  pred_acc={'min': 0.226615, 'mean': 0.319364, 'max': 0.388893}  pred_run={'min': 833.845743, 'mean': 1283.700544, 'max': 2304.059345}  pred_cost={'min': 0.248917, 'mean': 0.667728, 'max': 1.323249}
+2026-06-13T11:04:04  Surrogate RMSE (log1p space) - Accuracy: 0.0105, Runtime: 0.1398, Cost: 0.0819
+2026-06-13T11:04:04  Surrogate RMSE (original space) - Accuracy: 0.0105, Runtime: 508.86s, Cost: $0.4118
+2026-06-13T11:04:04  [generation_stats gen=14 fe=81] pop=100 arc=36  pop_acc={'min': 0.211, 'mean': 0.334146, 'max': 0.402}  pop_run={'min': 728.52, 'mean': 1235.718597, 'max': 4492.63}  pop_cost={'min': 0.226, 'mean': 0.598209, 'max': 3.916}  arc_acc={'min': 0.245, 'mean': 0.354639, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1508.206944, 'max': 2609.28}  arc_cost={'min': 0.196, 'mean': 0.622, 'max': 1.744}  adaptive_P=0.3837
+2026-06-13T11:04:04  Generated 20 promising candidates, and 7 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-13T12:44:09  [surrogate_prediction gen=15 fe=88] batch=100  pred_acc={'min': 0.230318, 'mean': 0.328069, 'max': 0.391603}  pred_run={'min': 843.101506, 'mean': 1324.647936, 'max': 3908.918924}  pred_cost={'min': 0.244458, 'mean': 0.643444, 'max': 3.678739}
+2026-06-13T12:44:09  Surrogate RMSE (log1p space) - Accuracy: 0.0099, Runtime: 0.1308, Cost: 0.0782
+2026-06-13T12:44:09  Surrogate RMSE (original space) - Accuracy: 0.0099, Runtime: 486.29s, Cost: $0.3933
+2026-06-13T12:44:09  [generation_stats gen=15 fe=88] pop=100 arc=43  pop_acc={'min': 0.211, 'mean': 0.338852, 'max': 0.401433}  pop_run={'min': 728.52, 'mean': 1210.30044, 'max': 2064.728697}  pop_cost={'min': 0.226, 'mean': 0.564146, 'max': 1.3}  arc_acc={'min': 0.245, 'mean': 0.354628, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1527.356047, 'max': 2609.28}  arc_cost={'min': 0.196, 'mean': 0.622605, 'max': 1.744}  adaptive_P=0.4168
+2026-06-13T12:44:09  Generated 25 promising candidates, and 8 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-13T14:04:20  [space_coverage fe=96] total_space=737,280  surrogate_evals=1,435 (0.1946%)  real_evals=96 (0.013021%)
+2026-06-13T14:04:20  [top_individuals #01] ACC=0.3950  RUN=1228.35s  COST=$1.0010
+2026-06-13T14:04:20  [top_individuals #02] ACC=0.3210  RUN=798.46s  COST=$1.3000
+2026-06-13T14:04:20  [top_individuals #03] ACC=0.2110  RUN=801.86s  COST=$0.5000
+2026-06-13T14:04:20  [top_individuals #04] ACC=0.2420  RUN=808.41s  COST=$0.4780
+2026-06-13T14:04:20  [top_individuals #05] ACC=0.2480  RUN=874.64s  COST=$0.4930
+2026-06-13T14:04:20  [top_individuals #06] ACC=0.2180  RUN=728.52s  COST=$0.8350
+2026-06-13T14:04:20  [top_individuals #07] ACC=0.3600  RUN=1048.65s  COST=$1.1870
+2026-06-13T14:04:20  [top_individuals #08] ACC=0.3310  RUN=912.01s  COST=$1.2330
+2026-06-13T14:04:20  [top_individuals #09] ACC=0.3430  RUN=957.12s  COST=$0.4010
+2026-06-13T14:04:20  [top_individuals #10] ACC=0.4080  RUN=1292.00s  COST=$0.7310
+2026-06-13T14:04:20  [top_individuals #11] ACC=0.3790  RUN=1887.26s  COST=$0.4290
+2026-06-13T14:04:20  [top_individuals #12] ACC=0.3790  RUN=1561.80s  COST=$0.5030
+2026-06-13T14:04:20  [top_individuals #13] ACC=0.2450  RUN=815.88s  COST=$0.1960
+2026-06-13T14:04:20  [top_individuals #14] ACC=0.3450  RUN=1047.76s  COST=$0.6280
+2026-06-13T14:04:20  [top_individuals #15] ACC=0.3700  RUN=1366.58s  COST=$0.6640
+2026-06-13T14:04:20  [top_individuals #16] ACC=0.3930  RUN=2002.85s  COST=$0.4480
+2026-06-13T14:04:20  [top_individuals #17] ACC=0.3790  RUN=1887.26s  COST=$0.4290
+2026-06-13T14:04:20  [top_individuals #18] ACC=0.3610  RUN=1503.69s  COST=$0.3450
+2026-06-13T14:04:20  [top_individuals #19] ACC=0.3380  RUN=1116.38s  COST=$0.3160
+2026-06-13T14:04:20  [top_individuals #20] ACC=0.3370  RUN=950.87s  COST=$0.6910
+2026-06-13T14:04:20  [top_individuals #21] ACC=0.3600  RUN=1179.24s  COST=$0.3380
+2026-06-13T14:04:20  [top_individuals #22] ACC=0.3600  RUN=1109.39s  COST=$0.6600
+2026-06-13T14:04:20  [top_individuals #23] ACC=0.3380  RUN=1177.18s  COST=$0.2700
+2026-06-13T14:04:20  Worst accuracy 0.2110, worst runtime 8852.77s, worst cost $9.3070
+2026-06-13T14:04:20  Ideal accuracy 0.4020, ideal runtime 728.52s, ideal cost $0.2260
+2026-06-13T14:04:20  [run_complete] fe=96  gens=15  archive=51  best_acc=0.4080  best_run=815.88s  best_cost=$0.1960
+2026-06-13T14:04:20  Logger closed.

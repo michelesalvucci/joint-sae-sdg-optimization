@@ -47,7 +47,7 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
     return CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv"
 
 
-def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
+def write_pareto_front_to_csv(pareto_front: list[Individual], path: Path = None) -> Path:
     pareto_data = []
     for ind in pareto_front:
         pareto_data.append({
@@ -65,7 +65,11 @@ def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
             "runtime": ind.runtime,
             "cost": ind.cost
         })
-    LOG_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "final_results"
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(pareto_data).to_csv(LOG_DIR / "final_pareto_front.csv", index=False)
-    print("Final Pareto front saved to ", LOG_DIR / "final_pareto_front.csv")
+
+    if path is None:
+        LOG_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "final_results"
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        path = LOG_DIR / "final_pareto_front.csv"
+
+    pd.DataFrame(pareto_data).to_csv(path, index=False)
+    print("Final Pareto front saved to ", path)

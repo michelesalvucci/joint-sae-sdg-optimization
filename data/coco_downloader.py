@@ -10,8 +10,8 @@ coco = COCO(annFile)
 
 # --- CONFIGURAZIONE ---
 CLASS_NAME = 'bus'
-START_INDEX = 100 # Le prime 100 erano state scaricate per il generator
-NUM_IMAGES = 50 # Le successive 100 (massimo utilizzabile dall'evaluator) per il detector evaluator
+START_INDEX = 100 # 100 offset, since first 100 images are used by the generator
+NUM_IMAGES = 50 # The next 50 images (maximum usable by the evaluator) for the detector evaluator
 # ----------------------
 
 catIds = coco.getCatIds(catNms=[CLASS_NAME])
