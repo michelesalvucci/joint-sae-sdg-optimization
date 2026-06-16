@@ -27,3 +27,4 @@ commands.sh
 configurations/**
 results/practitioner_baseline_aws/revised/**
 results/R2/old/**
+results/R2_old/**

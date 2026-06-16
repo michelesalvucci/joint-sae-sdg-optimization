@@ -17,7 +17,7 @@ from aws.config_to_iac import config_to_cloudformation
 
 _CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
 
-_MAX_CONSECUTIVE_NO_CANDIDATES = 25
+_MAX_CONSECUTIVE_NO_CANDIDATES = 50
 _RMSE_REDUCTION = 0.15
 
 
@@ -225,10 +225,11 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
 
+        candidates = self.__handle_duplicate_candidates(candidates, archive)
+
         for candidate in candidates:
             print(f"Candidate for real evaluation: predicted accuracy={candidate.accuracy:.4f}, predicted runtime={candidate.runtime:.2f}s, predicted cost=${candidate.cost:.4f}, cost violation={candidate.cost_violation:.4f}, accuracy violation={candidate.accuracy_violation:.4f}, runtime violation={candidate.runtime_violation:.4f}")
 
-        # measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility() and ind.cost_violation == 0 and ind.accuracy_violation == 0, candidates))
         measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
 
         run_logger.log_generation_stats(fe, self.state["FE"], population, archive)
@@ -430,7 +431,26 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             self.state["best_runtime"] = best_runtime
         if self.state.get("best_cost") is None or best_cost < self.state["best_cost"]:
             self.state["best_cost"] = best_cost
-    
+
+    def __handle_duplicate_candidates(self, candidates: list[Individual], archive: list[Individual]) -> list[Individual]:
+        # Delete clones within the set of candidates
+        unique_candidates = []
+        seen_configs = set()
+        for candidate in candidates:
+            config_encoding = candidate.config.encode()
+            if config_encoding not in seen_configs:
+                unique_candidates.append(candidate)
+                seen_configs.add(config_encoding)
+        candidates = unique_candidates
+
+        # Check whether candidates are already in the archive
+        archived_config_encodings = {individual.config.encode() for individual in archive}
+        candidates = [
+            candidate for candidate in candidates
+            if candidate.config.encode() not in archived_config_encodings
+        ]
+        return candidates
+
     def surrogate_model(self, random_state: int) -> U:
         return SurrogateModel(random_state=random_state)
     

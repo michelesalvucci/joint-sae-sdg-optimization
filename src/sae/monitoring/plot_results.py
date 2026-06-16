@@ -120,6 +120,7 @@ def plot_objectives(tracking: dict, out_dir: str | Path = "logs") -> Path:
         ax.set_xlabel("Generation", fontsize=10)
         ax.set_ylabel(ylabel, fontsize=10)
         ax.set_title(ylabel, fontsize=11)
+        ax.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
         ax.grid(True, linestyle="--", alpha=0.4)
 
         constraint_val = tracking.get(constraint_key)
@@ -346,6 +347,7 @@ def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> P
              linewidth=1.5, label="Mean CV")
     ax1.set_xlabel("Generation", fontsize=11)
     ax1.set_ylabel("Mean constraint violation score", fontsize=11, color=_C_ACC)
+    ax1.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
     ax1.tick_params(axis="y", labelcolor=_C_ACC)
     ax1.grid(True, linestyle="--", alpha=0.4)
 
@@ -412,6 +414,7 @@ def plot_candidate_counts(tracking: dict, out_dir: str | Path = "logs") -> Path:
     ax.set_xlabel("Generation", fontsize=11)
     ax.set_ylabel("# Candidates (real-eval)", fontsize=11)
     ax.set_title("Number of real-evaluated candidates per generation", fontsize=13)
+    ax.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
     ax.yaxis.set_major_locator(mticker.MaxNLocator(integer=True))
     ax.grid(True, axis="y", linestyle="--", alpha=0.4)
     fig.tight_layout()
