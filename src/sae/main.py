@@ -3,6 +3,8 @@ from pathlib import Path
 from sae_algorithm import SaeAlgorithm
 from ablation_studies.a1_linear_model.linear_model_sae_algorithm import LinearBasedSaeAlgorithm
 import lhs_sampler
+from baselines.model_only import mo_lhs_sampler
+from baselines.cloud_only import co_lhs_sampler
 
 
 def compile_args(parser_p):
@@ -51,6 +53,9 @@ if __name__ == "__main__":
     model_only_lhs_sampler_p = algorithm.add_parser("model-only-lhs-sampler")
     lhs_compile_args(model_only_lhs_sampler_p)
 
+    cloud_only_lhs_sampler_p = algorithm.add_parser("cloud-only-lhs-sampler")
+    lhs_compile_args(cloud_only_lhs_sampler_p)
+
     # Parse CLI arguments and execute the appropriate algorithm mode
     args = parser.parse_args()
     if args.algorithm == "main":
@@ -59,6 +64,20 @@ if __name__ == "__main__":
         algorithm = LinearBasedSaeAlgorithm()
     elif args.algorithm == "lhs-sampler":
         configurations = lhs_sampler.extract_lhs_samples(
+            provider=args.provider,
+            n_samples=args.n_samples,
+            seed=args.seed
+        )
+        exit(0)
+    elif args.algorithm == "model-only-lhs-sampler":
+        configurations = mo_lhs_sampler.extract_lhs_samples(
+            provider=args.provider,
+            n_samples=args.n_samples,
+            seed=args.seed
+        )
+        exit(0)
+    elif args.algorithm == "cloud-only-lhs-sampler":
+        configurations = co_lhs_sampler.extract_lhs_samples(
             provider=args.provider,
             n_samples=args.n_samples,
             seed=args.seed
