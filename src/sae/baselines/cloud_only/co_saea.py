@@ -14,9 +14,12 @@ class CloudOnlySaeAlgorithm(SaeAlgorithm[CloudOnlyGeneration, CloudOnlyRandomFor
         super().__init__(state=state)
 
     @override
-    def surrogate_model(self):
-        return CloudOnlyRandomForestSurrogate()
+    def surrogate_model(self, random_state: int):
+        return CloudOnlyRandomForestSurrogate(random_state=random_state)
 
     @override
-    def generation(self):
-        return CloudOnlyGeneration()
+    def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
+                   parent_sampler_seed: int) -> CloudOnlyGeneration:
+        return CloudOnlyGeneration(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
+                                 parent_sampler_seed=parent_sampler_seed)
+

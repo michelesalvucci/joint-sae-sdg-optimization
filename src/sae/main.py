@@ -5,6 +5,7 @@ from ablation_studies.a1_linear_model.linear_model_sae_algorithm import LinearBa
 import lhs_sampler
 from baselines.model_only import mo_lhs_sampler
 from baselines.cloud_only import co_lhs_sampler
+from baselines.cloud_only.co_saea import CloudOnlySaeAlgorithm
 
 
 def compile_args(parser_p):
@@ -47,6 +48,9 @@ if __name__ == "__main__":
     baseline_model_only_p = algorithm.add_parser("model-only")
     compile_args(baseline_model_only_p)
 
+    baseline_cloud_only_p = algorithm.add_parser("cloud-only")
+    compile_args(baseline_cloud_only_p)
+
     lhs_sampler_p = algorithm.add_parser("lhs-sampler")
     lhs_compile_args(lhs_sampler_p)
 
@@ -62,6 +66,8 @@ if __name__ == "__main__":
         algorithm = SaeAlgorithm()
     elif args.algorithm == "ablation-a1":
         algorithm = LinearBasedSaeAlgorithm()
+    elif args.algorithm == "cloud-only":
+        algorithm = CloudOnlySaeAlgorithm()
     elif args.algorithm == "lhs-sampler":
         configurations = lhs_sampler.extract_lhs_samples(
             provider=args.provider,

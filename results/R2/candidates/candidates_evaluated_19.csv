@@ -1,8 +1,8 @@
 num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,feasible,violation_score,pred_accuracy,pred_runtime,pred_cost,accuracy,runtime,cost
-10,640,2,DPM,75,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.380599688,1399.330016,0.65465465,,,
-10,640,2,DPM,75,4,2,g6.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.382695736,1785.552734,0.561154246,,,
-10,640,2,DPM,100,4,0,g4dn.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.387998337,2001.08001,0.554252826,,,
-10,640,2,DPM,75,8,2,g6.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.38211264,1760.015845,0.571452261,,,
-10,640,2,DPM,75,4,3,g6e.xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,TRUE,0,0.37624289,1309.066256,0.669494311,,,
-10,640,2,DPM,75,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.38717326,1950.264086,0.546230898,,,
-10,512,2,DPM,75,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.361737958,1307.457143,0.623489072,,,
+10,640,2,DPM,75,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.380599688,1399.330016,0.65465465,0.356,2158.21,0.57
+10,640,2,DPM,75,4,2,g6.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.382695736,1785.552734,0.561154246,0.365,1603.76,0.46
+10,640,2,DPM,100,4,0,g4dn.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.387998337,2001.08001,0.554252826,0.393,2609.28,0.582
+10,640,2,DPM,75,8,2,g6.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.38211264,1760.015845,0.571452261,0.365,1532.9,0.488
+10,640,2,DPM,75,4,3,g6e.xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,TRUE,0,0.37624289,1309.066256,0.669494311,0.356,1221.99,0.685
+10,640,2,DPM,75,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.38717326,1950.264086,0.546230898,0.393,1986.43,0.544
+10,512,2,DPM,75,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.361737958,1307.457143,0.623489072,0.361,1136.23,0.498

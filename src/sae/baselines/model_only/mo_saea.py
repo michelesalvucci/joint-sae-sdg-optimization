@@ -18,5 +18,7 @@ class ModelOnlySaeAlgorithm(SaeAlgorithm[ModelOnlyGeneration, ModelOnlyRandomFor
         return ModelOnlyRandomForestSurrogate()
 
     @override
-    def generation(self):
-        return ModelOnlyGeneration()
+    def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
+                   parent_sampler_seed: int) -> T:
+        return ModelOnlyGeneration(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
+                                 parent_sampler_seed=parent_sampler_seed)

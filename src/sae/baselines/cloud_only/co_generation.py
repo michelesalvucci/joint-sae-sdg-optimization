@@ -7,7 +7,12 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from generation_manager import GenerationManager
 from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
-from .constants import PRACTITIONER_DEFAULTS
+PRACTITIONER_DEFAULTS = {
+    "num_inference_steps": 25,
+    "resolution": 512,
+    "scheduler": 0,
+    "num_generated_images": 100,
+}
 
 
 class CloudOnlyGeneration(GenerationManager):
