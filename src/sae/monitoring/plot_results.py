@@ -343,7 +343,7 @@ def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> P
 
     fig, ax1 = plt.subplots(figsize=(9, 4))
 
-    ax1.plot(gen[:n], means, color=_C_ACC, marker="o", markersize=3,
+    ax1.plot(gen[1:n], means[1:], color=_C_ACC, marker="o", markersize=3,
              linewidth=1.5, label="Mean CV")
     ax1.set_xlabel("Generation", fontsize=11)
     ax1.set_ylabel("Mean constraint violation score", fontsize=11, color=_C_ACC)
@@ -354,7 +354,7 @@ def plot_constraint_violation(tracking: dict, out_dir: str | Path = "logs") -> P
     if p_i:
         ax2 = ax1.twinx()
         np_i = min(len(p_i), len(gen))
-        ax2.plot(gen[:np_i], p_i[:np_i], color=_C_RUN, marker="s", markersize=3,
+        ax2.plot(gen[1:np_i], p_i[1:np_i], color=_C_RUN, marker="s", markersize=3,
                  linewidth=1.5, linestyle="--", label="$p_i$")
         ax2.set_ylabel("$p_i$", fontsize=11, color=_C_RUN)
         ax2.set_ylim(0.0, 1.0)

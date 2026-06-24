@@ -97,3 +97,38 @@
 2026-06-20T08:42:34  Surrogate RMSE (original space) - Accuracy: 0.0106, Runtime: 513.71s, Cost: $0.4256
 2026-06-20T08:42:34  [generation_stats gen=20 fe=75] pop=100 arc=30  pop_acc={'min': 0.321, 'mean': 0.369644, 'max': 0.401318}  pop_run={'min': 798.46, 'mean': 1435.777376, 'max': 1931.200583}  pop_cost={'min': 0.259065, 'mean': 0.529675, 'max': 1.3}  arc_acc={'min': 0.245, 'mean': 0.361767, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1498.359333, 'max': 2062.53}  arc_cost={'min': 0.196, 'mean': 0.565767, 'max': 1.744}  adaptive_P=0.3553
 2026-06-20T08:42:34  Generated 7 promising candidates, and 7 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-06-24T08:23:53  [space_coverage fe=82] total_space=737,280  surrogate_evals=1,935 (0.2625%)  real_evals=82 (0.011122%)
+2026-06-24T08:23:53  [top_individuals #01] ACC=0.3950  RUN=1228.35s  COST=$1.0010
+2026-06-24T08:23:53  [top_individuals #02] ACC=0.3210  RUN=798.46s  COST=$1.3000
+2026-06-24T08:23:53  [top_individuals #03] ACC=0.2110  RUN=801.86s  COST=$0.5000
+2026-06-24T08:23:53  [top_individuals #04] ACC=0.2420  RUN=808.41s  COST=$0.4780
+2026-06-24T08:23:53  [top_individuals #05] ACC=0.2480  RUN=874.64s  COST=$0.4930
+2026-06-24T08:23:53  [top_individuals #06] ACC=0.2180  RUN=728.52s  COST=$0.8350
+2026-06-24T08:23:53  [top_individuals #07] ACC=0.3600  RUN=1048.65s  COST=$1.1870
+2026-06-24T08:23:53  [top_individuals #08] ACC=0.3310  RUN=912.01s  COST=$1.2330
+2026-06-24T08:23:53  [top_individuals #09] ACC=0.3430  RUN=957.12s  COST=$0.4010
+2026-06-24T08:23:53  [top_individuals #10] ACC=0.4080  RUN=1292.00s  COST=$0.7310
+2026-06-24T08:23:53  [top_individuals #11] ACC=0.3790  RUN=1887.26s  COST=$0.4290
+2026-06-24T08:23:53  [top_individuals #12] ACC=0.3790  RUN=1561.80s  COST=$0.5030
+2026-06-24T08:23:53  [top_individuals #13] ACC=0.2450  RUN=815.88s  COST=$0.1960
+2026-06-24T08:23:53  [top_individuals #14] ACC=0.3450  RUN=1047.76s  COST=$0.6280
+2026-06-24T08:23:53  [top_individuals #15] ACC=0.3700  RUN=1366.58s  COST=$0.6640
+2026-06-24T08:23:53  [top_individuals #16] ACC=0.3930  RUN=2002.85s  COST=$0.4480
+2026-06-24T08:23:53  [top_individuals #17] ACC=0.3420  RUN=955.81s  COST=$0.5480
+2026-06-24T08:23:53  [top_individuals #18] ACC=0.3610  RUN=1542.45s  COST=$0.3520
+2026-06-24T08:23:53  [top_individuals #19] ACC=0.3380  RUN=1167.89s  COST=$0.2310
+2026-06-24T08:23:53  [top_individuals #20] ACC=0.3790  RUN=1887.26s  COST=$0.4290
+2026-06-24T08:23:53  [top_individuals #21] ACC=0.3490  RUN=1415.34s  COST=$0.4380
+2026-06-24T08:23:53  [top_individuals #22] ACC=0.3930  RUN=1429.32s  COST=$0.7020
+2026-06-24T08:23:53  [top_individuals #23] ACC=0.3610  RUN=1057.37s  COST=$0.5940
+2026-06-24T08:23:53  [top_individuals #24] ACC=0.3910  RUN=1606.76s  COST=$0.6710
+2026-06-24T08:23:53  [top_individuals #25] ACC=0.3650  RUN=1284.14s  COST=$0.6980
+2026-06-24T08:23:53  [top_individuals #26] ACC=0.3610  RUN=1469.86s  COST=$0.4380
+2026-06-24T08:23:53  [top_individuals #27] ACC=0.3650  RUN=1603.76s  COST=$0.4600
+2026-06-24T08:23:53  [top_individuals #28] ACC=0.3650  RUN=1532.90s  COST=$0.4880
+2026-06-24T08:23:53  [top_individuals #29] ACC=0.3930  RUN=1986.43s  COST=$0.5440
+2026-06-24T08:23:53  [top_individuals #30] ACC=0.3610  RUN=1136.23s  COST=$0.4980
+2026-06-24T08:23:53  Worst accuracy 0.2110, worst runtime 8852.77s, worst cost $9.3070
+2026-06-24T08:23:53  Ideal accuracy 0.4020, ideal runtime 728.52s, ideal cost $0.2260
+2026-06-24T08:23:53  [run_complete] fe=82  gens=20  archive=37  best_acc=0.4080  best_run=815.88s  best_cost=$0.1960
+2026-06-24T08:23:53  Logger closed.

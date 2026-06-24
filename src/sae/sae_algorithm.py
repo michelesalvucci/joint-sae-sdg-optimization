@@ -17,7 +17,7 @@ from aws.config_to_iac import config_to_cloudformation
 
 _CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
 
-_MAX_CONSECUTIVE_NO_CANDIDATES = 50
+_MAX_CONSECUTIVE_NO_CANDIDATES = 100
 _RMSE_REDUCTION = 0.15
 
 
@@ -90,7 +90,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                     and ind.runtime <= bar_T
                     and ind.cost <= bar_C
         ]
-        write_pareto_front_to_csv(filtered_pareto_front, path=Path(__file__).resolve().parent.parent.parent / "logs" / "final_results" / "lhs_pareto_front.csv")
+        # write_pareto_front_to_csv(filtered_pareto_front, path=Path(__file__).resolve().parent.parent.parent / "logs" / "final_results" / "lhs_pareto_front.csv")
 
         print(f"Initial design completed: {len(population)} configurations evaluated with "f"total cost ${cumulative_cost:.4f} and total FE {fe}.")
         chart_tracker = ChartTracker(surrogate_models, population, pareto_front, initial_fe=fe,
