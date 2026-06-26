@@ -86,7 +86,7 @@ def save_pareto_front_to_csv(pareto_front: list[Individual], output_path: Path |
 def main():
     """Main entry point: load CSV, compute Pareto front, save results."""
     # Configuration
-    input_csv = Path(__file__).resolve().parent.parent.parent / "results" / "B2" / "lhs_samples_bo_tmp.csv"
+    input_csv = Path(__file__).resolve().parent.parent.parent / "results" / "R2" / "lhs_samples.csv"
     output_dir = Path(__file__).resolve().parent.parent.parent / "logs" / "final_results"
 
     output_csv = output_dir / f"final_pareto_front_{input_csv.stem}.csv"

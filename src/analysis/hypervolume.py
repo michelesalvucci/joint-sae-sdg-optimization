@@ -17,7 +17,7 @@ def read_pareto_front(csv_path: str | Path) -> list[Individual]:
 
 
 # Ideal (best possible) values for each objective.
-IDEAL_ACCURACY = 0.4020
+IDEAL_ACCURACY = 0.422
 IDEAL_RUNTIME  = 728.52
 IDEAL_COST     = 0.2260
 

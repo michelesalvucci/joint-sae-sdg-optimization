@@ -6,6 +6,7 @@ import lhs_sampler
 from baselines.model_only import mo_lhs_sampler
 from baselines.cloud_only import co_lhs_sampler
 from baselines.cloud_only.co_saea import CloudOnlySaeAlgorithm
+from baselines.model_only.mo_saea import ModelOnlySaeAlgorithm
 
 
 def compile_args(parser_p):
@@ -64,8 +65,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.algorithm == "main":
         algorithm = SaeAlgorithm()
-    elif args.algorithm == "ablation-a1":
-        algorithm = LinearBasedSaeAlgorithm()
+    elif args.algorithm == "model-only":
+        algorithm = ModelOnlySaeAlgorithm()
     elif args.algorithm == "cloud-only":
         algorithm = CloudOnlySaeAlgorithm()
     elif args.algorithm == "lhs-sampler":

@@ -19,3 +19,4 @@ botocore
 Pandas
 seaborn
 pygmo
+plotly

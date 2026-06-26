@@ -1,0 +1,39 @@
+{
+  "execution_id": "arn:aws:states:eu-central-1:492450522567:execution:Salvucci-102307084-Stack-pipeline:8645bc3a-9584-46d2-85e8-8f7c1bbdaf8c",
+  "config_encoded": "steps50_res512_sched1_nimgs75_gvcpus16_ggpu1_evcpus32_egpu0_compute2_stype3_feasible1",
+  "generator_instance_type": "g5.4xlarge",
+  "evaluator_instance_type": "g4dn.8xlarge",
+  "storage": "EFS/Bursting",
+  "compute_units": 2,
+  "generator_instance_count": 2,
+  "trainer_instance_count": 1,
+  "dataset_size_gb": 0.101442,
+  "dataset_size_source": "efs_measured",
+  "efs_transfer": {
+    "read_gb": 0.101442,
+    "write_gb": 0.101442
+  },
+  "runtime": {
+    "wall_clock_seconds": 1438.38,
+    "generator_seconds": 768.23,
+    "evaluator_seconds": 683.32
+  },
+  "interruption_timestamps": [],
+  "s3_requests": {
+    "__get_head_count": 0,
+    "__put_count": 0,
+    "__list_count": 0
+  },
+  "costs": {
+    "__generator_compute_usd": 0.86682,
+    "__evaluator_compute_usd": 0.516286,
+    "__compute_actual_usd": 1.383106,
+    "__efs_transfer_read_usd": 0.004058,
+    "__efs_transfer_write_usd": 0.007101,
+    "__storage_usd": 0.011179,
+    "__root_ebs_usd": 0.002412,
+    "total_actual_usd": 1.396697,
+    "__total_ondemand_equivalent_usd": 1.396697
+  },
+  "note": "Storage costs are gross estimates that ignore AWS Free Tier and Savings Plans. Generator compute is billed for the window DistributeGenerationTasks \u2192 ScaleDownGeneratorASG \u00d7 generator_instance_count. Evaluator compute is billed for the window RunTrainerEvaluator \u2192 ScaleDownEvaluatorASG \u00d7 trainer_instance_count. A 90-second shutdown grace period is added to both generator and evaluator runtimes. Storage billing windows are approximated with generator_seconds + evaluator_seconds. Root EBS (gp3) is billed separately per-node over generator/evaluator active windows. S3 request costs use amplification factors calibrated from Cost Explorer: Tier-2 (GET/HEAD) = 2.10x, Tier-1 (LIST) = 1.09x per logical filesystem read; LIST requests (12.5x more expensive than GET) dominate the S3 request bill. "
+}
