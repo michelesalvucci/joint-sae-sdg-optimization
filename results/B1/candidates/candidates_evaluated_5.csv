@@ -1,0 +1,2 @@
+num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,feasible,violation_score,pred_accuracy,pred_runtime,pred_cost,accuracy,runtime,cost
+50,640,1,DDIM,50,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.38406662,1284.887565,1.096787037,0.3,1396.1,1.32

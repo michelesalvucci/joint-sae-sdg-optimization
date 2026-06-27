@@ -1,0 +1,3 @@
+num_inference_steps,resolution,scheduler,num_generated_images,generator_vcpus,generator_gpu_type,evaluator_vcpus,evaluator_gpu_type,compute_units,storage_type,accuracy,runtime,cost
+4,512,Euler,50,16,1,32,0,2,EFS bursting,0.373,866.24,0.752
+4,512,DPM,50,16,1,32,0,2,EFS bursting,0.34,816.81,1.096

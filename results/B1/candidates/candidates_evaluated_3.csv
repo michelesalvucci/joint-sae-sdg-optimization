@@ -1,4 +1,4 @@
 num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,feasible,violation_score,pred_accuracy,pred_runtime,pred_cost,accuracy,runtime,cost
-4,640,1,DDIM,100,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.376207852,1786.932169,1.683347675,,,
-25,512,1,DDIM,100,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.385085352,1721.453976,1.665769581,,,
-50,512,1,DDIM,100,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.390125352,1927.25591,1.928167104,,,
+4,640,1,DDIM,100,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.376207852,1786.932169,1.683347675,0.294,1555.43,1.329
+25,512,1,DDIM,100,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.385085352,1721.453976,1.665769581,0.319,1557.8,1.391
+50,512,1,DDIM,100,16,1,g5.4xlarge,32,0,g4dn.8xlarge,2,3,EFS bursting,TRUE,0,0.390125352,1927.25591,1.928167104,0.385,1889.41,1.713
