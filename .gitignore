@@ -20,6 +20,10 @@ src/synthetic_dataset/evaluator/input/elephant/test_images/**
 src/synthetic_dataset/evaluator/input/elephant/test_labels/**
 src/synthetic_dataset/evaluator/input/bus/test_images/**
 src/synthetic_dataset/evaluator/input/bus/test_labels/**
+src/synthetic_dataset/evaluator/input/horse/test_images/**
+src/synthetic_dataset/evaluator/input/horse/test_labels/**
+src/synthetic_dataset/evaluator/input/bicycle/test_images/**
+src/synthetic_dataset/evaluator/input/bicycle/test_labels/**
 yolov8n.pt
 src/aws/configurations/**
 output.csv

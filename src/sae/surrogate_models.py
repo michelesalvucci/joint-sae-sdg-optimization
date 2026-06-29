@@ -224,9 +224,9 @@ class SurrogateModel:
             rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
             print(f"[{label:5s}] RMSE  acc={rmse_acc:.4f}  runtime(log)={rmse_run:.4f}  cost(log)={rmse_cost:.4f}")
 
-            tau_acc,  _ = kendalltau(y_acc_a, pred_acc)
-            tau_run,  _ = kendalltau(y_run_t, pred_run)
-            tau_cost, _ = kendalltau(y_cost_t, pred_cost)
+            tau_acc,  pval_acc = kendalltau(y_acc_a, pred_acc)
+            tau_run,  pval_run = kendalltau(y_run_t, pred_run)
+            tau_cost, pval_cost = kendalltau(y_cost_t, pred_cost)
             # print(f"[{label:5s}] Kendall τ  acc={tau_acc:.4f}  runtime(log)={tau_run:.4f}  cost(log)={tau_cost:.4f}")
 
             # print(f"  {'#':>3}  {'acc_true':>10} {'acc_pred':>10}  "
@@ -237,7 +237,7 @@ class SurrogateModel:
             #             f"{y_run_t[i]:>13.4f} {pred_run[i]:>13.4f}  "
             #             f"{y_cost_t[i]:>14.4f} {pred_cost[i]:>14.4f}")
 
-            return tau_acc, tau_run, tau_cost
+            return tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost
 
         print(f"Train size: {len(X_tr)}   Test size: {len(X_te)}")
         _rmse_split(X_tr, y_acc_tr, y_run_tr, y_cost_tr, "TRAIN")

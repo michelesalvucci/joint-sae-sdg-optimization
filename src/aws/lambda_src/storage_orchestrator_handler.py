@@ -5,7 +5,7 @@ import time
 import boto3
 
 
-CATEGORIES = ["airplane", "elephant", "bus"]
+CATEGORIES = ["airplane", "bus", "horse"]
 
 ec2 = boto3.client("ec2")
 ssm = boto3.client("ssm")
@@ -286,12 +286,6 @@ def handler(event, context):
 
     evaluator_instance = evaluator_instances[0]
     evaluator_instance_id = evaluator_instance["InstanceId"]
-
-    if len(generator_instances) != 1:
-        raise RuntimeError(
-            "EBS orchestration expects exactly one generator instance; "
-            f"found {len(generator_instances)}"
-        )
 
     generator_instance = generator_instances[0]
     generator_instance_id = generator_instance["InstanceId"]
