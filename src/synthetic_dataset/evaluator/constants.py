@@ -1,1 +1,1 @@
-CATEGORIES = ["airplane", "elephant", "bus"]
+CATEGORIES = ["airplane", "bus", "horse"]

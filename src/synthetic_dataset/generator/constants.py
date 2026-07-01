@@ -3,8 +3,10 @@ from pathlib import Path
 
 PROMPT_BY_CATEGORY = {
     "airplane": "an airplane, professional aviation photography, high resolution",
-    "elephant": "an elephant, professional wildlife photography, high resolution",
-    "bus": "a bus, professional transportation photography, high resolution"
+    # "bicycle": "a bicycle, professional photography, high resolution",
+    # "elephant": "an elephant, professional wildlife photography, high resolution",
+    "bus": "a bus, professional transportation photography, high resolution",
+    "horse": "a horse, professional photography, high resolution",
 }
 
 # ── storage backend ──────────────────────────────────────────────────────────

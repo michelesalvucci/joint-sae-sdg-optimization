@@ -1,0 +1,39 @@
+{
+  "execution_id": "arn:aws:states:eu-central-1:492450522567:execution:Salvucci-102307084-Stack-pipeline:b32a3aed-38e1-4230-9b93-e95e9940cc1b",
+  "config_encoded": "steps10_res640_sched0_nimgs100_gvcpus8_ggpu1_evcpus4_egpu3_compute1_stype1_feasible1",
+  "generator_instance_type": "g5.2xlarge",
+  "evaluator_instance_type": "g6e.xlarge",
+  "storage": "EBS/Standard",
+  "compute_units": 1,
+  "generator_instance_count": 1,
+  "trainer_instance_count": 1,
+  "dataset_size_gb": 2.0,
+  "dataset_size_source": "ebs_provisioned",
+  "efs_transfer": {
+    "read_gb": 0.0,
+    "write_gb": 0.0
+  },
+  "runtime": {
+    "wall_clock_seconds": 2015.14,
+    "generator_seconds": 1351.13,
+    "evaluator_seconds": 752.28
+  },
+  "interruption_timestamps": [],
+  "s3_requests": {
+    "__get_head_count": 0,
+    "__put_count": 0,
+    "__list_count": 0
+  },
+  "costs": {
+    "__generator_compute_usd": 0.568977,
+    "__evaluator_compute_usd": 0.486269,
+    "__compute_actual_usd": 1.055245,
+    "__efs_transfer_read_usd": 0.0,
+    "__efs_transfer_write_usd": 0.0,
+    "__storage_usd": 0.000152,
+    "__root_ebs_usd": 0.002286,
+    "total_actual_usd": 1.057684,
+    "__total_ondemand_equivalent_usd": 1.057684
+  },
+  "note": "Storage costs are gross estimates that ignore AWS Free Tier and Savings Plans. Generator compute is billed for the window DistributeGenerationTasks \u2192 ScaleDownGeneratorASG \u00d7 generator_instance_count. Evaluator compute is billed for the window RunTrainerEvaluator \u2192 ScaleDownEvaluatorASG \u00d7 trainer_instance_count. A 90-second shutdown grace period is added to both generator and evaluator runtimes. Storage billing windows are approximated with generator_seconds + evaluator_seconds. Root EBS (gp3) is billed separately per-node over generator/evaluator active windows. S3 request costs use amplification factors calibrated from Cost Explorer: Tier-2 (GET/HEAD) = 2.10x, Tier-1 (LIST) = 1.09x per logical filesystem read; LIST requests (12.5x more expensive than GET) dominate the S3 request bill. "
+}

@@ -1,0 +1,52 @@
+{
+  "split_seed": 42,
+  "categories": [
+    "airplane",
+    "elephant",
+    "bus"
+  ],
+  "synthetic": {
+    "mAP50": 0.6989978454561635,
+    "mAP75": 0.6077335539987093,
+    "mAP": 0.504870435834628,
+    "precision": 0.8198451197639914,
+    "recall": 0.6906487699778951
+  },
+  "fid": {
+    "fid": 128.31406157704538,
+    "per_category": {
+      "airplane": {
+        "fid": 108.30826411778102,
+        "fid_samples": 50,
+        "real_count": 50,
+        "synthetic_count": 75
+      },
+      "elephant": {
+        "fid": 103.39725442630676,
+        "fid_samples": 50,
+        "real_count": 50,
+        "synthetic_count": 75
+      },
+      "bus": {
+        "fid": 173.23666618704831,
+        "fid_samples": 50,
+        "real_count": 50,
+        "synthetic_count": 75
+      }
+    }
+  },
+  "test": {
+    "config": {
+      "test_images_cap": 50,
+      "selected_images": 150,
+      "available_test_images": 150
+    },
+    "mAP": {
+      "mAP50": 0.5873332320118564,
+      "mAP75": 0.4193254836525286,
+      "mAP": 0.38268434462780765,
+      "precision": 0.7332121628242477,
+      "recall": 0.49555462964340813
+    }
+  }
+}

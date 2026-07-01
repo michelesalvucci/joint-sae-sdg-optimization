@@ -9,7 +9,7 @@
     },
     "GeneratorImageVersion": {
       "Type": "String",
-      "Default": "2026.06.27.3",
+      "Default": "2026.06.27.2",
       "Description": "Image tag for the generator container."
     },
     "EvaluatorImage": {
