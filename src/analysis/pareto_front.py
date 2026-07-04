@@ -28,12 +28,18 @@ def _compute_pareto_front(individuals: list[Individual]) -> list[Individual]:
 def load_individuals_from_csv(csv_path: Path | str) -> list[Individual]:
     """Load individuals from a candidates CSV file."""
     csv_path = Path(csv_path)
-    df = pd.read_csv(csv_path)
+    df = pd.read_csv(csv_path).rename(columns={"accuracy2": "accuracy", "runtime2": "runtime", "cost2": "cost"})
     individuals = []
     
     for _, row in df.iterrows():
         # Extract configuration parameters
         config_params = {k: v for k, v in row.to_dict().items() if k in KEYS}
+
+        # Map string-encoded fields to their integer indices
+        sched = config_params.get("scheduler")
+        if isinstance(sched, str):
+            config_params["scheduler"] = ConfigurationSetAWS._SCHED_STR_TO_IDX[sched]
+
         config = ConfigurationSetAWS(**config_params)
         
         # Create Individual with actual objectives
@@ -43,6 +49,7 @@ def load_individuals_from_csv(csv_path: Path | str) -> list[Individual]:
             runtime=float(row.get("runtime", 0.0)),
             cost=float(row.get("cost", 0.0))
         )
+        individual.strategy=row.get("strategy", "NSGA-II")
         individuals.append(individual)
     
     return individuals
@@ -56,6 +63,7 @@ def save_pareto_front_to_csv(pareto_front: list[Individual], output_path: Path |
     rows = []
     for ind in pareto_front:
         rows.append({
+            "strategy": ind.strategy,
             "num_inference_steps": ind.config.get_num_inference_steps(),
             "resolution": ind.config.get_resolution(),
             "scheduler": ind.config._scheduler,

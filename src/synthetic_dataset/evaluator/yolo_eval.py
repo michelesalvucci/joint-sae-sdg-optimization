@@ -42,6 +42,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List
 
+import psutil
+
 from evaluator.constants import CATEGORIES
 from torch_fidelity import calculate_metrics
 from ultralytics import YOLO
@@ -87,6 +89,7 @@ class YOLOEvaluator:
         self._fid_subset_counter = 0
 
         self._tmpdir: str | None = None
+        self._memory_snapshots: Dict[str, Dict] = {}
 
         if self.storage_type == "S3":
             bucket = os.getenv("DATA_BUCKET_NAME")
@@ -97,6 +100,7 @@ class YOLOEvaluator:
             self._data_yaml = self._prepare_ebs_dataset(mount_path, self.categories)
 
         self.model = YOLO(model_path)
+        self._snapshot_memory("model_loaded")
 
     # ── dataset preparation helpers ───────────────────────────────────────────
 
@@ -253,6 +257,20 @@ class YOLOEvaluator:
 
         return float(fid_value)
 
+    # ── memory helpers ────────────────────────────────────────────────────────
+
+    def _snapshot_memory(self, label: str) -> None:
+        """Capture a named RAM snapshot and store it in self._memory_snapshots."""
+        proc = psutil.Process()
+        vm = psutil.virtual_memory()
+        snap: Dict = {
+            "ram_process_rss_gb": round(proc.memory_info().rss / 1024 ** 3, 3),
+            "ram_system_available_gb": round(vm.available / 1024 ** 3, 3),
+            "ram_system_total_gb": round(vm.total / 1024 ** 3, 3),
+        }
+        self._memory_snapshots[label] = snap
+        print(f"Memory [{label}]: {snap}")
+
     # ── public API ────────────────────────────────────────────────────────────
     def train(self, epochs: int = 100) -> Dict:
         print(f"Starting training on synthetic data with epochs={epochs}, imgsz={_RESOLUTION}, Data YAML: {self._data_yaml}, device: {self._device}")
@@ -264,6 +282,7 @@ class YOLOEvaluator:
             device=self._device,
             workers=0,  # avoid issues with multiprocessing in constrained environments
         )
+        self._snapshot_memory("after_train")
         return results
 
     def validate(self) -> Dict:
@@ -272,6 +291,7 @@ class YOLOEvaluator:
         """
         print(f"Calculating mAP on synthetic validation data using Data YAML: {self._data_yaml}, device: {self._device}")
         results = self.model.val(data=self._data_yaml, device=self._device, workers=0)
+        self._snapshot_memory("after_validate")
         print(f"mAP calculation completed with results: {results}")
 
         return {
@@ -365,6 +385,7 @@ class YOLOEvaluator:
             device=self._device,
             workers=0,
         )
+        self._snapshot_memory("after_test")
         map_metrics = {
             "mAP50": float(result.box.map50),
             "mAP75": float(result.box.map75),
@@ -415,6 +436,7 @@ if __name__ == "__main__":
             "synthetic": map_metrics,
             "fid": fid_results,
             "test": test_evaluation,
+            "memory": evaluator._memory_snapshots,
         },
         config_encoded=evaluator.config_encoded,
     )

@@ -9,7 +9,7 @@ from sae.generation_manager import Individual
 
 
 def read_pareto_front(csv_path: str | Path) -> list[Individual]:
-    df = pd.read_csv(csv_path, usecols=["accuracy", "runtime", "cost"])
+    df = pd.read_csv(csv_path)#.rename(columns={"accuracy2": "accuracy", "runtime2": "runtime", "cost2": "cost"})
     return [
         Individual(config=None, accuracy=row.accuracy, runtime=row.runtime, cost=row.cost)
         for row in df.itertuples(index=False)
@@ -17,7 +17,7 @@ def read_pareto_front(csv_path: str | Path) -> list[Individual]:
 
 
 # Ideal (best possible) values for each objective.
-IDEAL_ACCURACY = 0.422
+IDEAL_ACCURACY = 0.467
 IDEAL_RUNTIME  = 728.52
 IDEAL_COST     = 0.2260
 
@@ -54,7 +54,7 @@ def hypervolume(pareto_front: list[Individual], reference_point: tuple[float, fl
 
 
 if __name__ == "__main__":
-    file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front.csv"
+    file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front_lhs_samples.csv"
     front = read_pareto_front(file_path)
     worst_point = (0.2110, 8852.77, 9.3070)
     hv = hypervolume(front, worst_point)

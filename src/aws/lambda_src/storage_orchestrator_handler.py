@@ -5,7 +5,7 @@ import time
 import boto3
 
 
-CATEGORIES = ["airplane", "bus", "horse"]
+CATEGORIES = ["airplane", "stop_sign", "elephant"]
 
 ec2 = boto3.client("ec2")
 ssm = boto3.client("ssm")
