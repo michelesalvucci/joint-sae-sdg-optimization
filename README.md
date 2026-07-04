@@ -1,6 +1,7 @@
 # Joint SAE-based optimization of model and cloud parameters for Diffusion-based Synthetic Dataset Generation
 
-# Core outputs
+TODO: disclaimer on difference between measured runtime and runtime reported as final value here in the tables
+
 ## 1. Preliminary sampling
 This refers to Appendix C of the thesis.
 
@@ -83,7 +84,7 @@ Nr. inference steps|Res|Scheduler|Generated images|Generator instance|Evaluator 
 4|256|DPM|100|g4dn.12xlarge|g5.xlarge|Spot|2|EFS bursting|TRUE|||||||||||
 10|256|DPM|200|g4dn.12xlarge|g5.xlarge|On-Demand|2|EBS gp3|FALSE|||||||||||
 
-## 2. AWS joint SAEA online optimization
+## 2. SAEA joint-optimization
 This refers to Section 6.3 of the thesis.
 
 ### 2.1. Initial population
@@ -186,68 +187,206 @@ Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen.
 ### 2.2. Candidates
 Candidates proposed by the surrogate models exploration and measured on the cloud provider to re-train the models. The outputs of the pipeline executions, from which the objective values are extracted, are available in `/results/R2/observations`.
 
-- Expended budget: TODO.
+- Expended budget: 19.79$.
 - Provider: AWS.
 
-TODO
+Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+0|10|512|UNIPC|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1832.07|0.504
+1|25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.408|1292.00|0.731
+1|10|512|UNIPC|100|8|0|g4dn.2xlarge|16|0|g4dn.4xlarge|1|EFS bursting|0.379|1866.22|0.645
+1|10|640|DPM|75|16|0|g4dn.4xlarge|16|3|g6e.4xlarge|1|EBS io2|0.383|1857.33|1.744
+2|10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1887.26|0.429
+2|10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.379|1561.80|0.503
+3|10|512|UNIPC|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1832.07|0.504
+3|10|256|DPM|50|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.245|815.88|0.196
+4|50|512|Euler|50|8|2|g6.2xlarge|8|1|g5.2xlarge|1|EBS io2|0.331|1484.80|1.017
+4|10|512|DPM|50|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EBS io2|0.345|1047.76|0.628
+6|10|512|Euler|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.370|1366.58|0.664
+6|10|640|Euler|75|4|1|g5.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.356|1507.56|0.488
+6|10|640|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.393|2002.85|0.448
+6|10|512|DDIM|100|4|1|g5.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.299|1433.34|0.590
+8|10|640|DPM|50|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.342|955.81|0.548
+10|10|512|DPM|50|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.338|1177.18|0.270
+12|10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.361|1542.45|0.352
+13|10|512|DPM|50|4|0|g4dn.xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.338|1167.89|0.231
+13|10|512|DPM|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1887.26|0.429
+16|10|512|Euler|100|8|1|g5.2xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.349|1415.34|0.438
+17|10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|4|EFS bursting|0.361|1230.19|0.557
+17|10|512|DPM|50|4|0|g4dn.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.338|1213.02|0.354
+17|10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.393|1429.32|0.702
+17|10|512|DPM|75|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.361|1057.37|0.594
+18|10|640|DPM|100|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.391|1606.76|0.671
+18|10|512|DPM|100|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.365|2124.14|0.698
+18|10|512|DPM|75|4|0|g4dn.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.361|1469.86|0.438
+18|10|640|DPM|75|4|0|g4dn.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.393|2062.53|0.592
+19|10|640|DPM|75|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.356|2158.21|0.570
+19|10|640|DPM|75|4|2|g6.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.365|1603.76|0.460
+19|10|640|DPM|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.393|2609.28|0.582
+19|10|640|DPM|75|8|2|g6.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.365|1532.90|0.488
+19|10|640|DPM|75|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.356|1221.99|0.685
+19|10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.393|1986.43|0.544
+19|10|512|DPM|75|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.361|1316.23|0.498
 
 ### 2.3. Pareto Set
-The following configurations and their objectives were extracted as the final Pareto set after the completion of the SAEA optimizaiton process. On this set, the Hypervolume reported in Section 6.3 of the thesis is extracted.
+The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
+
+From this set, the Hypervolume reported in Section 6.3 of the thesis is derived.
+
+Accuracy, runtime, and cost are reported as averages over three executions using different generator seeds, COCO classes, and prompts as described in Section 5.4.1.
+
+The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/R2/repeated_observations`.
 
 TODO
 
-## 3. AWS cloud-only SAEA online optimization
-Section 6.4.2
+## 3. SAEA model-only optimization
+This refers to Section 6.3.1 of the thesis.
+
+Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
+
+- Seed: 49858
+- Expended budget: 26.96$.
+- Provider: AWS.
 
 ### 3.1. Initial population
+The outputs of the pipeline executions are available in `/results/B1/initial_observations`.
+
+Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+LHS|100|640|Euler|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.341|2576.68|2.621|
+LHS|50|256|DDIM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.258|921.78|0.843|
+LHS|25|640|DPM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.362|1579.82|1.429|2,711.00
+LHS|25|640|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.309|1533.20|2.176|2,596.00
+LHS|4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.373|866.24|0.752|
+LHS|10|512|DDIM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.373|1150.45|1.007|
+LHS|10|256|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.265|863.10|0.750|
+LHS|100|256|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.260|1015.62|1.016|
+LHS|50|512|DDIM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.358|1438.38|1.397|
+LHS|4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.340|816.81|1.096|444.00
+LHS|10|640|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.364|1627.64|1.466|
+LHS|25|256|UNIPC|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.229|778.17|0.743|
+LHS|4|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.356|1503.49|1.331|
+LHS|50|256|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.243|1255.82|1.158|
+LHS|25|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.402|1990.09|1.799|
+LHS|100|256|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.260|1061.93|1.016|554
+LHS|100|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.376|2359.23|2.369|
+LHS|50|640|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.422|2431.46|2.314|1,319.00
+LHS|10|256|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.265|863.10|0.750|
+LHS|4|512|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.365|1076.57|0.923|
 
 ### 3.2. Candidates
+Candidates are proposed through surrogate-model exploration and evaluated on the cloud provider to retrain the models.  
+The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B1/candidates_observations`.
+
+- Expended budget: 16.93$.
+- Provider: AWS.
+
+Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+1|25|640|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.393|1945.81|1.813|
+1|10|256|UNIPC|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.261|835.66|0.677|
+2|100|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.376|2420.82|2.390|560.00
+3|4|640|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.294|1555.43|1.329|
+3|25|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.319|1557.80|1.391|
+3|50|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.385|1889.41|1.713|190.00
+4|50|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.340|1762.74|1.699|
+5|50|640|DDIM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.300|1396.10|1.320|
+6|50|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.410|2430.52|2.322|
+7|50|640|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.401|2413.39|2.275|
 
 ### 3.3. Pareto Set
+The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-## 4. AWS model-only SAEA online optimization
-Section 6.4.1
+From this set, the Hypervolume reported in Section 6.3 of the thesis is derived.
+
+Accuracy, runtime, and cost are reported as averages over three executions using different generator seeds, COCO classes, and prompts as described in Section 5.4.1.
+
+The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B1/repeated_observations`.
+
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.352|867.357|0.773|0.373|866.240|0.752|0.393|918.080|0.806|0.290|817.750|0.761|||
+4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.333|912.143|0.868|0.340|816.810|1.096|0.378|812.630|0.756|0.282|1106.990|0.753|||243
+
+
+
+## 4. SAEA cloud-only optimization
+This refers to Section 6.3.2 of the thesis.
+
+Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
+
+- Seed: 50204
+- Expended budget: 59.68$.
+- Provider: AWS.
 
 ### 4.1. Initial population
+The outputs of the pipeline executions are available in `/results/B1/initial_observations`.
+
+Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+LHS|25|512|Euler|100|32|3|g6e.8xlarge|4|3|g6e.xlarge|1|EBS gp3|0.305|1239.69|2.394|563.00
+LHS|25|512|Euler|100|8|0|g4dn.2xlarge|32|3|g6e.8xlarge|3|EFS bursting|0.378|1554.75|1.791|
+LHS|25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|4|S3 Standard|0.326|3785.28|3.667|1,156.00
+LHS|25|512|Euler|100|8|3|g6e.2xlarge|32|3|g6e.8xlarge|1|EBS gp3|0.305|1246.55|1.552|2,238.00
+LHS|25|512|Euler|100|16|3|g6e.4xlarge|16|2|g6.4xlarge|4|S3 Standard|0.351|3907.38|3.166|
+LHS|25|512|Euler|100|4|0|g4dn.xlarge|8|1|g5.2xlarge|1|S3 Standard|0.381|5027.63|1.801|
+LHS|25|512|Euler|100|32|2|g6.8xlarge|8|3|g6e.2xlarge|1|S3 Standard|0.359|4103.57|3.260|
+LHS|25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.408|1342.56|0.727|
+LHS|25|512|Euler|100|16|0|g4dn.4xlarge|16|1|g5.4xlarge|3|S3 Standard|0.381|3955.74|3.284|559.00
+LHS|25|512|Euler|100|16|1|g5.4xlarge|4|2|g6.xlarge|4|EFS bursting|0.408|1182.85|1.234|424.00
+LHS|25|512|Euler|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.361|2044.12|0.834|
+LHS|25|512|Euler|100|8|2|g6.2xlarge|16|2|g6.4xlarge|1|EBS io2|0.362|1713.65|1.201|
+LHS|25|512|Euler|100|16|0|g4dn.4xlarge|4|0|g4dn.xlarge|2|EFS bursting|0.361|2040.32|1.136|
+LHS|25|512|Euler|100|8|3|g6e.2xlarge|4|3|g6e.xlarge|1|S3 Standard|0.305|3686.27|2.636|
+LHS|25|512|Euler|100|4|1|g5.xlarge|16|1|g5.4xlarge|3|EFS bursting|0.342|1507.70|1.058|
+LHS|25|512|Euler|100|4|2|g6.xlarge|4|3|g6e.xlarge|2|EFS bursting|0.359|1483.56|0.898|
+LHS|25|512|Euler|100|16|1|g5.4xlarge|4|3|g6e.xlarge|2|S3 Standard|0.382|3571.47|2.777|
+LHS|25|512|Euler|100|4|1|g5.xlarge|8|2|g6.2xlarge|1|S3 Standard|0.408|3988.87|1.515|
+LHS|25|512|Euler|100|4|0|g4dn.xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.378|2573.17|1.031|
+LHS|25|512|Euler|100|8|1|g5.2xlarge|32|0|g4dn.8xlarge|1|S3 Standard|0.326|4161.64|3.001|
+LHS|25|512|Euler|100|16|2|g6.4xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.356|1933.57|0.897|
+LHS|25|512|Euler|100|16|0|g4dn.4xlarge|4|2|g6.xlarge|2|EFS bursting|0.375|1755.02|1.121|
+LHS|25|512|Euler|100|8|1|g5.2xlarge|32|3|g6e.8xlarge|4|S3 Standard|0.382|3451.01|5.704|
+LHS|25|512|Euler|100|16|1|g5.4xlarge|32|2|g6.8xlarge|2|EFS bursting|0.408|1390.18|1.188|619.00
+LHS|25|512|Euler|100|16|3|g6e.4xlarge|8|2|g6.2xlarge|4|S3 Standard|0.351|3790.55|2.749|
+LHS|25|512|Euler|100|16|2|g6.4xlarge|8|1|g5.2xlarge|4|S3 Standard|0.320|3802.17|2.345|180.00
+LHS|25|512|Euler|100|4|3|g6e.xlarge|16|3|g6e.4xlarge|2|EFS bursting|0.305|1206.10|1.342|
+LHS|25|512|Euler|100|32|1|g5.8xlarge|4|2|g6.xlarge|1|EFS bursting|0.408|1652.08|1.026|299.00
+LHS|25|512|Euler|100|8|2|g6.2xlarge|4|0|g4dn.xlarge|1|EFS bursting|0.356|2027.33|0.557|
+LHS|25|512|Euler|100|4|2|g6.xlarge|32|0|g4dn.8xlarge|2|S3 Standard|0.326|3921.49|3.786|
 
 ### 4.2. Candidates
+Candidates are proposed through surrogate-model exploration and evaluated on the cloud provider to retrain the models.  
+The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B2/candidates_observations`.
+
+- Expended budget: 3.12$.
+- Provider: AWS.
+
+Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+1|25|512|Euler|100|4|1|g5.xlarge|8|2|g6.2xlarge|4|EFS bursting|0.408|1289.17|1.035|
+4|25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.408|1196.03|1.001|
+5|25|512|Euler|100|8|1|g5.2xlarge|4|1|g5.xlarge|4|EFS bursting|0.342|1220.39|1.080|
 
 ### 4.3. Pareto Set
+The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-## 5. AWS joint SAEA offline optimization - Repeat 1
+From this set, the Hypervolume reported in Section 6.3 of the thesis is derived.
 
-### 5.1. Pareto Set (AWS-validated)
+Accuracy, runtime, and cost are reported as averages over three executions using different generator seeds, COCO classes, and prompts as described in Section 5.4.1.
 
-## 6. AWS joint SAEA offline optimization - Repeat 2
+The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B2/repeated_observations`.
 
-### 6.1. Pareto Set (AWS-validated)
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+25|512|Euler|100|8|1||4|2||2|EFS bursting|0.378|1342.557|0.740|0.408|1342.560|0.727|0.413|1303.010|0.743|0.312|1382.100|0.749|||
+25|512|Euler|100|16|1||4|2||4|EFS bursting|0.378|1310.413|1.284|0.408|1182.850|1.234|0.413|1319.090|1.310|0.312|1429.300|1.308||434|
+25|512|Euler|100|8|2||4|0||1|EFS bursting|0.394|1998.657|0.553|0.356|2027.330|0.557|0.467|2020.490|0.557|0.360|1948.150|0.546|||
+25|512|Euler|100|8|1||4|2||4|EFS bursting|0.378|1172.073|1.026|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
-## 7. AWS cloud-only SAEA offline optimization
+## 5. Practitioner baseline
+The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1.
 
-### 7.1. Pareto Set (AWS-validated)
-
-## 8. AWS cloud-only Bayesian offline optimization
-
-### 8.1. Pareto Set (AWS-validated)
-
-## 9. Azure joint SAEA online optimization
-
-### 9.1. Initial population
-
-### 9.2. Candidates
-
-### 9.3. Pareto set
-
-## 3. Azure cloud-only SAEA online optimization
-### 3.1. Initial population
-
-### 3.2. Candidates
-
-### 3.3. Pareto Set
-
-## 4. Azure model-only SAEA online optimization
-### 4.1. Initial population
-
-### 4.2. Candidates
-
-### 4.3. Pareto Set
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+25|512|Euler|100|16|1||32|0||2|EFS bursting|0.357|1504.022|1.381|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359

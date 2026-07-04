@@ -9,7 +9,7 @@ annFile = Path(__file__).parent / 'annotations' / 'instances_train2017.json'
 coco = COCO(annFile)
 
 # --- CONFIGURAZIONE ---
-CLASS_NAME = 'bus'
+CLASS_NAME = 'stop sign'
 START_INDEX = 100 # 100 offset, since first 100 images are used by the generator
 NUM_IMAGES = 50 # The next 50 images (maximum usable by the evaluator) for the detector evaluator
 # ----------------------
