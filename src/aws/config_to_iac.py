@@ -167,12 +167,12 @@ if __name__ == "__main__":
     # Example: generate template for a sample configuration
     sample = ConfigurationSetAWS(
         num_inference_steps=10,
-        resolution=512,
+        resolution=640,
         scheduler=2,
-        num_generated_images=100,
-        generator_vcpus=4,
-        generator_gpu_type=3,
-        evaluator_vcpus=16,
+        num_generated_images=75,
+        generator_vcpus=8,
+        generator_gpu_type=0,
+        evaluator_vcpus=8,
         evaluator_gpu_type=0,
         compute_units=1,
         storage_type=1

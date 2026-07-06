@@ -16,7 +16,7 @@ from entity.configuration_set_aws import ConfigurationSetAWS
 def load_pareto_front_from_csv(csv_path: Path | str) -> pd.DataFrame:
     """Load Pareto front from CSV file."""
     csv_path = Path(csv_path)
-    df = pd.read_csv(csv_path)
+    df = pd.read_csv(csv_path).rename(columns={"accuracy1": "accuracy", "runtime1": "runtime", "cost1": "cost"})
     return df
 
 

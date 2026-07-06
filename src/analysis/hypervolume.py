@@ -54,7 +54,7 @@ def hypervolume(pareto_front: list[Individual], reference_point: tuple[float, fl
 
 
 if __name__ == "__main__":
-    file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front_lhs_samples.csv"
+    file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front.csv"
     front = read_pareto_front(file_path)
     worst_point = (0.2110, 8852.77, 9.3070)
     hv = hypervolume(front, worst_point)
