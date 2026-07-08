@@ -1,4 +1,4 @@
-# Joint SAE-based optimization of model and cloud parameters for Diffusion-based Synthetic Dataset Generation
+# SAE-based optimization of model and cloud parameters for Diffusion-based Synthetic Dataset Generation
 
 All reported data can be verified in the JSON evaluation and runtime metric files located in the indicated folders. These files serve as evidence of the execution, as they are generated directly by the pipeline utility functions responsible for tracking the optimization objectives. Differences may be observed in the reported runtime values because delays caused by the temporary unavailability of on-demand instances (reported in the corresponding table columns, e.g., Instance Waiting Time) have been subtracted. This adjustment prevents infrastructure-related delays from biasing the results and the Random Forest model's ability to learn meaningful relationships between compute instances and the optimization objectives. These delays are discussed in Section 4.3.5 of the thesis.
 

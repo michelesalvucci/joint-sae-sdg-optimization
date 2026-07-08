@@ -63,17 +63,27 @@ def analyse(ps1_path: Path | str, ps2_path: Path | str) -> None:
           f"{'accuracy':>10} {'runtime':>10} {'cost':>10}")
     print("-" * 80)
 
+    n_dom_all = 0
+    n_dom_at_least_1 = 0
     for idx, candidate in enumerate(ps2):
         dom_all = dominates_all(candidate, ps1)
         dom_count = count_dominated_in_ps1(candidate, ps1)
+        if dom_all:
+            n_dom_all += 1
+        if dom_count > 0:
+            n_dom_at_least_1 += 1
         print(
             f"{idx:<6} {str(dom_all):<20} {dom_count:<20} "
             f"{candidate.accuracy:>10.4f} {candidate.runtime:>10.4f} {candidate.cost:>10.4f}"
         )
 
+    print("-" * 80)
+    print(f"PS2 candidates that dominate ALL of PS1:     {n_dom_all}/{len(ps2)}")
+    print(f"PS2 candidates that dominate at least 1 PS1: {n_dom_at_least_1}/{len(ps2)}")
+
 
 if __name__ == "__main__":
-    baseline_path = file_path = Path(__file__).parent.parent.parent / "results" / "R2" / "final_pareto_front.csv"
-    joint_path = file_path = Path(__file__).parent.parent.parent / "results" / "B2" / "final_pareto_front_b2.csv"
+    baseline_path = file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front_pb.csv"
+    joint_path = file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front_lhs_samples.csv"
 
     analyse(baseline_path, joint_path)
