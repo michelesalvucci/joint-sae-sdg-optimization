@@ -270,12 +270,12 @@ This refers to Section 6.3.1 of the thesis.
 
 Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
 
+### 3.1. Initial population
+The outputs of the pipeline executions are available in `/results/B1/initial_observations`.
+
 - Seed: 49858
 - Expended budget: 26.96$.
 - Provider: AWS.
-
-### 3.1. Initial population
-The outputs of the pipeline executions are available in `/results/B1/initial_observations`.
 
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -334,19 +334,17 @@ The outputs of the pipeline executions, from which objective values are extracte
 4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.352|867.357|0.773|0.373|866.240|0.752|0.393|918.080|0.806|0.290|817.750|0.761|||
 4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.333|912.143|0.868|0.340|816.810|1.096|0.378|812.630|0.756|0.282|1106.990|0.753|||243
 
-
-
 ## 4. SAEA cloud-only optimization
 This refers to Section 6.3.2 of the thesis.
 
 Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
 
+### 4.1. Initial population
+The outputs of the pipeline executions are available in `/results/B2/initial_observations`.
+
 - Seed: 50204
 - Expended budget: 59.68$.
 - Provider: AWS.
-
-### 4.1. Initial population
-The outputs of the pipeline executions are available in `/results/B1/initial_observations`.
 
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -412,6 +410,8 @@ The outputs of the pipeline executions, from which objective values are extracte
 
 ## 5. Practitioner baseline
 The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1.
+
+The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
 |Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
