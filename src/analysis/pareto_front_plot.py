@@ -193,7 +193,7 @@ def plot_pareto_front_2d_projections(
 def main():
     """Main entry point: load Pareto front and generate plots."""
     # Configuration
-    pareto_front_csv = Path(__file__).resolve().parent.parent.parent / "results" / "R2" / "final_pareto_front.csv"
+    pareto_front_csv = Path(__file__).resolve().parent.parent.parent / "logs" / "final_results" / "final_pareto_front_r2.csv"
     output_dir = Path(__file__).resolve().parent.parent.parent / "data"
     
     # Check if file exists

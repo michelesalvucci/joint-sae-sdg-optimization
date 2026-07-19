@@ -35,4 +35,5 @@ results/R2_old/**
 results/practitioner_baseline_aws/efs-based/adjusted-midpoint-repeat-1
 results/practitioner_baseline_aws/efs-based/adjusted-midpoint-repeat-2
 results/practitioner_baseline_aws/efs-based/adjusted-midpoint-repeat-3
+results/practitioner_baseline_aws/s3-based/**
 results/B1/initial_observations_fixed/**
