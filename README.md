@@ -237,33 +237,33 @@ Accuracy, runtime, and cost are reported as averages over three executions using
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/R2/repeated_observations`.
 
-|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-10|640|UNIPC|75|8|2|g6.2xlarge|16|1|g5.4xlarge|4|EFS bursting|0.361|1177.390|0.998|0.395|1228.350|1.001|0.377|1176.440|1.005|0.312|1127.380|0.988|||
-10|512|DDIM|50|4|3|g6e.xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.292|796.527|1.301|0.321|798.460|1.300|0.339|793.180|1.299|0.217|797.940|1.303|||
-10|640|DPM|75|16|3|g6e.4xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.358|1063.497|1.203|0.360|1048.650|1.187|0.424|1070.290|1.211|0.291|1071.550|1.212|||
-50|512|Euler|50|16|2|g6.4xlarge|32|2|g6.8xlarge|4|EFS bursting|0.336|899.033|1.209|0.331|912.010|1.233|0.381|905.970|1.223|0.296|879.120|1.171||426|428
-4|512|UNIPC|50|4|1|g5.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.318|942.050|0.388|0.343|957.120|0.401|0.354|986.890|0.390|0.258|882.140|0.374|||
-25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.378|1316.017|0.732|0.408|1292.000|0.731|0.413|1353.910|0.731|0.312|1302.140|0.733|||
-10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.380|1877.723|0.423|0.379|1887.260|0.429|0.439|1918.710|0.424|0.322|1827.200|0.415|||
-10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.380|1617.003|0.504|0.379|1561.800|0.503|0.439|1664.990|0.508|0.322|1624.220|0.502|||
-10|512|DPM|50|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EBS io2|0.344|1051.520|0.630|0.345|1047.760|0.628|0.378|1060.580|0.635|0.309|1046.220|0.627|||
-10|512|Euler|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.380|1453.823|0.687|0.370|1366.580|0.664|0.417|1660.880|0.724|0.352|1334.010|0.672||214|122
-10|640|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.348|2058.340|0.456|0.393|2002.850|0.448|0.336|2119.810|0.461|0.315|2052.360|0.458|||
-10|640|DPM|50|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.329|968.650|0.555|0.342|955.810|0.548|0.351|964.930|0.552|0.295|985.210|0.565|||
-10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.350|1516.490|0.347|0.361|1542.450|0.352|0.398|1520.850|0.347|0.291|1486.170|0.341|||
-10|512|DPM|50|4|0|g4dn.xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.338|1187.747|0.231|0.338|1167.890|0.231|0.378|1265.100|0.238|0.298|1130.250|0.224|||
-10|512|DPM|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.364|1846.903|0.421|0.379|1887.260|0.429|0.404|1857.230|0.425|0.310|1796.220|0.409|||
-10|512|Euler|100|8|1|g5.2xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.361|1418.990|0.439|0.349|1415.340|0.438|0.418|1417.940|0.439|0.317|1423.690|0.440|||
-10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.348|1419.693|0.709|0.393|1429.320|0.702|0.336|1411.270|0.718|0.315|1418.490|0.707||99|
-10|512|DPM|75|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.368|1161.793|0.598|0.361|1057.370|0.594|0.424|1054.970|0.594|0.320|1373.040|0.605|||
-10|640|DPM|100|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.377|1597.000|0.669|0.391|1606.760|0.671|0.424|1570.790|0.661|0.317|1613.450|0.674|||
-10|512|DPM|100|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.365|1308.130|0.700|0.365|1284.140|0.698|0.429|1348.180|0.700|0.300|1292.070|0.703|||
-10|512|DPM|75|4|0|g4dn.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.350|1526.437|0.451|0.361|1469.860|0.438|0.398|1593.260|0.463|0.291|1516.190|0.452|||
-10|640|DPM|75|4|2|g6.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.350|1614.483|0.463|0.365|1603.760|0.460|0.397|1619.740|0.464|0.289|1619.950|0.464|||
-10|640|DPM|75|8|2|g6.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.350|1570.953|0.492|0.365|1532.900|0.488|0.397|1547.250|0.491|0.289|1632.710|0.498|||
-10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.348|1982.760|0.543|0.393|1986.430|0.544|0.336|1970.080|0.540|0.315|1991.770|0.546|||
-10|512|DPM|75|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.368|1119.233|0.499|0.361|1136.230|0.498|0.424|1137.690|0.498|0.320|1083.780|0.501|||
+10|640|UNIPC|75|8|2|g6.2xlarge|16|1|g5.4xlarge|4|EFS bursting|0.361 ± 0.044|1177.39 ± 50.492|0.998 ± 0.009|0.395|1228.350|1.001|0.377|1176.440|1.005|0.312|1127.380|0.988|||
+10|512|DDIM|50|4|3|g6e.xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.292 ± 0.066|796.527 ± 2.91|1.301 ± 0.002|0.321|798.460|1.300|0.339|793.180|1.299|0.217|797.940|1.303|||
+10|640|DPM|75|16|3|g6e.4xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.358 ± 0.066|1063.497 ± 12.873|1.203 ± 0.014|0.360|1048.650|1.187|0.424|1070.290|1.211|0.291|1071.550|1.212|||
+50|512|Euler|50|16|2|g6.4xlarge|32|2|g6.8xlarge|4|EFS bursting|0.336 ± 0.043|899.033 ± 17.508|1.209 ± 0.033|0.331|912.010|1.233|0.381|905.970|1.223|0.296|879.120|1.171||426|428
+4|512|UNIPC|50|4|1|g5.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.318 ± 0.053|942.05 ± 53.977|0.388 ± 0.014|0.343|957.120|0.401|0.354|986.890|0.390|0.258|882.140|0.374|||
+25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.378 ± 0.057|1316.017 ± 33.206|0.732 ± 0.001|0.408|1292.000|0.731|0.413|1353.910|0.731|0.312|1302.140|0.733|||
+10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.38 ± 0.059|1877.723 ± 46.494|0.423 ± 0.007|0.379|1887.260|0.429|0.439|1918.710|0.424|0.322|1827.200|0.415|||
+10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.38 ± 0.059|1617.003 ± 51.972|0.504 ± 0.003|0.379|1561.800|0.503|0.439|1664.990|0.508|0.322|1624.220|0.502|||
+10|512|DPM|50|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EBS io2|0.344 ± 0.034|1051.52 ± 7.884|0.63 ± 0.004|0.345|1047.760|0.628|0.378|1060.580|0.635|0.309|1046.220|0.627|||
+10|512|Euler|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.38 ± 0.034|1453.823 ± 180.054|0.687 ± 0.033|0.370|1366.580|0.664|0.417|1660.880|0.724|0.352|1334.010|0.672||214|122
+10|640|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.348 ± 0.04|2058.34 ± 58.709|0.456 ± 0.007|0.393|2002.850|0.448|0.336|2119.810|0.461|0.315|2052.360|0.458|||
+10|640|DPM|50|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.329 ± 0.03|968.65 ± 15.049|0.555 ± 0.009|0.342|955.810|0.548|0.351|964.930|0.552|0.295|985.210|0.565|||
+10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.35 ± 0.054|1516.49 ± 28.392|0.347 ± 0.006|0.361|1542.450|0.352|0.398|1520.850|0.347|0.291|1486.170|0.341|||
+10|512|DPM|50|4|0|g4dn.xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.338 ± 0.04|1187.747 ± 69.583|0.231 ± 0.007|0.338|1167.890|0.231|0.378|1265.100|0.238|0.298|1130.250|0.224|||
+10|512|DPM|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.364 ± 0.049|1846.903 ± 46.39|0.421 ± 0.011|0.379|1887.260|0.429|0.404|1857.230|0.425|0.310|1796.220|0.409|||
+10|512|Euler|100|8|1|g5.2xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.361 ± 0.052|1418.99 ± 4.273|0.439 ± 0.001|0.349|1415.340|0.438|0.418|1417.940|0.439|0.317|1423.690|0.440|||
+10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.348 ± 0.04|1419.693 ± 9.085|0.709 ± 0.008|0.393|1429.320|0.702|0.336|1411.270|0.718|0.315|1418.490|0.707||99|
+10|512|DPM|75|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.368 ± 0.052|1161.793 ± 182.949|0.598 ± 0.006|0.361|1057.370|0.594|0.424|1054.970|0.594|0.320|1373.040|0.605|||
+10|640|DPM|100|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.377 ± 0.055|1597 ± 22.944|0.669 ± 0.007|0.391|1606.760|0.671|0.424|1570.790|0.661|0.317|1613.450|0.674|||
+10|512|DPM|100|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.365 ± 0.065|1308.13 ± 34.91|0.7 ± 0.002|0.365|1284.140|0.698|0.429|1348.180|0.700|0.300|1292.070|0.703|||
+10|512|DPM|75|4|0|g4dn.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.35 ± 0.054|1526.437 ± 62.335|0.451 ± 0.013|0.361|1469.860|0.438|0.398|1593.260|0.463|0.291|1516.190|0.452|||
+10|640|DPM|75|4|2|g6.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.35 ± 0.055|1614.483 ± 9.287|0.463 ± 0.002|0.365|1603.760|0.460|0.397|1619.740|0.464|0.289|1619.950|0.464|||
+10|640|DPM|75|8|2|g6.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.35 ± 0.055|1570.953 ± 53.962|0.492 ± 0.005|0.365|1532.900|0.488|0.397|1547.250|0.491|0.289|1632.710|0.498|||
+10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.348 ± 0.04|1982.76 ± 11.301|0.543 ± 0.003|0.393|1986.430|0.544|0.336|1970.080|0.540|0.315|1991.770|0.546|||
+10|512|DPM|75|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.368 ± 0.052|1119.233 ± 30.712|0.499 ± 0.002|0.361|1136.230|0.498|0.424|1137.690|0.498|0.320|1083.780|0.501|||
 
 ## 3. SAEA model-only optimization
 This refers to Section 6.3.1 of the thesis.
@@ -329,10 +329,10 @@ Accuracy, runtime, and cost are reported as averages over three executions using
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B1/repeated_observations`.
 
-|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.352|867.357|0.773|0.373|866.240|0.752|0.393|918.080|0.806|0.290|817.750|0.761|||
-4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.333|912.143|0.868|0.340|816.810|1.096|0.378|812.630|0.756|0.282|1106.990|0.753|||243
+4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.352 ± 0.055|867.357 ± 50.174|0.773 ± 0.029|0.373|866.240|0.752|0.393|918.080|0.806|0.290|817.750|0.761|||
+4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.333 ± 0.048|912.143 ± 168.755|0.868 ± 0.197|0.340|816.810|1.096|0.378|812.630|0.756|0.282|1106.990|0.753|||243
 
 ## 4. SAEA cloud-only optimization
 This refers to Section 6.3.2 of the thesis.
@@ -401,18 +401,18 @@ Accuracy, runtime, and cost are reported as averages over three executions using
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B2/repeated_observations`.
 
-|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.378|1342.557|0.740|0.408|1342.560|0.727|0.413|1303.010|0.743|0.312|1382.100|0.749|||
-25|512|Euler|100|16|1|g5.4xlarge|4|2|g6.xlarge|4|EFS bursting|0.378|1310.413|1.284|0.408|1182.850|1.234|0.413|1319.090|1.310|0.312|1429.300|1.308||434|
-25|512|Euler|100|8|2|g6.2xlarge|4|0|g4dn.xlarge|1|EFS bursting|0.394|1998.657|0.553|0.356|2027.330|0.557|0.467|2020.490|0.557|0.360|1948.150|0.546|||
-25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378|1172.073|1.026|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
+25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.378 ± 0.057|1342.557 ± 39.545|0.74 ± 0.011|0.408|1342.560|0.727|0.413|1303.010|0.743|0.312|1382.100|0.749|||
+25|512|Euler|100|16|1|g5.4xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1310.413 ± 123.454|1.284 ± 0.043|0.408|1182.850|1.234|0.413|1319.090|1.310|0.312|1429.300|1.308||434|
+25|512|Euler|100|8|2|g6.2xlarge|4|0|g4dn.xlarge|1|EFS bursting|0.394 ± 0.063|1998.657 ± 43.874|0.553 ± 0.006|0.356|2027.330|0.557|0.467|2020.490|0.557|0.360|1948.150|0.546|||
+25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
 The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
-|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Avg. accuracy|Avg. Runtime|Avg. Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-25|512|Euler|100|16|1||32|0||2|EFS bursting|0.357|1504.022|1.381|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359
+25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.357 ± 0.039|1504.022 ± 52.252|1.381 ± 0.022|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359
