@@ -1,0 +1,19 @@
+strategy,num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,feasible,violation_score,accuracy,runtime,cost
+joint,10,512,1,DDIM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.292,796.527,1.301
+joint,10,640,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.358,1063.497,1.203
+joint,4,512,3,UNIPC,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.318,942.05,0.388
+joint,25,512,0,Euler,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.378,1316.017,0.732
+joint,10,512,3,UNIPC,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.38,1877.723,0.423
+joint,10,512,3,UNIPC,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.38,1617.003,0.504
+joint,10,512,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.344,1051.52,0.63
+joint,10,512,0,Euler,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.38,1453.823,0.687
+joint,10,640,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.329,968.65,0.555
+joint,10,512,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.35,1516.49,0.347
+joint,10,512,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.338,1187.747,0.231
+joint,10,512,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.364,1846.903,0.421
+joint,10,512,0,Euler,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.361,1418.99,0.439
+joint,10,640,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.377,1597.0,0.669
+joint,10,512,2,DPM,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.368,1119.233,0.499
+model_only,4,512,0,Euler,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.352,867.357,0.773
+cloud_only,25,512,0,Euler,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.394,1998.657,0.553
+cloud_only,25,512,0,Euler,100,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,0,S3 Standard,True,0.0,0.378,1172.073,1.026

@@ -253,7 +253,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
-            offline: bool = False
+            offline: bool = True
 
             if offline == False:
                 chart_tracker.plot_all()
@@ -480,7 +480,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                 storage_type=candidate.config._storage_type
             )
 
-            template = config_to_cloudformation(sample, generator_seed=56280, evaluator_seed=42)
+            template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)
             config_encoded = sample.encode()
             output_dir = Path(__file__).parent.parent.parent / "configurations" / "aws" / f"pipeline_template_{config_encoded}"
             output_dir.mkdir(parents=True, exist_ok=True)

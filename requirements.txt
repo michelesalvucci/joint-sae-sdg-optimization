@@ -18,5 +18,5 @@ Pillow
 botocore
 Pandas
 seaborn
-pygmo
 plotly
+pymoo
