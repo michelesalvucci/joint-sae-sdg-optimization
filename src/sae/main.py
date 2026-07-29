@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from sae_algorithm import SaeAlgorithm
-from ablation_studies.a1_linear_model.linear_model_sae_algorithm import LinearBasedSaeAlgorithm
 import lhs_sampler
 from baselines.model_only import mo_lhs_sampler
 from baselines.cloud_only import co_lhs_sampler

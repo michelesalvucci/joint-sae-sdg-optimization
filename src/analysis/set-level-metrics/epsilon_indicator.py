@@ -11,7 +11,7 @@ normalized_reference_front = normalize_front(reference_front)
 
 # Joint-optimization Pareto front
 joint_front = load_front(
-    RESULTS_PATH / "R2" / "final_pareto_front.csv"
+    RESULTS_PATH / "R2_95" / "final_pareto_front.csv"
 )
 normalized_joint_front = normalize_front(joint_front)
 

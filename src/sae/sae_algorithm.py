@@ -253,7 +253,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
-            offline: bool = True
+            offline: bool = False
 
             if offline == False:
                 chart_tracker.plot_all()

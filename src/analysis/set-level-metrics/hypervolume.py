@@ -15,7 +15,7 @@ from common import normalize_front, load_front, RESULTS_PATH
 
 # Joint-optimization Pareto front
 joint_front = load_front(
-    RESULTS_PATH / "R2" / "final_pareto_front.csv"
+    RESULTS_PATH / "R2_95" / "final_pareto_front.csv"
 )
 normalized_joint_front = normalize_front(joint_front)
 print("Normalized Joint Front:", normalized_joint_front)
