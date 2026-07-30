@@ -13,7 +13,6 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
     for individual in candidates:
         config = individual.config
         feasible = config.compute_feasibility()
-        accuracy, runtime, cost = None, None, None
 
         rows.append({
             "num_inference_steps": config.get_num_inference_steps(),

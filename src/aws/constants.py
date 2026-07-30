@@ -7,13 +7,7 @@ AZ_SUBNETS = [
     ("C", "eu-central-1c", "10.0.3.0/24"),
 ]
 
-# AZ_SUBNETS = [
-#     ("A", "us-east-1a", "10.0.1.0/24"),
-#     ("B", "us-east-1b", "10.0.2.0/24"),
-#     ("C", "us-east-1c", "10.0.3.0/24"),
-# ]
-
-ROOT_VOLUME_SIZE=30
+ROOT_VOLUME_SIZE = 30
 
 # Account-agnostic repo+version – account and region are resolved at deploy time via AWS::AccountId / AWS::Region
 GENERATOR_IMAGE_REPO: str = "salvucci-102307084-synthetic-dataset-generator"

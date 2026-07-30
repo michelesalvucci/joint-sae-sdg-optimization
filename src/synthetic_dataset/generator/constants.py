@@ -10,12 +10,6 @@ PROMPT_BY_CATEGORY = {
 }
 
 # ── storage backend ──────────────────────────────────────────────────────────
-# STORAGE_TYPE     : "S3" | "EBS" | "EFS" (default: "EBS")
-# DATA_BUCKET_NAME : S3 bucket name            (used when STORAGE_TYPE=S3)
-# DATA_BUCKET_STORAGE_CLASS : S3 storage class applied on writes
-# DATA_MOUNT_PATH  : EBS/EFS mount root (used when STORAGE_TYPE is not S3)
-# GENERATOR_INPUT_DIR : local directory embedded in the generator image
-#                       containing category/images and category/labels
 STORAGE_TYPE = os.getenv("STORAGE_TYPE", "EBS")
 DATA_BUCKET_NAME = os.getenv("DATA_BUCKET_NAME", "")
 DATA_BUCKET_STORAGE_CLASS = os.getenv("DATA_BUCKET_STORAGE_CLASS", "STANDARD")

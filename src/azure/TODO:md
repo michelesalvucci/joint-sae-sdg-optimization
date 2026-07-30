@@ -1,9 +1,0 @@
-"""
-What should I check:
-- how to read from Azure Container Registry (ACR)
-- corresponding instances
-- measurament of runtime
-- measurament of cost (could be useful a similar approach to the one used in AWS)
-- saving of the metrics
-- local device as alternative, is detach-attach impossible?
-"""

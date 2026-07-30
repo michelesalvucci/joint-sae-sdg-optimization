@@ -69,11 +69,6 @@ class ConfigurationSetAWS(ConfigurationSet):
         "g": 64
     }
 
-    # _VCPU_CONTRAINTS = {
-    #     "On-Demand": {"g": 768, "p": 768},
-    #     "Spot":      {"g": 64, "p": 768},
-    # }
-
     _STORAGE_TYPE_STR_TO_IDX: dict[str, int] = {
         "S3 Standard":  0,   # Object Storage (S3)
         "EBS gp3": 1,   # Block Storage  (EBS)

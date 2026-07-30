@@ -10,8 +10,8 @@ from generation_manager import Individual
 K = 100   # k: number of CARTs, as in Gu et al. (2022, p. 2706)
 # Splitting tolerance factors (min_impurity_decrease = T_* * σ²), as in Gu et al (2022, p. 2706)
 T_ACC = 1e-4
-T_RUN = 1e-4 # Runtime tends to have higher variance (even in log1p space), so using the same T for both targets can underfit the runtime forest.
-T_COST = 2.5e-5#2.5e-5
+T_RUN = 1e-4
+T_COST = 2.5e-5
 
 
 class SurrogateModel:
@@ -227,16 +227,6 @@ class SurrogateModel:
             tau_acc,  pval_acc = kendalltau(y_acc_a, pred_acc)
             tau_run,  pval_run = kendalltau(y_run_t, pred_run)
             tau_cost, pval_cost = kendalltau(y_cost_t, pred_cost)
-            # print(f"[{label:5s}] Kendall τ  acc={tau_acc:.4f}  runtime(log)={tau_run:.4f}  cost(log)={tau_cost:.4f}")
-
-            # print(f"  {'#':>3}  {'acc_true':>10} {'acc_pred':>10}  "
-            #         f"{'run_true(log)':>13} {'run_pred(log)':>13}  "
-            #         f"{'cost_true(log)':>14} {'cost_pred(log)':>14}")
-            # for i in range(len(y_acc_a)):
-            #     print(f"  {i:>3}  {y_acc_a[i]:>10.4f} {pred_acc[i]:>10.4f}  "
-            #             f"{y_run_t[i]:>13.4f} {pred_run[i]:>13.4f}  "
-            #             f"{y_cost_t[i]:>14.4f} {pred_cost[i]:>14.4f}")
-
             return tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost
 
         print(f"Train size: {len(X_tr)}   Test size: {len(X_te)}")
