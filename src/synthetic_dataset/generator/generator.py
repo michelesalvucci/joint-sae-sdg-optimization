@@ -2,16 +2,16 @@
 All hyper-parameters and sharding settings are read from environment variables
 injected by the ECS task definition / container override:
 
-  NUM_INFERENCE_STEPS            – diffusion steps (int)
-  RESOLUTION                     – square output resolution in pixels (int)
-  SCHEDULER                      – one of Euler | DDIM | DPM | UNIPC
-  TOTAL_IMAGES                   – total images to produce across all replicas (int)
-  TOTAL_TASKS                    – number of parallel task replicas (int)
-  TASK_INDEX                     – 0-based index of this replica (int)
-  BASE_SEED                      – base seed for reproducible diffusion noise (int, default: 42)
-  COMPUTE_UNITS                  – GPU/compute units available to this task (int)
-  STORAGE_TYPE                   – "S3" | "EBS" | "EFS"  (default: EBS)
-  CONFIG_ENCODED                 – encoded config string written by the generator (for output path)
+  NUM_INFERENCE_STEPS            - diffusion steps (int)
+  RESOLUTION                     - square output resolution in pixels (int)
+  SCHEDULER                      - one of Euler | DDIM | DPM | UNIPC
+  TOTAL_IMAGES                   - total images to produce across all replicas (int)
+  TOTAL_TASKS                    - number of parallel task replicas (int)
+  TASK_INDEX                     - 0-based index of this replica (int)
+  BASE_SEED                      - base seed for reproducible diffusion noise (int, default: 42)
+  COMPUTE_UNITS                  - GPU/compute units available to this task (int)
+  STORAGE_TYPE                   - "S3" | "EBS" | "EFS"  (default: EBS)
+  CONFIG_ENCODED                 - encoded config string written by the generator (for output path)
 
 Sharding: each replica generates ⌊TOTAL_IMAGES/TOTAL_TASKS⌋ images (the first
 *remainder* replicas take one extra image), and writes them at a global index
