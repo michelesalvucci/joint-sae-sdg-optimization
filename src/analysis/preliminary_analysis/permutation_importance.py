@@ -220,6 +220,11 @@ def _plot_importance_by_resolution(
 
 
 if __name__ == "__main__":
+    """
+    python src/analysis/permutation_importance.py
+    python src/analysis/permutation_importance.py --csv data/lhs_samples.csv
+    python src/analysis/permutation_importance.py --csv data/lhs_samples.csv --seed 0
+    """
     parser = argparse.ArgumentParser(description="Permutation importance for the SAE surrogate.")
     parser.add_argument("--csv", type=Path,
                         default=Path(__file__).resolve().parent.parent.parent / "data" / "lhs_samples-tmp.csv",
@@ -227,10 +232,3 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     main(args.csv, args.seed)
-
-
-"""
-python src/analysis/permutation_importance.py
-python src/analysis/permutation_importance.py --csv data/lhs_samples.csv
-python src/analysis/permutation_importance.py --csv data/lhs_samples.csv --seed 0
-"""
