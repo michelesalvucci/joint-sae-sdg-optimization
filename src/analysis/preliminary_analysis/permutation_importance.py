@@ -227,7 +227,7 @@ if __name__ == "__main__":
     """
     parser = argparse.ArgumentParser(description="Permutation importance for the SAE surrogate.")
     parser.add_argument("--csv", type=Path,
-                        default=Path(__file__).resolve().parent.parent.parent / "data" / "lhs_samples-tmp.csv",
+                        default=Path(__file__).resolve().parent.parent.parent / "results" / "R1" / "lhs_samples.csv",
                         metavar="CSV")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

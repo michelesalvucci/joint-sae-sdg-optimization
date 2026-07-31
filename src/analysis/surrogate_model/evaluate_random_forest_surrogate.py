@@ -12,5 +12,5 @@ if __name__ == "__main__":
         model_class=SurrogateModel,
         model_label="surrogate model",
         seed_label="RF Seed",
-        n_runs=82
+        n_runs=45
     )

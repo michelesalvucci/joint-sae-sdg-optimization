@@ -15,9 +15,6 @@ from .constants import PRACTITIONER_DEFAULTS
 # Use AWS defaults for Model-Only baseline
 _MO_DEFAULTS = PRACTITIONER_DEFAULTS["AWS"]
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
-from mock_oracle.real_run import real_run_median
-
 
 class ModelOnlyLhsSampler[T: ConfigurationSet]:
 

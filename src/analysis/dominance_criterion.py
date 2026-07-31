@@ -83,7 +83,7 @@ def analyse(ps1_path: Path | str, ps2_path: Path | str) -> None:
 
 
 if __name__ == "__main__":
-    baseline_path = file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front_pb.csv"
-    joint_path = file_path = Path(__file__).parent.parent.parent / "logs" / "final_results" / "final_pareto_front_lhs_samples.csv"
+    baseline_path = file_path = Path(__file__).parent.parent.parent / "results" / "B2" / "final_pareto_front_b2.csv"
+    joint_path = file_path = Path(__file__).parent.parent.parent / "results" / "R2" / "final_pareto_front.csv"
 
     analyse(baseline_path, joint_path)

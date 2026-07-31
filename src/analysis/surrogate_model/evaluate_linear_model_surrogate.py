@@ -12,5 +12,5 @@ if __name__ == "__main__":
         model_class=LinearModelSurrogate,
         model_label="linear model",
         seed_label="Seed",
-        n_runs=82
+        n_runs=45
     )

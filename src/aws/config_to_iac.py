@@ -166,16 +166,16 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
 if __name__ == "__main__":
     # Example: generate template for a sample configuration
     sample = ConfigurationSetAWS(
-        num_inference_steps=50,
-        resolution=512,
+        num_inference_steps=10,
+        resolution=256,
         scheduler=2,
         num_generated_images=75,
         generator_vcpus=4,
         generator_gpu_type=0,
         evaluator_vcpus=4,
         evaluator_gpu_type=0,
-        compute_units=4,
-        storage_type=3
+        compute_units=1,
+        storage_type=1
     )
 
     template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)

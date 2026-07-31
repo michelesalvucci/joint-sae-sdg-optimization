@@ -1,0 +1,42 @@
+{
+  "execution_id": "arn:aws:states:eu-central-1:492450522567:execution:Salvucci-102307084-Stack-pipeline:8bf0ccbb-f615-4ee3-9164-2a5baf1d1035",
+  "config_encoded": "steps25_res512_sched3_nimgs1000_ginst0_einst2_pricing0_compute4_stype0_feasible1",
+  "generator_instance_type": "g4dn.xlarge",
+  "evaluator_instance_type": "g5.xlarge",
+  "pricing_strategy": "On-Demand",
+  "storage": "S3/Standard",
+  "compute_units": 4,
+  "generator_instance_count": 4,
+  "trainer_instance_count": 1,
+  "dataset_size_gb": 0.387581,
+  "dataset_size_source": "s3_measured",
+  "efs_transfer": {
+    "read_gb": 0.0,
+    "write_gb": 0.0
+  },
+  "runtime": {
+    "wall_clock_seconds": 12273.67,
+    "generator_seconds": 1787.43,
+    "evaluator_seconds": 10542.06
+  },
+  "spot_retries": 0,
+  "evaluator_spot_retries": 0,
+  "interruption_timestamps": [],
+  "s3_requests": {
+    "__get_head_count": 422940,
+    "__put_count": 2000,
+    "__list_count": 219526
+  },
+  "costs": {
+    "__generator_compute_usd": 1.306807,
+    "__evaluator_compute_usd": 3.683864,
+    "__compute_actual_usd": 4.990671,
+    "__efs_transfer_read_usd": 0.0,
+    "__efs_transfer_write_usd": 0.0,
+    "__storage_usd": 1.276851,
+    "__root_ebs_usd": 0.019227,
+    "total_actual_usd": 6.286748,
+    "__total_ondemand_equivalent_usd": 6.286748
+  },
+  "note": "Storage costs are gross estimates that ignore AWS Free Tier and Savings Plans. Generator compute is billed for the window DistributeGenerationTasks \u2192 ScaleDownGeneratorASG \u00d7 generator_instance_count. Evaluator compute is billed for the window RunTrainerEvaluator \u2192 ScaleDownEvaluatorASG \u00d7 trainer_instance_count. A 90-second shutdown grace period is added to both generator and evaluator runtimes. Storage billing windows are approximated with generator_seconds + evaluator_seconds. Root EBS (gp3) is billed separately per-node over generator/evaluator active windows. S3 request costs use amplification factors calibrated from Cost Explorer: Tier-2 (GET/HEAD) = 2.10x, Tier-1 (LIST) = 1.09x per logical filesystem read; LIST requests (12.5x more expensive than GET) dominate the S3 request bill. Spot rate = On-Demand \u00d7 0.72."
+}
