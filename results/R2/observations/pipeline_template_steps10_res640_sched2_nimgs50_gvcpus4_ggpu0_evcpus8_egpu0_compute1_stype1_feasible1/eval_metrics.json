@@ -1,0 +1,74 @@
+{
+  "split_seed": 42,
+  "categories": [
+    "airplane",
+    "bus",
+    "elephant"
+  ],
+  "synthetic": {
+    "mAP50": 0.6900885018728554,
+    "mAP75": 0.5031482823974881,
+    "mAP": 0.4591070526688734,
+    "precision": 0.7635635767124417,
+    "recall": 0.6681503545040249
+  },
+  "fid": {
+    "fid": 125.61622361351816,
+    "per_category": {
+      "airplane": {
+        "fid": 113.72297653785526,
+        "fid_samples": 50,
+        "real_count": 50,
+        "synthetic_count": 50
+      },
+      "bus": {
+        "fid": 167.98881117242308,
+        "fid_samples": 50,
+        "real_count": 50,
+        "synthetic_count": 50
+      },
+      "elephant": {
+        "fid": 95.13688313027615,
+        "fid_samples": 50,
+        "real_count": 50,
+        "synthetic_count": 50
+      }
+    }
+  },
+  "test": {
+    "config": {
+      "test_images_cap": 50,
+      "selected_images": 150,
+      "available_test_images": 150
+    },
+    "mAP": {
+      "mAP50": 0.5071680199269396,
+      "mAP75": 0.2808648984135245,
+      "mAP": 0.2958203670196564,
+      "precision": 0.7235489685714226,
+      "recall": 0.42288740402692054
+    }
+  },
+  "memory": {
+    "model_loaded": {
+      "ram_process_rss_gb": 0.425,
+      "ram_system_available_gb": 29.702,
+      "ram_system_total_gb": 30.983
+    },
+    "after_train": {
+      "ram_process_rss_gb": 2.513,
+      "ram_system_available_gb": 27.606,
+      "ram_system_total_gb": 30.983
+    },
+    "after_validate": {
+      "ram_process_rss_gb": 2.691,
+      "ram_system_available_gb": 27.433,
+      "ram_system_total_gb": 30.983
+    },
+    "after_test": {
+      "ram_process_rss_gb": 2.968,
+      "ram_system_available_gb": 27.173,
+      "ram_system_total_gb": 30.983
+    }
+  }
+}
