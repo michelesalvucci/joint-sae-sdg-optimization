@@ -186,7 +186,7 @@ class SurrogateModel:
             float(num_generated_images_idx),
         ]
 
-    def init_design_check_overfitting(self, individuals: list[Individual], test_random_state=234123, test_size=0.2) -> None:
+    def check_ranking_correlation(self, individuals: list[Individual], test_random_state=234123, test_size=0.2) -> None:
         """Train on 80 % of individuals, score on the held-out 20 % to check overfitting."""
         from sklearn.model_selection import train_test_split
 
@@ -207,7 +207,7 @@ class SurrogateModel:
         self._y_cost        = y_cost_tr
         self._fit()
 
-        def _rmse_split(X, y_acc, y_run, y_cost, label: str) -> tuple[float, float, float]:
+        def _rmse_split(X, y_acc, y_run, y_cost) -> tuple[float, float, float]:
             from scipy.stats import kendalltau
             X_arr     = np.array(X)
             y_acc_a   = np.array(y_acc)
@@ -219,16 +219,11 @@ class SurrogateModel:
             X_cost    = np.column_stack([X_arr, pred_run])
             pred_cost = self._rf_cost.predict(X_cost)
 
-            rmse_acc  = float(np.sqrt(np.mean((pred_acc  - y_acc_a)  ** 2)))
-            rmse_run  = float(np.sqrt(np.mean((pred_run  - y_run_t)  ** 2)))
-            rmse_cost = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
-            print(f"[{label:5s}] RMSE  acc={rmse_acc:.4f}  runtime(log)={rmse_run:.4f}  cost(log)={rmse_cost:.4f}")
-
             tau_acc,  pval_acc = kendalltau(y_acc_a, pred_acc)
             tau_run,  pval_run = kendalltau(y_run_t, pred_run)
             tau_cost, pval_cost = kendalltau(y_cost_t, pred_cost)
             return tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost
 
         print(f"Train size: {len(X_tr)}   Test size: {len(X_te)}")
-        _rmse_split(X_tr, y_acc_tr, y_run_tr, y_cost_tr, "TRAIN")
-        return _rmse_split(X_te, y_acc_te, y_run_te, y_cost_te, "TEST ")
+        _rmse_split(X_tr, y_acc_tr, y_run_tr, y_cost_tr)
+        return _rmse_split(X_te, y_acc_te, y_run_te, y_cost_te)

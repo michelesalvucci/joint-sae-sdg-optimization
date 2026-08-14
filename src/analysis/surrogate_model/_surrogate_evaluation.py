@@ -24,7 +24,7 @@ def _load_population() -> list[Individual]:
     return population
 
 
-def evaluate_surrogate(model_class: Callable, model_label: str, seed_label: str, n_runs: int = 82, seed: int = 1987484) -> None:
+def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str, seed_label: str, n_runs: int = 82, seed: int = 1987484) -> None:
     random.seed(seed)
     population = _load_population()
     feasible = list(filter(lambda ind: ind.config.compute_feasibility(), population))
@@ -39,7 +39,7 @@ def evaluate_surrogate(model_class: Callable, model_label: str, seed_label: str,
         split_seed = random.randint(0, 2**32 - 1)
         surrogate_model = model_class(random_state=model_seed)
 
-        tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost = surrogate_model.init_design_check_overfitting(
+        tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost = surrogate_model.check_ranking_correlation(
             feasible,
             test_random_state=split_seed,
             test_size=0.20,
