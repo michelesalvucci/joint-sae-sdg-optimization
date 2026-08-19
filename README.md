@@ -286,32 +286,32 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 25 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/R2/repeated_observations`.
 
-|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)|Instance waiting time (1)|Instance waiting time (2)|Instance waiting time (3)|Cost Explorer est. ($)
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 10|512|DDIM|50|4|3|g6e.xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.292 ± 0.066|796.527 ± 2.91|1.301 ± 0.002|0.321|798.460|1.300|0.339|793.180|1.299|0.217|797.940|1.303|||
 10|640|DPM|75|16|3|g6e.4xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.358 ± 0.066|1063.497 ± 12.873|1.203 ± 0.014|0.360|1048.650|1.187|0.424|1070.290|1.211|0.291|1071.550|1.212|||
 4|512|UNIPC|50|4|1|g5.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.318 ± 0.053|942.05 ± 53.977|0.388 ± 0.014|0.343|957.120|0.401|0.354|986.890|0.390|0.258|882.140|0.374|||
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.378 ± 0.057|1316.017 ± 33.206|0.732 ± 0.001|0.408|1292.000|0.731|0.413|1353.910|0.731|0.312|1302.140|0.733|||
-10|512|DPM|50|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EBS io2|0.344 ± 0.034|1051.52 ± 7.884|0.63 ± 0.004|0.345|1047.760|0.628|0.378|1060.580|0.635|0.309|1046.220|0.627|||
+10|512|DPM|50|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EBS io2|0.344 ± 0.034|1051.52 ± 7.884|0.63 ± 0.004|0.345|1047.760|0.628|0.378|1060.580|0.635|0.309|1046.220|0.627||||0.513
 10|640|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.348 ± 0.04|2058.34 ± 58.709|0.456 ± 0.007|0.393|2002.850|0.448|0.336|2119.810|0.461|0.315|2052.360|0.458|||
-10|640|DPM|50|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.329 ± 0.03|968.65 ± 15.049|0.555 ± 0.009|0.342|955.810|0.548|0.351|964.930|0.552|0.295|985.210|0.565|||
+10|640|DPM|50|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.329 ± 0.03|968.65 ± 15.049|0.555 ± 0.009|0.342|955.810|0.548|0.351|964.930|0.552|0.295|985.210|0.565||||0.547
 10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.35 ± 0.054|1516.49 ± 28.392|0.347 ± 0.006|0.361|1542.450|0.352|0.398|1520.850|0.347|0.291|1486.170|0.341|||
 10|512|DPM|50|4|0|g4dn.xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.338 ± 0.04|1187.747 ± 69.583|0.231 ± 0.007|0.338|1167.890|0.231|0.378|1265.100|0.238|0.298|1130.250|0.224|||
-10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.348 ± 0.04|1419.693 ± 9.085|0.709 ± 0.008|0.393|1429.320|0.702|0.336|1411.270|0.718|0.315|1418.490|0.707||99|
+10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.348 ± 0.04|1419.693 ± 9.085|0.709 ± 0.008|0.393|1429.320|0.702|0.336|1411.270|0.718|0.315|1418.490|0.707||99||0.713
 10|512|DPM|75|4|3|g6e.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.368 ± 0.052|1161.793 ± 182.949|0.598 ± 0.006|0.361|1057.370|0.594|0.424|1054.970|0.594|0.320|1373.040|0.605|||
-10|640|DPM|100|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.377 ± 0.055|1597 ± 22.944|0.669 ± 0.007|0.391|1606.760|0.671|0.424|1570.790|0.661|0.317|1613.450|0.674|||
+10|640|DPM|100|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.377 ± 0.055|1597 ± 22.944|0.669 ± 0.007|0.391|1606.760|0.671|0.424|1570.790|0.661|0.317|1613.450|0.674||||0.666
 10|640|DPM|75|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.348 ± 0.04|1982.76 ± 11.301|0.543 ± 0.003|0.393|1986.430|0.544|0.336|1970.080|0.540|0.315|1991.770|0.546|||
-10|512|DPM|75|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.368 ± 0.052|1119.233 ± 30.712|0.499 ± 0.002|0.361|1136.230|0.498|0.424|1137.690|0.498|0.320|1083.780|0.501|||
-10|512|DPM|75|8|2|g6.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.362 ± 0.046|1199.287 ± 14.02|0.388 ± 0.004|0.386|1215.34|0.393|0.392|1189.45|0.385|0.309|1193.070|0.387|||
+10|512|DPM|75|4|3|g6e.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.368 ± 0.052|1119.233 ± 30.712|0.499 ± 0.002|0.361|1136.230|0.498|0.424|1137.690|0.498|0.320|1083.780|0.501||||0.503
+10|512|DPM|75|8|2|g6.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.362 ± 0.046|1199.287 ± 14.02|0.388 ± 0.004|0.386|1215.34|0.393|0.392|1189.45|0.385|0.309|1193.070|0.387||||0.383
 10|512|DPM|75|8|2|g6.2xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.328 ± 0.062|911.003 ± 2.431|1.095 ± 0.003|0.338|909.57|1.094|0.383|913.810|1.099|0.261|909.630|1.092|||
 10|512|Euler|100|8|1|g5.2xlarge|4|3|g6e.xlarge|4|EFS bursting|0.391 ± 0.052|1108.157 ± 30.725|1.115 ± 0.043|0.401|1094.93|1.076|0.438|1086.260|1.160|0.335|1143.280|1.109|||
-10|512|DPM|75|8|2|g6.2xlarge|8|3|g6e.2xlarge|4|EFS bursting|0.328 ± 0.062|959.743 ± 12.434|0.982 ± 0.019|0.338|949.67|0.997|0.383|973.640|0.990|0.261|955.920|0.960|||
-10|512|Euler|75|16|2|g6.4xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.355 ± 0.048|931.85 ± 30.002|1.263 ± 0.056|0.378|900.19|1.228|0.387|935.500|1.327|0.301|959.860|1.233||424|655
-10|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.386 ± 0.047|1103.083 ± 11.427|0.875 ± 0.033|0.399|1115.62|0.86|0.426|1100.380|0.852|0.334|1093.250|0.912|||
+10|512|DPM|75|8|2|g6.2xlarge|8|3|g6e.2xlarge|4|EFS bursting|0.328 ± 0.062|959.743 ± 12.434|0.982 ± 0.019|0.338|949.67|0.997|0.383|973.640|0.990|0.261|955.920|0.960||||0.960
+10|512|Euler|75|16|2|g6.4xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.355 ± 0.048|931.85 ± 30.002|1.263 ± 0.056|0.378|900.19|1.228|0.387|935.500|1.327|0.301|959.860|1.233||424|655|1.280
+10|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.386 ± 0.047|1103.083 ± 11.427|0.875 ± 0.033|0.399|1115.62|0.86|0.426|1100.380|0.852|0.334|1093.250|0.912||||0.943
 
 
 ## 3. SAEA model-only optimization
@@ -372,7 +372,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 25 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B1/repeated_observations`.
 
@@ -442,7 +442,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 25 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B2/repeated_observations`.
 
@@ -454,7 +454,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
-The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1. The class-specific prompts are reported in Table 25 of Appendix E.2.
+The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 

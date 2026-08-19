@@ -34,8 +34,8 @@ def run_cost_sensitivity_analysis(csv_path: str = CSV_PATH) -> None:
     tau, pvalue_k = kendalltau(y_true, y_pred)
 
     print(f"MAPE:               {mape:.2f} %")
-    print(f"Spearman rank corr: {rho:.4f}  (p={pvalue_s:.4f})")
-    print(f"Kendall rank corr:  {tau:.4f}  (p={pvalue_k:.4f})")
+    print(f"Spearman rank corr: {rho:.4f}  (p={pvalue_s})")
+    print(f"Kendall rank corr:  {tau:.4f}  (p={pvalue_k})")
 
 
 if __name__ == "__main__":

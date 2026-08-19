@@ -137,7 +137,7 @@ All three algorithms (`main`, `model-only`, `cloud-only`) share the same `start`
 ### Joint (main) algorithm
 
 ```bash
-python3 src/sae/main.py main start --lhs-file results/R2/lhs_samples.csv --fe 82 --provider AWS \
+python3 src/sae/main.py main start --lhs-file results/R2/lhs_samples.csv --fe 95 --provider AWS \
     --crossover-seed 60417 \
     --mutation-seed 11558 \
     --ranking-seed 64717 \
@@ -152,7 +152,7 @@ python3 src/sae/main.py main start --lhs-file results/R2/lhs_samples.csv --fe 82
 ### Model-only baseline
 
 ```bash
-python3 src/sae/main.py model-only start --lhs-file results/B1/lhs_samples_mo.csv --fe 82 --provider AWS \
+python3 src/sae/main.py model-only start --lhs-file results/B1/lhs_samples_mo.csv --fe 95 --provider AWS \
     --crossover-seed 40054 \
     --mutation-seed 51794 \
     --ranking-seed 35839 \
@@ -167,7 +167,7 @@ python3 src/sae/main.py model-only start --lhs-file results/B1/lhs_samples_mo.cs
 ### Cloud-only baseline
 
 ```bash
-python3 src/sae/main.py cloud-only start --lhs-file results/B2/lhs_samples_bo.csv --fe 82 --provider AWS \
+python3 src/sae/main.py cloud-only start --lhs-file results/B2/lhs_samples_bo.csv --fe 95 --provider AWS \
     --crossover-seed 22196 \
     --mutation-seed 43762 \
     --ranking-seed 40867 \
