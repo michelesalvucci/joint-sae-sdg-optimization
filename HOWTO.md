@@ -191,7 +191,7 @@ Long-running optimizations require real (cloud) measurements between generations
 | `--candidates` | Path to the CSV file with the real-world evaluation results for the pending candidates (required) |
 | `--provider` | Cloud provider, `AWS` or `AZURE` (required) |
 
-Checkpoints are stored under `results/<run>/checkpoints/checkpoint_fe<FE>_gen<GEN>.pkl`, and the candidates to evaluate under `results/<run>/candidates/candidates_evaluated_<GEN>.csv`.
+Checkpoints are stored under `logs/checkpoints/checkpoint_fe<FE>_gen<GEN>.pkl` (and may be moved to `results/<run>/checkpoints/`), and the candidates to evaluate under `logs/candidates/candidates_evaluated_<GEN>.csv` (and may be moved to `results/<run>/candidates/`).
 
 ### Joint (main) algorithm
 
@@ -228,7 +228,7 @@ flowchart TD
     C --> D["main / model-only / cloud-only resume"]
     D --> E{"FE budget reached?"}
     E -- No --> C
-    E -- Yes --> F["Final Pareto front (e.g. results/final_results/final_pareto_front.csv)"]
+    E -- Yes --> F["Final Pareto front (e.g. logs/final_results/final_pareto_front.csv)"]
 ```
 
 1. Run the appropriate `*-lhs-sampler` command to produce the initial population CSV.

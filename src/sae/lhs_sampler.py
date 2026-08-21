@@ -11,8 +11,6 @@ import sys
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
-# from entity.configuration_set_azure import ConfigurationSetAzure
-
 
 
 class LhsSampler[T: ConfigurationSet]:
