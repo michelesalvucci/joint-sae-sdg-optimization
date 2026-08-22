@@ -267,7 +267,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                 self.__generate_aws_templates(measurable_candidates)
                 return
             else:
-                #input(f"Checkpoint saved at {checkpoint_file}. Candidates for real evaluation saved at {candidates_file}. Press Enter to resume with these files...")
                 self.resume(checkpoint_file, candidates_file)
         else:
             chart_tracker.record_metrics(fe, surrogate_models, population, archive, pareto_front, batch_cost=0.0, candidates=[], P_0=self.state["P_0"], FE=self.state["FE"])
