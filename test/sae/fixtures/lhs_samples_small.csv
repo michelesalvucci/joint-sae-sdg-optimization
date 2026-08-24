@@ -1,0 +1,4 @@
+num_inference_steps,resolution,scheduler,num_generated_images,generator_vcpus,generator_gpu_type,evaluator_vcpus,evaluator_gpu_type,compute_units,storage_type,accuracy,runtime,cost,feasible
+4,256,0,50,4,0,4,0,1,0,0.35,200,1.0,True
+10,512,1,75,4,0,4,0,1,0,0.32,250,1.1,True
+50,640,2,100,32,3,32,3,4,1,0.50,100,3.0,False

@@ -4,8 +4,8 @@ from typing import override
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from sae_algorithm import SaeAlgorithm
-from co_generation import CloudOnlyGeneration
-from co_surrogate_models import CloudOnlyRandomForestSurrogate
+from baselines.cloud_only.co_generation import CloudOnlyGeneration
+from baselines.cloud_only.co_surrogate_models import CloudOnlyRandomForestSurrogate
 
 
 class CloudOnlySaeAlgorithm(SaeAlgorithm[CloudOnlyGeneration, CloudOnlyRandomForestSurrogate]):
