@@ -1,7 +1,5 @@
-import json
 import pickle
 from pathlib import Path
-import numpy as np
 import pandas as pd
 
 import sys
@@ -11,10 +9,10 @@ from generation_manager import GenerationManager, Individual
 from monitoring.file_manager import write_candidates_to_csv, write_pareto_front_to_csv
 from parameters import CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
 from surrogate_models import SurrogateModel
+from cloud_provider.cloud_provider_factory import CloudProviderFactory
+from cloud_provider.cloud_provider import CloudProvider
 sys.path.append(str(Path(__file__).resolve().parent))
-from entity.configuration_set import KEYS, ConfigurationSet
-from entity.configuration_set_aws import ConfigurationSetAWS
-from aws.config_to_iac import config_to_cloudformation
+from entity.configuration_set import ConfigurationSet
 
 
 class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
@@ -22,6 +20,107 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
     def __init__(self, state: dict = {}) -> None:
         self.state = state
 
+    def __model_management(self, run_logger: RunLogger, population: list[Individual], surrogate_model: U, pareto_front: list[Individual]) -> list[Individual]:
+        """
+            Algorithm 3 - Gu et al. 2022, p. 2706.
+            Return promising individuals to be real evaluated (expensive evaluation) based on the current surrogate error estimation.
+
+            population (T)
+        """
+
+        # Clone population
+        Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost, accuracy_violation=ind.accuracy_violation, cost_violation=ind.cost_violation, runtime_violation=ind.runtime_violation) for ind in population]
+
+        # Algorithm 3 - 1: Set Tn empty
+        T_n = [] # individuals to be real evaluated (expensive evaluation)
+
+        # Algorithm 3 - 3: Estimate error of m RF models, denoting as E.
+        accuracy_rmse, runtime_rmse, cost_rmse, runtime_rmse_orig, cost_rmse_orig = surrogate_model.get_rmse()
+        run_logger.log_surrogate_accuracy(accuracy_rmse, runtime_rmse, cost_rmse, runtime_rmse_orig, cost_rmse_orig)
+
+        # Algorithm 3 - 4: Modify T based on E, denoting as TE.
+        T_E = []
+        for individual in Q:
+            if any(individual.config.encode() == p.config.encode() for p in pareto_front):
+                continue
+            if individual.accuracy is None or individual.runtime is None or individual.cost is None:
+                continue
+            individual.accuracy = individual.accuracy - (accuracy_rmse * RMSE_REDUCTION)
+            individual.runtime = individual.runtime + (runtime_rmse_orig * RMSE_REDUCTION)
+            individual.cost = individual.cost + (cost_rmse_orig * RMSE_REDUCTION)
+
+            T_E.append(individual)
+
+        # 5: for i=1: NP do
+        # 6: if TEi dominates TRn then
+        for i in T_E:
+            dominates = True
+            for j in pareto_front:
+                if i != j and GenerationManager.assess_pareto_dominance(j, i):
+                    dominates = False
+                    break
+            if dominates and i not in T_n:
+                T_n.append(i)
+
+        return T_n
+    
+    def __update_pareto_front(self, pareto_front: list[Individual], candidates: list[Individual]) -> list[Individual]:
+        """
+         Remove dominated solutions
+        """
+        combined = pareto_front + candidates
+        new_pareto_front = []
+        for i in combined:
+            dominates = True
+            for j in combined:
+                if i != j and GenerationManager.assess_pareto_dominance(j, i):
+                    dominates = False
+                    break
+            if dominates:
+                new_pareto_front.append(i)
+        return new_pareto_front
+
+    def __offspring_surrogate_evaluation(self, offspring: list[Individual], surrogate_models: U) -> list[Individual]:
+        """
+        Algorithm 1 - 10: CM=EvaluateRF(Models, CM);
+        """
+        rf_evaluated_offspring = []
+
+        for candidate in offspring:
+            """
+                Important point, RF should try to predict unfeasible as well (Gu et al., 2022)
+                in order to learn the boundary between feasible and unfeasible and not distort the learning with death penalties, 
+                but we will not consider for selection candidates that are predicted as unfeasible.
+            """
+            _p_acc = surrogate_models.predict_accuracy(candidate.config)
+            _p_run = surrogate_models.predict_runtime(candidate.config)
+            _p_cost = surrogate_models.predict_cost(candidate.config)
+            candidate.accuracy = _p_acc
+            candidate.runtime = _p_run
+            candidate.cost = _p_cost
+            rf_evaluated_offspring.append(candidate)
+
+        return rf_evaluated_offspring
+
+    def __handle_duplicate_candidates(self, candidates: list[Individual], archive: list[Individual]) -> list[Individual]:
+        # Delete clones within the set of candidates
+        unique_candidates = []
+        seen_configs = set()
+        for candidate in candidates:
+            config_encoding = candidate.config.encode()
+            if config_encoding not in seen_configs:
+                unique_candidates.append(candidate)
+                seen_configs.add(config_encoding)
+        candidates = unique_candidates
+
+        # Check whether candidates are already in the archive
+        archived_config_encodings = {individual.config.encode() for individual in archive}
+        candidates = [
+            candidate for candidate in candidates
+            if candidate.config.encode() not in archived_config_encodings
+        ]
+        return candidates
+    
     def _save_checkpoint(self) -> Path:
         CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
         path = CHECKPOINT_DIR / f"checkpoint_fe{self.state['fe']}_gen{self.state['generation']}.pkl"
@@ -33,6 +132,39 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         with open(path, "rb") as f:
             self.state = pickle.load(f)
 
+    def _terminate(self):
+        print("FE budget exhausted. Final archive:")
+        chart_tracker: ChartTracker = self.state["chart_tracker"]
+        run_logger: RunLogger = self.state["run_logger"]
+        archive: list[Individual] = self.state["archive"]
+        fe: int = self.state["fe"]
+        surrogate_models: SurrogateModel = self.state["surrogate"]
+
+        chart_tracker.plot_all()
+        chart_tracker.plot_top_distributions(self.state["pareto_front"])
+
+        # Final log and cleanup
+        run_logger.log_space_coverage(
+            fe=fe,
+            total_combinations=ConfigurationSet.total_combinations(),
+            surrogate_evals=surrogate_models.surrogate_eval_count,
+        )
+
+        # Log the best 30 candidates by accuracy / runtime / cost
+        run_logger.log_top_individuals(self.state["pareto_front"])
+        run_logger.log_reference_point(self.state)
+        run_logger.log_run_complete(fe, archive)
+        run_logger.close()
+
+        # Write the pareto front to a CSV file
+        filtered_pareto_front = [
+            ind for ind in self.state["pareto_front"]
+            if ind.accuracy >= self.state["bar_A"] 
+            and ind.runtime <= self.state["bar_T"]
+            and ind.cost <= self.state["bar_C"]
+        ]
+        write_pareto_front_to_csv(filtered_pareto_front)
+
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
               parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_A: float = 0.37, bar_C: float = 1.5, bar_T: float = 3600):
         """
@@ -42,6 +174,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         run_logger = RunLogger()
         generation_manager = self.generation_manager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                              parent_sampler_seed=parent_sampler_seed)
+        cloud_provider: CloudProvider = CloudProviderFactory.get_cloud_provider(provider)
         cumulative_cost = 0.0
 
         # Algorithm 1 - 1: Set fe=0
@@ -60,7 +193,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 6: POP=InitializePOPs(P)
         population: list[Individual] = []
         for _, row in lhs_samples.iterrows():
-            config: ConfigurationSet = self.__resume_configuration_set(row, provider=provider)
+            config: ConfigurationSet = cloud_provider.resume_configuration_set(row)
             ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
             if config.compute_feasibility():
                 population.append(ind)
@@ -99,6 +232,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "surrogate": surrogate_models,
             "run_logger": run_logger,
             "chart_tracker": chart_tracker,
+            "cloud_provider": cloud_provider,
             "generation": 0,
             "generation_manager": generation_manager,
             "pareto_front": pareto_front,
@@ -113,7 +247,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 8:While fe < FE
         self.iteration()
 
-    def resume(self, checkpoint_file: Path, candidates_evaluation_file: Path, provider: str = "AWS"):
+    def resume(self, checkpoint_file: Path, candidates_evaluation_file: Path):
         self._load_checkpoint(checkpoint_file)
         fe = self.state["fe"]
         population = self.state["population"]
@@ -122,6 +256,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         surrogate_models: U = self.state["surrogate"]
         run_logger: RunLogger = self.state["run_logger"]
         chart_tracker: ChartTracker = self.state["chart_tracker"]
+        cloud_provider: CloudProvider = self.state["cloud_provider"]
         generation_counter = self.state["generation"]
 
         raw_real_evaluated_candidates = pd.read_csv(candidates_evaluation_file)
@@ -131,7 +266,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         real_evaluated_candidates = []
         batch_cost = 0.0
         for _, row in raw_real_evaluated_candidates.iterrows():
-            config = self.__resume_configuration_set(row, provider=provider)
+            config = cloud_provider.resume_configuration_set(row)
             if config.compute_feasibility() == False:
                 continue
             ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
@@ -175,6 +310,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         generation_manager: GenerationManager = self.state["generation_manager"]
         run_logger: RunLogger = self.state["run_logger"]
         chart_tracker: ChartTracker = self.state["chart_tracker"]
+        cloud_provider: CloudProvider = self.state["cloud_provider"]
         surrogate_models: U = self.state["surrogate"]
         fe = self.state["fe"]
         population = self.state["population"]
@@ -252,7 +388,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                     and ind.cost <= self.state["bar_C"]
                 ]
                 write_pareto_front_to_csv(filtered_pareto_front)
-                self.__generate_aws_templates(measurable_candidates)
+                cloud_provider.generate_templates(measurable_candidates)
                 return
             else:
                 self.resume(checkpoint_file, candidates_file)
@@ -279,122 +415,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             })
             self.iteration()
 
-    def __model_management(self, run_logger: RunLogger, population: list[Individual], surrogate_model: U, pareto_front: list[Individual]) -> list[Individual]:
-        """
-            Algorithm 3 - Gu et al. 2022, p. 2706.
-            Return promising individuals to be real evaluated (expensive evaluation) based on the current surrogate error estimation.
-
-            population (T)
-        """
-
-        # Clone population
-        Q = [Individual(config=ind.config, accuracy=ind.accuracy, runtime=ind.runtime, cost=ind.cost, accuracy_violation=ind.accuracy_violation, cost_violation=ind.cost_violation, runtime_violation=ind.runtime_violation) for ind in population]
-
-        # Algorithm 3 - 1: Set Tn empty
-        T_n = [] # individuals to be real evaluated (expensive evaluation)
-
-        # Algorithm 3 - 3: Estimate error of m RF models, denoting as E.
-        accuracy_rmse, runtime_rmse, cost_rmse, runtime_rmse_orig, cost_rmse_orig = surrogate_model.get_rmse()
-        run_logger.log_surrogate_accuracy(accuracy_rmse, runtime_rmse, cost_rmse, runtime_rmse_orig, cost_rmse_orig)
-
-        # Algorithm 3 - 4: Modify T based on E, denoting as TE.
-        T_E = []
-        for individual in Q:
-            if any(individual.config.encode() == p.config.encode() for p in pareto_front):
-                continue
-            if individual.accuracy is None or individual.runtime is None or individual.cost is None:
-                continue
-            individual.accuracy = individual.accuracy - (accuracy_rmse * RMSE_REDUCTION)
-            individual.runtime = individual.runtime + (runtime_rmse_orig * RMSE_REDUCTION)
-            individual.cost = individual.cost + (cost_rmse_orig * RMSE_REDUCTION)
-
-            T_E.append(individual)
-
-        # 5: for i=1: NP do
-        # 6: if TEi dominates TRn then
-        for i in T_E:
-            dominates = True
-            for j in pareto_front:
-                if i != j and GenerationManager.assess_pareto_dominance(j, i):
-                    dominates = False
-                    break
-            if dominates and i not in T_n:
-                T_n.append(i)
-
-        return T_n
-    
-    def __update_pareto_front(self, pareto_front: list[Individual], candidates: list[Individual]) -> list[Individual]:
-        """
-         Remove dominated solutions
-        """
-        combined = pareto_front + candidates
-        comined_filtered = combined #[ind for ind in combined if ind.accuracy >= self.state["bar_A"] and ind.runtime <= self.state["bar_T"] and ind.cost <= self.state["bar_C"]]
-        new_pareto_front = []
-        for i in comined_filtered:
-            dominates = True
-            for j in comined_filtered:
-                if i != j and GenerationManager.assess_pareto_dominance(j, i):
-                    dominates = False
-                    break
-            if dominates:
-                new_pareto_front.append(i)
-        return new_pareto_front
-
-    def __offspring_surrogate_evaluation(self, offspring: list[Individual], surrogate_models: U) -> list[Individual]:
-        """
-        Algorithm 1 - 10: CM=EvaluateRF(Models, CM);
-        """
-        rf_evaluated_offspring = []
-
-        for candidate in offspring:
-            """
-                Important point, RF should try to predict unfeasible as well (Gu et al., 2022)
-                in order to learn the boundary between feasible and unfeasible and not distort the learning with death penalties, 
-                but we will not consider for selection candidates that are predicted as unfeasible.
-            """
-            _p_acc = surrogate_models.predict_accuracy(candidate.config)
-            _p_run = surrogate_models.predict_runtime(candidate.config)
-            _p_cost = surrogate_models.predict_cost(candidate.config)
-            candidate.accuracy = _p_acc
-            candidate.runtime = _p_run
-            candidate.cost = _p_cost
-            rf_evaluated_offspring.append(candidate)
-
-        return rf_evaluated_offspring
-    
-    def _terminate(self):
-        print("FE budget exhausted. Final archive:")
-        chart_tracker: ChartTracker = self.state["chart_tracker"]
-        run_logger: RunLogger = self.state["run_logger"]
-        archive: list[Individual] = self.state["archive"]
-        fe: int = self.state["fe"]
-        surrogate_models: SurrogateModel = self.state["surrogate"]
-
-        chart_tracker.plot_all()
-        chart_tracker.plot_top_distributions(self.state["pareto_front"])
-
-        # Final log and cleanup
-        run_logger.log_space_coverage(
-            fe=fe,
-            total_combinations=ConfigurationSet.total_combinations(),
-            surrogate_evals=surrogate_models.surrogate_eval_count,
-        )
-
-        # Log the best 30 candidates by accuracy / runtime / cost
-        run_logger.log_top_individuals(self.state["pareto_front"])
-        run_logger.log_reference_point(self.state)
-        run_logger.log_run_complete(fe, archive)
-        run_logger.close()
-
-        # Write the pareto front to a CSV file
-        filtered_pareto_front = [
-            ind for ind in self.state["pareto_front"]
-            if ind.accuracy >= self.state["bar_A"] 
-            and ind.runtime <= self.state["bar_T"]
-            and ind.cost <= self.state["bar_C"]
-        ]
-        write_pareto_front_to_csv(filtered_pareto_front)
-
     def update_worst_and_ideal_values(self, population: list[Individual]):
         worst_acc = min(ind.accuracy for ind in population if ind.accuracy is not None)
         worst_runtime = max(ind.runtime for ind in population if ind.runtime is not None)
@@ -418,25 +438,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         if self.state.get("best_cost") is None or best_cost < self.state["best_cost"]:
             self.state["best_cost"] = best_cost
 
-    def __handle_duplicate_candidates(self, candidates: list[Individual], archive: list[Individual]) -> list[Individual]:
-        # Delete clones within the set of candidates
-        unique_candidates = []
-        seen_configs = set()
-        for candidate in candidates:
-            config_encoding = candidate.config.encode()
-            if config_encoding not in seen_configs:
-                unique_candidates.append(candidate)
-                seen_configs.add(config_encoding)
-        candidates = unique_candidates
-
-        # Check whether candidates are already in the archive
-        archived_config_encodings = {individual.config.encode() for individual in archive}
-        candidates = [
-            candidate for candidate in candidates
-            if candidate.config.encode() not in archived_config_encodings
-        ]
-        return candidates
-
     def surrogate_model(self, random_state: int) -> U:
         return SurrogateModel(random_state=random_state)
     
@@ -444,33 +445,3 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                    parent_sampler_seed: int) -> T:
         return GenerationManager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                  parent_sampler_seed=parent_sampler_seed)
-    
-    def __resume_configuration_set(self, row: pd.Series, provider: str = "AWS") -> ConfigurationSet:
-        if provider == "AWS":
-            return ConfigurationSetAWS(**{k: v for k, v in row.to_dict().items() if k in KEYS})
-        else:
-            raise ValueError(f"Unsupported provider: {provider}")
-        
-    def __generate_aws_templates(self, measurable_candidates: list[Individual]):
-        for candidate in measurable_candidates:
-            sample = ConfigurationSetAWS(
-                num_inference_steps=candidate.config._num_inference_steps,
-                resolution=candidate.config._resolution,
-                scheduler=candidate.config._scheduler,
-                num_generated_images=candidate.config._num_generated_images,
-                generator_vcpus=candidate.config._generator_vcpus,
-                generator_gpu_type=candidate.config._generator_gpu_type,
-                evaluator_vcpus=candidate.config._evaluator_vcpus,
-                evaluator_gpu_type=candidate.config._evaluator_gpu_type,
-                compute_units=candidate.config._compute_units,
-                storage_type=candidate.config._storage_type
-            )
-
-            template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42)
-            config_encoded = sample.encode()
-            output_dir = Path(__file__).parent.parent.parent / "configurations" / "aws" / f"pipeline_template_{config_encoded}"
-            output_dir.mkdir(parents=True, exist_ok=True)
-            filename = output_dir / f"pipeline_template_{config_encoded}.json"
-            if not filename.exists():
-                with filename.open("w") as f:
-                    json.dump(template, f, indent=2, default=str)

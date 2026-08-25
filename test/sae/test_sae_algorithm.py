@@ -69,7 +69,6 @@ def test_start_is_deterministic(monkeypatch):
     monkeypatch.setattr(sae_module, "write_candidates_to_csv", write_candidates_mock)
     monkeypatch.setattr(sae_module, "write_pareto_front_to_csv", MagicMock())
     monkeypatch.setattr(SaeAlgorithm, "_save_checkpoint", lambda self: Path("fake_checkpoint.pkl"))
-    monkeypatch.setattr(SaeAlgorithm, "_SaeAlgorithm__generate_aws_templates", lambda self, candidates: None)
 
     start_args = {
         "lhs_sampled_file": _LHS_CSV_FIXTURE,
@@ -124,7 +123,7 @@ def test_resume_and_fe_advances(monkeypatch):
     monkeypatch.setattr(TestSaeAlgorithm, "_load_checkpoint", _load_checkpoint)
 
     algo = TestSaeAlgorithm(state={})
-    algo.resume(checkpoint_file=Path("mock.pkl"), candidates_evaluation_file=_CANDIDATES_CSV_2, provider="AWS")
+    algo.resume(checkpoint_file=Path("mock.pkl"), candidates_evaluation_file=_CANDIDATES_CSV_2)
 
     # fe reaches FE (5 + 2 == 7) so resume() recurses into iteration().
     assert algo.state["fe"] == 7
@@ -150,7 +149,7 @@ def test_resume_and_terminates(monkeypatch):
     monkeypatch.setattr(TestSaeAlgorithm, "_load_checkpoint", _load_checkpoint)
 
     algo = TestSaeAlgorithm(state={})
-    algo.resume(checkpoint_file=Path("mock.pkl"), candidates_evaluation_file=_CANDIDATES_CSV_1, provider="AWS")
+    algo.resume(checkpoint_file=Path("mock.pkl"), candidates_evaluation_file=_CANDIDATES_CSV_1)
 
     # fe reaches FE (5 + 1 == 6) so resume() terminates instead of recursing into iteration().
     assert algo.state["fe"] == 6
@@ -168,7 +167,6 @@ def test_iteration_writes_candidates_when_offspring_dominate(monkeypatch):
     monkeypatch.setattr(sae_module, "write_candidates_to_csv", write_candidates_mock)
     monkeypatch.setattr(sae_module, "write_pareto_front_to_csv", write_pareto_mock)
     monkeypatch.setattr(SaeAlgorithm, "_save_checkpoint", lambda self: Path("fake_checkpoint.pkl"))
-    monkeypatch.setattr(SaeAlgorithm, "_SaeAlgorithm__generate_aws_templates", lambda self, candidates: None)
 
     ind1 = Individual(config=_cheap_config(4), accuracy=0.35, runtime=200, cost=1.0)
     ind2 = Individual(config=_cheap_config(10), accuracy=0.32, runtime=250, cost=1.1)

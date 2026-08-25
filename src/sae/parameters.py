@@ -5,6 +5,7 @@ CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "
 PLOT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "sae_plots"
 LOGS_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "sae_logs"
 PARETO_FRONT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "pareto_front.csv"
+CLOUD_PROVIDER_OUTPUT_ABSOLUTE_DIR = Path(__file__).resolve().parent.parent.parent / "configurations"
 
 MAX_CONSECUTIVE_NO_CANDIDATES = 100
 RMSE_REDUCTION = 0.15
