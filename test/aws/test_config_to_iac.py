@@ -13,6 +13,10 @@ def _read_env(env_list):
     return {item["Name"]: item["Value"] for item in env_list if "Value" in item}
 
 
+def _read_tags(tags_list):
+    return {item["Key"]: item["Value"] for item in tags_list if "Value" in item}
+
+
 def test_config_to_cloudformation_generates_basic_s3_template():
     config = ConfigurationSetAWS(
         num_inference_steps=10,
@@ -35,9 +39,19 @@ def test_config_to_cloudformation_generates_basic_s3_template():
     assert "DataBucket" in template["Resources"]
     assert "PipelineStateMachine" in template["Resources"]
     assert "ECSCluster" in template["Resources"]
+    assert template["Outputs"]["102307084ConfigEncoded"]["Value"] == config.encode()
     assert template["Outputs"]["StateMachineArn"]["Value"]["Ref"] == "PipelineStateMachine"
     assert template["Outputs"]["ResultsBucketName"]["Value"]["Ref"] == "ResultsBucketName"
     assert template["Outputs"]["DataBucketName"]["Value"]["Ref"] == "DataBucket"
+
+    cluster_tags = _read_tags(template["Resources"]["ECSCluster"]["Properties"]["Tags"])
+    assert cluster_tags["102307084ConfigEncoded"] == config.encode()
+
+    generator_tags = _read_tags(template["Resources"]["GeneratorTask"]["Properties"]["Tags"])
+    assert generator_tags["102307084ConfigEncoded"] == config.encode()
+
+    pipeline_tags = _read_tags(template["Resources"]["PipelineStateMachine"]["Properties"]["Tags"])
+    assert pipeline_tags["102307084ConfigEncoded"] == config.encode()
 
 
 def test_model_environment_variables_are_forwarded_to_generator_task():
