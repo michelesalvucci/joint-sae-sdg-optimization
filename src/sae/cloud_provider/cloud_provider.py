@@ -15,3 +15,6 @@ class CloudProvider[T: ConfigurationSet]:
 
     def generate_templates(self, measurable_candidates: list[Individual]):
         raise NotImplementedError("Generate templates method must be implemented by subclasses.")
+
+    def generate_configuration(self, snapped, row_idx) -> T:
+        raise NotImplementedError("Generate configuration method must be implemented by subclasses.")

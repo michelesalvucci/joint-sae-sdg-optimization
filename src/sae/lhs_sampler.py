@@ -7,15 +7,24 @@ from scipy.stats import qmc
 
 import sys
 
+from cloud_provider.cloud_provider_factory import CloudProviderFactory
+from cloud_provider.cloud_provider import CloudProvider
+from parameters import LHS_DATA_DIR
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from entity.configuration_set import ConfigurationSet
-from entity.configuration_set_aws import ConfigurationSetAWS
 
 
 class LhsSampler[T: ConfigurationSet]:
 
+    _cloud_provider: str
+
+    def __init__(self, cloud_provider: str):
+        self._cloud_provider = cloud_provider
+
     def sample(self, n_samples: int, seed: int) -> list[T]:
+        cloud_provider: CloudProvider = CloudProviderFactory.get_cloud_provider(self._cloud_provider)
+
         bounds = {
             'num_inference_steps': ConfigurationSet._num_inference_steps_values,
             'resolution': ConfigurationSet._resolution_values,
@@ -52,7 +61,7 @@ class LhsSampler[T: ConfigurationSet]:
 
         configurations: List[T] = []
         for row_idx in range(n_samples):
-            configurations.append(self._generate_configuration(snapped, row_idx))
+            configurations.append(cloud_provider.generate_configuration(snapped, row_idx))
 
         # Print representation share
         total_combinations = configurations[0].total_combinations()
@@ -64,44 +73,11 @@ class LhsSampler[T: ConfigurationSet]:
         print(f"Generated {n_samples} configurations, of which {feasible_count} are feasible.")
 
         return configurations
-    
-    def _generate_configuration(self, snapped, row_idx) -> T:
-        raise NotImplementedError("This method should be implemented in a subclass to convert a snapped row to a ConfigurationSet instance.")
-    
-
-class LhsSamplerAws(LhsSampler[ConfigurationSetAWS]):
-
-    @override
-    def _generate_configuration(self, snapped, row_idx) -> ConfigurationSetAWS:
-        return ConfigurationSetAWS(
-                num_inference_steps=int(snapped['num_inference_steps'][row_idx]),
-                resolution=int(snapped['resolution'][row_idx]),
-                scheduler=int(snapped['scheduler'][row_idx]),
-                generator_vcpus=int(snapped['generator_vcpus'][row_idx]),
-                generator_gpu_type=int(snapped['generator_gpu_type'][row_idx]),
-                evaluator_vcpus=int(snapped['evaluator_vcpus'][row_idx]),
-                evaluator_gpu_type=int(snapped['evaluator_gpu_type'][row_idx]),
-                compute_units=int(snapped['compute_units'][row_idx]),
-                num_generated_images=int(snapped['num_generated_images'][row_idx]),
-                storage_type=int(snapped['storage_type'][row_idx]),
-            )
-    
-
-class LhsSamplerAzure(LhsSampler[ConfigurationSetAWS]):
-    
-    @override
-    def _generate_configuration(self, snapped, row_idx) -> ConfigurationSetAWS:
-        raise NotImplementedError("Azure configuration generation not implemented yet. AWS configuration is being used as a placeholder.")
 
 
 def extract_lhs_samples(provider: str, n_samples: int, seed: int):
-    """
-        Provider can be "AWS", "AZURE"
-    """
 
-    sampler = LhsSamplerAws()
-    if provider == "AZURE":
-        sampler = LhsSamplerAzure()
+    sampler = LhsSampler(cloud_provider=provider)
 
     configurations = sampler.sample(n_samples=n_samples, seed=seed)
 
@@ -133,6 +109,5 @@ def extract_lhs_samples(provider: str, n_samples: int, seed: int):
             "cost": None
         })
 
-    LHS_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
     pd.DataFrame(rows).to_csv(LHS_DATA_DIR / "lhs_samples.csv", index=False)
-    print("Configurations written to data/lhs_samples.csv")
+    print("Configurations written to ", LHS_DATA_DIR / "lhs_samples.csv")

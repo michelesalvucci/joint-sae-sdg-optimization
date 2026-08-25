@@ -45,3 +45,18 @@ class AwsProvider(CloudProvider[ConfigurationSetAWS]):
             if not filename.exists():
                 with filename.open("w") as f:
                     json.dump(template, f, indent=2, default=str)
+
+    @override
+    def generate_configuration(self, snapped, row_idx) -> ConfigurationSetAWS:
+        return ConfigurationSetAWS(
+                num_inference_steps=int(snapped['num_inference_steps'][row_idx]),
+                resolution=int(snapped['resolution'][row_idx]),
+                scheduler=int(snapped['scheduler'][row_idx]),
+                generator_vcpus=int(snapped['generator_vcpus'][row_idx]),
+                generator_gpu_type=int(snapped['generator_gpu_type'][row_idx]),
+                evaluator_vcpus=int(snapped['evaluator_vcpus'][row_idx]),
+                evaluator_gpu_type=int(snapped['evaluator_gpu_type'][row_idx]),
+                compute_units=int(snapped['compute_units'][row_idx]),
+                num_generated_images=int(snapped['num_generated_images'][row_idx]),
+                storage_type=int(snapped['storage_type'][row_idx]),
+            )
