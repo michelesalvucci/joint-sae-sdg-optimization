@@ -48,16 +48,25 @@ mirrors Algorithm 1 in Gu et al. (2022):
    evaluation budget `FE` is exhausted.
 
 # Synthetic Data (AWS)
--- the two images should be extended or re-implemented to support different cloud providers --
+See [synthetic_datset_images.md](synthetic_dataset_images.md)
 
 # AWS
+TODO
 -- conversion from Indiviudal configuration to IaC file ready to be run and measured on AWS cloud. Similar module can be implemented for other cloud providers (e.g. Azure) extending corresponding classes
 
 # extendability
 -- notes on extendablity (TODO: after Configuration refactoring)
 
 # Tests
-TODO: command to run tests
+
+Run the test suite from the project root with the project environment activated:
+
+```bash
+source .venv/bin/activate
+python -m pytest
+```
+
+---
 
 Automated tests live under [test/](../test) and are run with `pytest` (see [pytest.ini](../pytest.ini),
 `testpaths = test`). Tests are split into **integration tests** of the end-to-end SAEA process
