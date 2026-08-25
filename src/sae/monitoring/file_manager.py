@@ -3,9 +3,10 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+
 sys.path.append(str(Path(__file__).resolve().parent))
 from generation_manager import Individual
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+from parameters import CANDIDATES_DATA_DIR, PARETO_FRONT_DIR
 
 
 def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Path:
@@ -39,14 +40,13 @@ def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Pa
             "cost": individual.cost
         })
 
-    CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "candidates"
     CANDIDATES_DATA_DIR.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv", index=False)
     print(f"Candidates for generation {generation} saved to ", CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv")
     return CANDIDATES_DATA_DIR / f"candidates_evaluated_{int(generation)}.csv"
 
 
-def write_pareto_front_to_csv(pareto_front: list[Individual], path: Path = None) -> Path:
+def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
     pareto_data = []
     for ind in pareto_front:
         pareto_data.append({
@@ -65,10 +65,5 @@ def write_pareto_front_to_csv(pareto_front: list[Individual], path: Path = None)
             "cost": ind.cost
         })
 
-    if path is None:
-        LOG_DIR = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "final_results"
-        LOG_DIR.mkdir(parents=True, exist_ok=True)
-        path = LOG_DIR / "final_pareto_front.csv"
-
-    pd.DataFrame(pareto_data).to_csv(path, index=False)
-    print("Final Pareto front saved to ", path)
+    pd.DataFrame(pareto_data).to_csv(PARETO_FRONT_DIR, index=False)
+    print("Pareto front saved to ", PARETO_FRONT_DIR)

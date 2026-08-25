@@ -1,0 +1,37 @@
+from pathlib import Path
+
+CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
+CANDIDATES_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "candidates"
+PLOT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "sae_plots"
+LOGS_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "sae_logs"
+PARETO_FRONT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "pareto_front.csv"
+
+MAX_CONSECUTIVE_NO_CANDIDATES = 100
+RMSE_REDUCTION = 0.15
+OFFLINE_EXECUTION = False
+
+PRACTITIONER_DEFAULTS_MODEL = {
+    "num_inference_steps": 25,
+    "resolution": 512,
+    "scheduler": 0,
+    "num_generated_images": 100,
+}
+
+PRACTITIONER_DEFAULTS_CLOUD = {
+    "AWS": {
+        "generator_vcpus": 16,
+        "generator_gpu_type": 1,
+        "evaluator_vcpus": 32,
+        "evaluator_gpu_type": 0,
+        "compute_units": 2,
+        "storage_type": 3,  
+    },
+    "AZURE": {
+        "generator_vcpus": 4,
+        "generator_gpu_type": 0,  
+        "evaluator_vcpus": 4,
+        "evaluator_gpu_type": 0,  
+        "compute_units": 1,
+        "storage_type": 0,  
+    }
+}

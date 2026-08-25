@@ -1,11 +1,12 @@
 from pathlib import Path
+import sys
 
 from . import plot_results
 
+sys.path.append(str(Path(__file__).resolve().parent))
+from parameters import PLOT_DIR
 
-_SRC_DIR = Path(__file__).resolve().parent.parent.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-_PLOT_DIR = _PROJECT_ROOT / "logs" / "sae_plots"
+
 
 
 class ChartTracker:
@@ -103,11 +104,11 @@ class ChartTracker:
         self.tracking["cumulative_cost"].append(self.tracking["_cumcost_acc"])
 
     def plot_all(self) -> None:
-        plot_results.plot_all(self.tracking, out_dir=str(_PLOT_DIR))
+        plot_results.plot_all(self.tracking, out_dir=str(PLOT_DIR))
 
     def plot_top_distributions(self, pareto_front: list) -> None:
         """Plot the parameter value distribution among the top-N archive individuals."""
-        plot_results.plot_parameter_distributions(pareto_front, out_dir=str(_PLOT_DIR))
+        plot_results.plot_parameter_distributions(pareto_front, out_dir=str(PLOT_DIR))
 
     def _mmm(self, vals: list[float]) -> tuple[float, float, float]:
         """Return (min, mean, max) for a non-empty list, else (0, 0, 0)."""

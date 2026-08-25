@@ -12,7 +12,7 @@ from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
 
 sys.path.append(str(Path(__file__).resolve().parent))
-from .constants import PRACTITIONER_DEFAULTS
+from parameters import PRACTITIONER_DEFAULTS_MODEL
 
 
 class CloudOnlyLhsSampler[T: ConfigurationSet]:
@@ -72,10 +72,10 @@ class CloudOnlyLhsSamplerAws(CloudOnlyLhsSampler[ConfigurationSetAWS]):
                 compute_units=int(snapped['compute_units'][row_idx]),
                 storage_type=int(snapped['storage_type'][row_idx]),
                 # Practitioner baseline model values
-                num_inference_steps=PRACTITIONER_DEFAULTS["num_inference_steps"],
-                resolution=PRACTITIONER_DEFAULTS["resolution"],
-                scheduler=PRACTITIONER_DEFAULTS["scheduler"],
-                num_generated_images=PRACTITIONER_DEFAULTS["num_generated_images"],
+                num_inference_steps=PRACTITIONER_DEFAULTS_MODEL["num_inference_steps"],
+                resolution=PRACTITIONER_DEFAULTS_MODEL["resolution"],
+                scheduler=PRACTITIONER_DEFAULTS_MODEL["scheduler"],
+                num_generated_images=PRACTITIONER_DEFAULTS_MODEL["num_generated_images"],
             )
 
 

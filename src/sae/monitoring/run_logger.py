@@ -5,11 +5,8 @@ from pathlib import Path
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
 from generation_manager import Individual
+from parameters import LOGS_DIR
 
-
-_SRC_DIR = Path(__file__).resolve().parent.parent.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-_LOGS_DIR = _PROJECT_ROOT / "logs" / "sae_logs"
 
 
 def _stats_dict(values: list[float]) -> dict:
@@ -40,9 +37,9 @@ class RunLogger:
     """
 
     def __init__(self) -> None:
-        _LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self._log_path   = _LOGS_DIR / f"run_{ts}.log"
+        self._log_path   = LOGS_DIR / f"run_{ts}.log"
         self._logger = logging.getLogger(f"run_{ts}")
         self._logger.setLevel(logging.DEBUG)
         self._logger.propagate = False

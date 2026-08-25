@@ -5,14 +5,9 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from generation_manager import GenerationManager
+from parameters import PRACTITIONER_DEFAULTS_MODEL
 from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
-PRACTITIONER_DEFAULTS = {
-    "num_inference_steps": 25,
-    "resolution": 512,
-    "scheduler": 0,
-    "num_generated_images": 100,
-}
 
 
 class CloudOnlyGeneration(GenerationManager):
@@ -52,10 +47,10 @@ class CloudOnlyGeneration(GenerationManager):
         """Reconstruct a ConfigurationSet from a list of 6 cloud-only gene indices."""
         return ConfigurationSetAWS(
             # Model-only baseline values (fixed)
-            num_inference_steps=PRACTITIONER_DEFAULTS["num_inference_steps"],
-            resolution=PRACTITIONER_DEFAULTS["resolution"],
-            scheduler=PRACTITIONER_DEFAULTS["scheduler"],
-            num_generated_images=PRACTITIONER_DEFAULTS["num_generated_images"],
+            num_inference_steps=PRACTITIONER_DEFAULTS_MODEL["num_inference_steps"],
+            resolution=PRACTITIONER_DEFAULTS_MODEL["resolution"],
+            scheduler=PRACTITIONER_DEFAULTS_MODEL["scheduler"],
+            num_generated_images=PRACTITIONER_DEFAULTS_MODEL["num_generated_images"],
 
             # Cloud parameters (variable)
             generator_vcpus=ConfigurationSet._generator_vcpus_values[genes[0]],

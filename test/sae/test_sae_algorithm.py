@@ -201,7 +201,7 @@ def test_iteration_writes_candidates_when_offspring_dominate(monkeypatch):
 
 
 def test_iteration_with_no_candidates(monkeypatch):
-    monkeypatch.setattr(sae_module, "_MAX_CONSECUTIVE_NO_CANDIDATES", 10)
+    monkeypatch.setattr(sae_module, "MAX_CONSECUTIVE_NO_CANDIDATES", 10)
 
     ind1 = Individual(config=_cheap_config(4), accuracy=0.35, runtime=200, cost=1.0)
     ind2 = Individual(config=_cheap_config(10), accuracy=0.32, runtime=250, cost=1.1)
@@ -283,7 +283,7 @@ class TestModelManagement:
 
     def test_applies_rmse_penalty_and_keeps_still_dominating_candidates(self, monkeypatch):
         RMSE_REDUCTION = 1.00
-        monkeypatch.setattr(sae_module, "_RMSE_REDUCTION", RMSE_REDUCTION)
+        monkeypatch.setattr(sae_module, "RMSE_REDUCTION", RMSE_REDUCTION)
 
         algo = TestSaeAlgorithm(state={})
         surrogate = TestSurrogate()
@@ -305,7 +305,7 @@ class TestModelManagement:
 
     def test_rmse_penalty_can_flip_a_borderline_candidate_to_dominated(self, monkeypatch):
         RMSE_REDUCTION = 1.00
-        monkeypatch.setattr(sae_module, "_RMSE_REDUCTION", RMSE_REDUCTION)
+        monkeypatch.setattr(sae_module, "RMSE_REDUCTION", RMSE_REDUCTION)
 
         algo = TestSaeAlgorithm(state={})
         surrogate = TestSurrogate()

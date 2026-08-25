@@ -7,10 +7,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from generation_manager import GenerationManager
 from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
-from .constants import PRACTITIONER_DEFAULTS
-
-# Use AWS defaults for Model-Only baseline
-_MO_DEFAULTS = PRACTITIONER_DEFAULTS["AWS"]
+from parameters import PRACTITIONER_DEFAULTS_CLOUD
 
 
 class ModelOnlyGeneration(GenerationManager):
@@ -48,6 +45,8 @@ class ModelOnlyGeneration(GenerationManager):
 
     @override
     def _decode_chromosome(self, genes: list[int]) -> ConfigurationSetAWS:
+        _MO_DEFAULTS = PRACTITIONER_DEFAULTS_CLOUD["AWS"]
+
         """Reconstruct a ConfigurationSet from a list of 9 gene indices."""
         return ConfigurationSetAWS(
             num_inference_steps=ConfigurationSet._num_inference_steps_values[genes[0]],

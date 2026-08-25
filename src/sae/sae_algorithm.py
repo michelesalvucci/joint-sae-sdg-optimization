@@ -9,16 +9,12 @@ from monitoring.run_logger import RunLogger
 from monitoring.chart_tracker import ChartTracker
 from generation_manager import GenerationManager, Individual
 from monitoring.file_manager import write_candidates_to_csv, write_pareto_front_to_csv
+from parameters import CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
 from surrogate_models import SurrogateModel
 sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import KEYS, ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
 from aws.config_to_iac import config_to_cloudformation
-
-_CHECKPOINT_DIR = Path(__file__).resolve().parent.parent.parent / "logs" / "checkpoints"
-
-_MAX_CONSECUTIVE_NO_CANDIDATES = 100
-_RMSE_REDUCTION = 0.15
 
 
 class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
@@ -27,8 +23,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         self.state = state
 
     def _save_checkpoint(self) -> Path:
-        _CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
-        path = _CHECKPOINT_DIR / f"checkpoint_fe{self.state['fe']}_gen{self.state['generation']}.pkl"
+        CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+        path = CHECKPOINT_DIR / f"checkpoint_fe{self.state['fe']}_gen{self.state['generation']}.pkl"
         with open(path, "wb") as f:
             pickle.dump(self.state, f)
         return path
@@ -74,7 +70,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         surrogate_models = self.surrogate_model(random_forest_state_seed)
         surrogate_models.initial_design(list(filter(lambda ind: ind.config.compute_feasibility(), population)))
 
-        # TODO extract method
+        # Extract the initial Pareto front from the initial population
         pareto_front = []
         for i in population:
             dominates = True
@@ -84,12 +80,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                     break
             if dominates:
                 pareto_front.append(i)
-        filtered_pareto_front = [
-                    ind for ind in pareto_front
-                    if ind.accuracy >= bar_A 
-                    and ind.runtime <= bar_T
-                    and ind.cost <= bar_C
-        ]
 
         print(f"Initial design completed: {len(population)} configurations evaluated with "f"total cost ${cumulative_cost:.4f} and total FE {fe}.")
         chart_tracker = ChartTracker(surrogate_models, population, pareto_front, initial_fe=fe,
@@ -252,9 +242,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
-            offline: bool = False
-
-            if offline == False:
+            if not OFFLINE_EXECUTION:
                 chart_tracker.plot_all()
                 chart_tracker.plot_top_distributions(self.state["pareto_front"])
                 filtered_pareto_front = [
@@ -273,8 +261,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
 
             run_logger.log_no_candidate_gen(fe)
 
-            if self.state['consecutive_no_candidates'] + 1 >= _MAX_CONSECUTIVE_NO_CANDIDATES:
-                print(f"No candidates for real evaluation found for {_MAX_CONSECUTIVE_NO_CANDIDATES} consecutive generations. Terminating.")
+            if self.state['consecutive_no_candidates'] + 1 >= MAX_CONSECUTIVE_NO_CANDIDATES:
+                print(f"No candidates for real evaluation found for {MAX_CONSECUTIVE_NO_CANDIDATES} consecutive generations. Terminating.")
                 self._terminate()
                 return
 
@@ -316,9 +304,9 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                 continue
             if individual.accuracy is None or individual.runtime is None or individual.cost is None:
                 continue
-            individual.accuracy = individual.accuracy - (accuracy_rmse * _RMSE_REDUCTION)
-            individual.runtime = individual.runtime + (runtime_rmse_orig * _RMSE_REDUCTION)
-            individual.cost = individual.cost + (cost_rmse_orig * _RMSE_REDUCTION)
+            individual.accuracy = individual.accuracy - (accuracy_rmse * RMSE_REDUCTION)
+            individual.runtime = individual.runtime + (runtime_rmse_orig * RMSE_REDUCTION)
+            individual.cost = individual.cost + (cost_rmse_orig * RMSE_REDUCTION)
 
             T_E.append(individual)
 

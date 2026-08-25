@@ -10,10 +10,7 @@ import sys
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from entity.configuration_set import ConfigurationSet
 from entity.configuration_set_aws import ConfigurationSetAWS
-from .constants import PRACTITIONER_DEFAULTS
-
-# Use AWS defaults for Model-Only baseline
-_MO_DEFAULTS = PRACTITIONER_DEFAULTS["AWS"]
+from parameters import PRACTITIONER_DEFAULTS_CLOUD
 
 
 class ModelOnlyLhsSampler[T: ConfigurationSet]:
@@ -61,6 +58,8 @@ class ModelOnlyLhsSamplerAws(ModelOnlyLhsSampler[ConfigurationSetAWS]):
 
     @override
     def _generate_configuration(self, snapped, row_idx) -> ConfigurationSetAWS:
+        _MO_DEFAULTS = PRACTITIONER_DEFAULTS_CLOUD["AWS"]
+        
         return ConfigurationSetAWS(
                 num_inference_steps=int(snapped['num_inference_steps'][row_idx]),
                 resolution=int(snapped['resolution'][row_idx]),
@@ -80,6 +79,8 @@ class ModelOnlyLhsSamplerAzure(ModelOnlyLhsSampler[ConfigurationSetAWS]):
     
     @override
     def _generate_configuration(self, snapped, row_idx) -> ConfigurationSetAWS:
+        _MO_DEFAULTS = PRACTITIONER_DEFAULTS_CLOUD["AZURE"]
+
         raise NotImplementedError("Azure configuration generation not implemented yet. AWS configuration is being used as a placeholder.")
 
 

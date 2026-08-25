@@ -126,7 +126,7 @@ Long-running optimizations require real (cloud) measurements between generations
 | `--candidates` | Path to the CSV file with the real-world evaluation results for the pending candidates (required) |
 | `--provider` | Cloud provider, `AWS` or `AZURE` (required) |
 
-Checkpoints are stored under `logs/checkpoints/checkpoint_fe<FE>_gen<GEN>.pkl` (and may be moved to `results/<run>/checkpoints/`), and the candidates to evaluate under `logs/candidates/candidates_evaluated_<GEN>.csv` (and may be moved to `results/<run>/candidates/`).
+Checkpoints are stored as `checkpoint_fe<FE>_gen<GEN>.pkl` under the `CHECKPOINT_DIR` directory, and the candidates to evaluate as `candidates_evaluated_<GEN>.csv` under the `CANDIDATES_DATA_DIR` directory (either may be moved to a `results/<run>/` subfolder). These directories, along with the plots and Pareto front output directories (`PLOT_DIR`, `LOGS_DIR` and `PARETO_FRONT_DIR`), are configured in [src/sae/parameters.py](../src/sae/parameters.py) and can be changed there if a different location is needed. The default `/logs` folder is not committed in the code.
 
 ### Joint (main) algorithm
 
@@ -163,7 +163,7 @@ flowchart TD
     C --> D["main / model-only / cloud-only resume"]
     D --> E{"FE budget reached?"}
     E -- No --> C
-    E -- Yes --> F["Final Pareto front (e.g. logs/final_results/final_pareto_front.csv)"]
+    E -- Yes --> F["Final Pareto front (pareto_front.csv, per PARETO_FRONT_DIR)"]
 ```
 
 1. Run the appropriate `*-lhs-sampler` command to produce the initial population CSV.
