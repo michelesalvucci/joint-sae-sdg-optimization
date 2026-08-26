@@ -5,8 +5,7 @@ from . import plot_results
 
 sys.path.append(str(Path(__file__).resolve().parent))
 from parameters import PLOT_DIR
-
-
+from entity.configuration_set import ConfigurationSet
 
 
 class ChartTracker:
@@ -106,9 +105,9 @@ class ChartTracker:
     def plot_all(self) -> None:
         plot_results.plot_all(self.tracking, out_dir=str(PLOT_DIR))
 
-    def plot_top_distributions(self, pareto_front: list) -> None:
+    def plot_top_distributions(self, pareto_front: list, config_cls: type[ConfigurationSet]) -> None:
         """Plot the parameter value distribution among the top-N archive individuals."""
-        plot_results.plot_parameter_distributions(pareto_front, out_dir=str(PLOT_DIR))
+        plot_results.plot_parameter_distributions(pareto_front, config_cls, out_dir=str(PLOT_DIR))
 
     def _mmm(self, vals: list[float]) -> tuple[float, float, float]:
         """Return (min, mean, max) for a non-empty list, else (0, 0, 0)."""

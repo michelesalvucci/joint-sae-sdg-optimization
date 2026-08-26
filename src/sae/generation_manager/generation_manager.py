@@ -1,3 +1,4 @@
+from abc import abstractmethod
 import math
 from pathlib import Path
 import random
@@ -5,12 +6,8 @@ import random
 import sys
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from entity.configuration_set import ConfigurationSet
-from entity.configuration_set_aws import ConfigurationSetAWS
+from sae.parameters import P_C, P_M
 
-# Cross probability
-P_C = 1  # Gu et al. 2022, p. 2706 NP
-# Mutation probability
-P_M = 0.4  # Gu et al. 2022, p. 2706 NP
 
 class Individual:
 
@@ -59,7 +56,7 @@ class Individual:
         return self.runtime_violation
 
 
-class GenerationManager:
+class GenerationManager[T: ConfigurationSet]:
 
     FO: list[float] = []
     FC: list[float] = []
@@ -87,6 +84,42 @@ class GenerationManager:
         self.ranking_rng.setstate(state["ranking_rng"])
         self.parent_sampler_rng = random.Random()
         self.parent_sampler_rng.setstate(state["parent_sampler_rng"])
+
+    @property
+    def GENE_RANGES(self) -> list[int]:
+
+        ranges: list[int] = []
+        for dim_values in self._config_cls().get_dimensions().values():
+            ranges.append(len(dim_values))
+        return ranges
+
+    @abstractmethod
+    def _config_cls(self) -> type[T]:
+        raise NotImplementedError("Subclasses must implement _config_cls")
+
+    @abstractmethod
+    def _encode_chromosome(self, cfg: T) -> list[int]:
+        raise NotImplementedError("Subclasses must implement _encode_chromosome")
+
+    @abstractmethod
+    def _decode_chromosome(self, genes: list[int]) -> T:
+        raise NotImplementedError("Subclasses must implement _decode_chromosome")
+
+    def _correct_genes(self, genes: list[int]) -> list[int]:
+        """Clamp every gene to its valid index range (modular wrap)."""
+        return [g % self.GENE_RANGES[i] for i, g in enumerate(genes)]
+
+    def _two_point_crossover(self, g1: list[int], g2: list[int]) -> tuple[list[int], list[int]]:
+        """
+        Two-point crossover on chromosomes g1 and g2.
+        Two cut points are chosen uniformly at random; the segment between them
+        is swapped to produce two offspring. Pc = 1.
+        """
+        n = len(g1)
+        pt1, pt2 = sorted(self.crossover_rng.sample(range(n + 1), 2))
+        child1 = g1[:pt1] + g2[pt1:pt2] + g1[pt2:]
+        child2 = g2[:pt1] + g1[pt1:pt2] + g2[pt2:]
+        return child1, child2
 
     def generate_offspring(self, population: list[Individual]) -> list[Individual]:
         if not population:
@@ -274,89 +307,3 @@ class GenerationManager:
         return (x.accuracy > y.accuracy and x.runtime <= y.runtime and x.cost <= y.cost) or \
             (x.accuracy >= y.accuracy and x.runtime < y.runtime and x.cost <= y.cost) or \
             (x.accuracy >= y.accuracy and x.runtime <= y.runtime and x.cost < y.cost)
-
-    @property
-    def GENE_RANGES(self) -> list[int]:
-        return [
-            len(ConfigurationSet._num_inference_steps_values),
-            len(ConfigurationSet._resolution_values),
-            len(ConfigurationSet._scheduler_values),
-            len(ConfigurationSet._num_generated_images_values),
-            # Cloud parameters
-            len(ConfigurationSet._generator_vcpus_values),
-            len(ConfigurationSet._generator_gpu_type),
-            len(ConfigurationSet._evaluator_vcpus_values),
-            len(ConfigurationSet._evaluator_gpu_type),
-            len(ConfigurationSet._compute_values),
-            len(ConfigurationSet._storage_type_values)
-        ]
-
-    def _encode_chromosome(self, cfg: ConfigurationSetAWS) -> list[int]:
-        """
-        Map a ConfigurationSet to a list of gene indices.
-        Genes 5-9: cloud parameters.
-        Each gene is the index of the parameter value within its allowed list.
-        Non-grid values are snapped to the nearest allowed value.
-        """
-        steps_vals = ConfigurationSet._num_inference_steps_values
-        res_vals   = ConfigurationSet._resolution_values
-        compute_vals = ConfigurationSet._compute_values
-
-        def nearest_idx(val: float, vals: list) -> int:
-            return min(range(len(vals)), key=lambda i: abs(vals[i] - val))
-
-        sched_raw = cfg._scheduler
-        if isinstance(sched_raw, str):
-            sched_idx = ConfigurationSet._SCHED_STR_TO_IDX.get(sched_raw, 0)
-        else:
-            sched_idx = int(sched_raw) if sched_raw is not None else 0
-
-        return [
-            # Diffusion hyperparameters
-            nearest_idx(cfg.get_num_inference_steps(), steps_vals),
-            nearest_idx(cfg.get_resolution(),           res_vals),
-            sched_idx,
-            # N synthetic images
-            nearest_idx(cfg.get_num_generated_images(),
-                        ConfigurationSet._num_generated_images_values),
-            # Cloud parameters
-            nearest_idx(cfg._generator_vcpus, ConfigurationSet._generator_vcpus_values),
-            int(cfg._generator_gpu_type) % len(ConfigurationSet._generator_gpu_type),
-            nearest_idx(cfg._evaluator_vcpus, ConfigurationSet._evaluator_vcpus_values),
-            int(cfg._evaluator_gpu_type) % len(ConfigurationSet._evaluator_gpu_type),
-            nearest_idx(cfg.get_compute_units(), compute_vals),
-            int(cfg._storage_type)        % len(ConfigurationSetAWS._storage_type_values),
-        ]
-
-    def _decode_chromosome(self, genes: list[int]) -> ConfigurationSetAWS:
-        """Reconstruct a ConfigurationSet from a list of 9 gene indices."""
-        return ConfigurationSetAWS(
-            num_inference_steps=ConfigurationSet._num_inference_steps_values[genes[0]],
-            resolution=ConfigurationSet._resolution_values[genes[1]],
-            scheduler=genes[2],
-            num_generated_images=ConfigurationSet._num_generated_images_values[genes[3]],
-            # Cloud parameters
-            generator_vcpus=ConfigurationSet._generator_vcpus_values[genes[4]],
-            generator_gpu_type=genes[5],
-            evaluator_vcpus=ConfigurationSet._evaluator_vcpus_values[genes[6]],
-            evaluator_gpu_type=genes[7],
-            compute_units=ConfigurationSet._compute_values[genes[8]],
-            storage_type=genes[9],
-        )
-
-    def _correct_genes(self, genes: list[int]) -> list[int]:
-        """Clamp every gene to its valid index range (modular wrap)."""
-        return [g % self.GENE_RANGES[i] for i, g in enumerate(genes)]
-
-    def _two_point_crossover(self, g1: list[int], g2: list[int]) -> tuple[list[int], list[int]]:
-        """
-        Two-point crossover on chromosomes g1 and g2.
-        Two cut points are chosen uniformly at random; the segment between them
-        is swapped to produce two offspring. Pc = 1.
-        """
-        n = len(g1)
-        pt1, pt2 = sorted(self.crossover_rng.sample(range(n + 1), 2))
-        child1 = g1[:pt1] + g2[pt1:pt2] + g1[pt2:]
-        child2 = g2[:pt1] + g1[pt1:pt2] + g2[pt2:]
-        return child1, child2
-

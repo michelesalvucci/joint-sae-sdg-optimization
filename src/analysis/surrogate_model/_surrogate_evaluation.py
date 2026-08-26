@@ -7,9 +7,9 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
-from sae.generation_manager import Individual
-from entity.configuration_set_aws import ConfigurationSetAWS
-from entity.configuration_set import KEYS, ConfigurationSet
+from sae.generation_manager.generation_manager import Individual
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
+from entity.sdg_configuration_set import SdgConfigurationSet
 from analysis.confidence_intervals import confidence_interval
 
 
@@ -17,7 +17,7 @@ def _load_population() -> list[Individual]:
     training_data = pd.read_csv(Path(__file__).resolve().parent / "training_data.csv")  # LHS of real case + samples
     population: list[Individual] = []
     for _, row in training_data.iterrows():
-        config: ConfigurationSet = ConfigurationSetAWS(**{k: v for k, v in row.to_dict().items() if k in KEYS})
+        config: SdgConfigurationSet = AwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in AwsSdgConfigurationSet.get_dimensions().keys()})
         ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
         if config.compute_feasibility():
             population.append(ind)

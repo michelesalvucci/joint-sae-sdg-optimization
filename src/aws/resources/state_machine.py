@@ -6,11 +6,11 @@ from typing import Any
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
 def build_state_machine_definition(
-    config: ConfigurationSetAWS,
+    config: AwsSdgConfigurationSet,
     parallelism: dict[str, Any],
     storage_type: str,
     generator_capacity_provider_name: str,

@@ -11,6 +11,12 @@ LHS_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 MAX_CONSECUTIVE_NO_CANDIDATES = 100
 RMSE_REDUCTION = 0.15
 OFFLINE_EXECUTION = False
+# Cross probability
+P_C = 1  # Gu et al. 2022, p. 2706 NP
+# Mutation probability
+P_M = 0.4  # Gu et al. 2022, p. 2706 NP
+GENERATOR_SEED = 157
+EVALUATOR_SEED = 42
 
 PRACTITIONER_DEFAULTS_MODEL = {
     "num_inference_steps": 25,

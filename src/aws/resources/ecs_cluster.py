@@ -3,12 +3,12 @@ from pathlib import Path
 from typing import Any
 
 sys.path.append(str(Path(__file__).parent.parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.constants import STACK_NAME
 from aws.resources.tags import get_cost_tags, get_iu_tags
 
 
-def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
+def config_to_cluster(resources: dict, config: AwsSdgConfigurationSet,
     generator_capacity_provider_name: str,
     evaluator_capacity_provider_name: str,
     storage_type: str,
@@ -128,7 +128,7 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
         "Environment": evaluator_env,
         "ResourceRequirements": [{
             "Type": "GPU",
-            "Value": str(min(1, ConfigurationSetAWS._GPU_PER_INSTANCE[config.get_generator_instance_type()])),
+            "Value": str(min(1, AwsSdgConfigurationSet._GPU_PER_INSTANCE[config.get_generator_instance_type()])),
         }],
         "LogConfiguration": {
             "LogDriver": "awslogs",
@@ -153,7 +153,7 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
             "RequiresCompatibilities": ["EC2"],
             "ExecutionRoleArn": {"Fn::GetAtt": ["ECSTaskExecutionRole", "Arn"]},
             "TaskRoleArn": {"Fn::GetAtt": ["ECSTaskRole", "Arn"]},
-            "Cpu": str(ConfigurationSetAWS._VCPU_PER_INSTANCE[config.get_generator_instance_type()] * 1024),
+            "Cpu": str(AwsSdgConfigurationSet._VCPU_PER_INSTANCE[config.get_generator_instance_type()] * 1024),
             "ContainerDefinitions": [generator_container],
             **({"Volumes": [shared_data_volume]} if generator_needs_data_mount else {}),
             "Tags": cost_tags + iu_tags,
@@ -167,7 +167,7 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
             "RequiresCompatibilities": ["EC2"],
             "ExecutionRoleArn": {"Fn::GetAtt": ["ECSTaskExecutionRole", "Arn"]},
             "TaskRoleArn": {"Fn::GetAtt": ["ECSTaskRole", "Arn"]},
-            "Cpu": str(ConfigurationSetAWS._VCPU_PER_INSTANCE[config.get_evaluator_instance_type()] * 1024),
+            "Cpu": str(AwsSdgConfigurationSet._VCPU_PER_INSTANCE[config.get_evaluator_instance_type()] * 1024),
             "ContainerDefinitions": [evaluator_container],
             **({"Volumes": [shared_data_volume]} if evaluator_needs_data_mount else {}),
             "Tags": cost_tags + iu_tags,
@@ -295,7 +295,7 @@ def config_to_cluster(resources: dict, config: ConfigurationSetAWS,
     return resources
 
 
-def _get_model_env(config: ConfigurationSetAWS, storage_type: str, parallelism: dict[str, int], generator_seed: int) -> list[dict[str, str]]:
+def _get_model_env(config: AwsSdgConfigurationSet, storage_type: str, parallelism: dict[str, int], generator_seed: int) -> list[dict[str, str]]:
     model_env = [
         {"Name": "NUM_INFERENCE_STEPS",            "Value": str(config.get_num_inference_steps())},
         {"Name": "RESOLUTION",                     "Value": str(config.get_resolution())},

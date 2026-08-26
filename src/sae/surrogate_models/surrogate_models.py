@@ -1,11 +1,12 @@
 from pathlib import Path
 import numpy as np
+from abc import abstractmethod
 from sklearn.ensemble import RandomForestRegressor
 
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import ConfigurationSet
-from generation_manager import Individual
+from sae.generation_manager.generation_manager import Individual
 
 K = 100   # k: number of CARTs, as in Gu et al. (2022, p. 2706)
 # Splitting tolerance factors (min_impurity_decrease = T_* * σ²), as in Gu et al (2022, p. 2706)
@@ -14,7 +15,7 @@ T_RUN = 1e-4
 T_COST = 2.5e-5
 
 
-class SurrogateModel:
+class SurrogateModel[T: ConfigurationSet]:
     """
         Surrogate model composed of three Random Forests:
       - one predicting *accuracy*  (mAP-like metric, [0, 1])
@@ -49,71 +50,6 @@ class SurrogateModel:
         """Total number of configurations evaluated by the surrogate (predict calls)."""
         return self._surrogate_eval_count
 
-    def initial_design(self, individuals: list[Individual]) -> None:
-        self._X = []
-        self._y_accuracy = []
-        self._y_runtime = []
-        self._y_cost = []
-
-        for ind in individuals:
-            self._X.append(self._config_to_features(ind.config))
-            self._y_accuracy.append(ind.accuracy)
-            self._y_runtime.append(ind.runtime)
-            self._y_cost.append(ind.cost)
-
-        self._fit()
-
-    def retrain(self, individuals: list[Individual]) -> None:
-        for ind in individuals:
-            self._X.append(self._config_to_features(ind.config))
-            self._y_accuracy.append(ind.accuracy)
-            self._y_runtime.append(ind.runtime)
-            self._y_cost.append(ind.cost)
-
-        self._fit()
-
-    def predict_accuracy(self, configuration: ConfigurationSet) -> float:
-        self._check_trained()
-        self._surrogate_eval_count += 1
-        x = np.array([self._config_to_features(configuration)])
-        return float(self._rf_accuracy.predict(x)[0])
-
-    def predict_runtime(self, configuration: ConfigurationSet) -> float:
-        self._check_trained()
-        x = np.array([self._config_to_features(configuration)])
-        pred = float(self._rf_runtime.predict(x)[0])
-        return float(max(0.0, np.expm1(pred)))
-
-    def predict_cost(self, configuration: ConfigurationSet) -> float:
-        self._check_trained()
-        x = np.array([self._config_to_features(configuration)])
-        # Runtime forest predicts in log1p space; reuse that prediction as the
-        # extra feature fed to the cost forest (mirrors the training augmentation).
-        pred_run_log = float(self._rf_runtime.predict(x)[0])
-        x_cost = np.hstack([x, [[pred_run_log]]])
-        pred = float(self._rf_cost.predict(x_cost)[0])
-        return float(max(0.0, np.expm1(pred)))
-
-    def get_rmse(self) -> tuple[float, float, float, float, float]:
-        self._check_trained()
-        X        = np.array(self._X)
-        y_acc    = np.array(self._y_accuracy)
-        y_run    = np.array(self._y_runtime)
-        y_cost   = np.array(self._y_cost)
-        pred_acc = self._rf_accuracy.predict(X)
-        pred_run = self._rf_runtime.predict(X)
-        X_cost = np.column_stack([X, np.log1p(np.maximum(0.0, y_run))])
-        pred_cost = self._rf_cost.predict(X_cost)
-        rmse_acc = float(np.sqrt(np.mean((pred_acc - y_acc) ** 2)))
-        y_run_t = np.log1p(np.maximum(0.0, y_run))
-        rmse_run_log = float(np.sqrt(np.mean((pred_run - y_run_t) ** 2)))
-        y_cost_t = np.log1p(np.maximum(0.0, y_cost))
-        rmse_cost_log = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
-        # Original-space RMSE: back-transform log1p predictions via expm1
-        rmse_run_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_run)) - y_run) ** 2)))
-        rmse_cost_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_cost)) - y_cost) ** 2)))
-        return rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig
-
     def _fit(self) -> None:
         X = np.array(self._X)
         y_acc = np.array(self._y_accuracy)
@@ -147,44 +83,75 @@ class SurrogateModel:
             raise RuntimeError(
                 "The surrogate has not been trained yet. Call initial_design first."
             )
-        
-    def _config_to_features(self, cfg: ConfigurationSet) -> list[float]:
-        cfg_cls = type(cfg)
 
-        # One-hot-encoding of not-ordered categorical variables
-        sched_oh = [0.0, 0.0, 0.0, 0.0]
-        sched_oh[ConfigurationSet._SCHED_STR_TO_IDX[cfg.get_scheduler()]] = 1.0
+    @abstractmethod
+    def _config_to_features(self, cfg: T) -> list[float]:
+        raise NotImplementedError("Subclasses must implement _config_to_features()")
 
-        # Integer encoding of ordered categorical variables
-        num_inference_steps_idx = cfg_cls._num_inference_steps_values.index(cfg.get_num_inference_steps())
-        resolution_idx = cfg_cls._resolution_values.index(cfg.get_resolution())
-        num_generated_images_idx = cfg_cls._num_generated_images_values.index(cfg.get_num_generated_images())
+    def initial_design(self, individuals: list[Individual]) -> None:
+        self._X = []
+        self._y_accuracy = []
+        self._y_runtime = []
+        self._y_cost = []
 
-        gen_vcpus_idx = cfg_cls._generator_vcpus_values.index(cfg._generator_vcpus)
-        gen_gpu_oh = [0.0] * len(cfg_cls._generator_gpu_type)
-        gen_gpu_oh[cfg._generator_gpu_type] = 1.0
+        for ind in individuals:
+            self._X.append(self._config_to_features(ind.config))
+            self._y_accuracy.append(ind.accuracy)
+            self._y_runtime.append(ind.runtime)
+            self._y_cost.append(ind.cost)
 
-        eval_vcpus_idx = cfg_cls._evaluator_vcpus_values.index(cfg._evaluator_vcpus)
-        eval_gpu_oh = [0.0] * len(cfg_cls._evaluator_gpu_type)
-        eval_gpu_oh[cfg._evaluator_gpu_type] = 1.0
+        self._fit()
 
-        compute_units_idx = cfg_cls._compute_values.index(cfg.get_compute_units())
+    def retrain(self, individuals: list[Individual]) -> None:
+        for ind in individuals:
+            self._X.append(self._config_to_features(ind.config))
+            self._y_accuracy.append(ind.accuracy)
+            self._y_runtime.append(ind.runtime)
+            self._y_cost.append(ind.cost)
 
-        storage_oh = [0.0, 0.0, 0.0, 0.0]
-        storage_oh[cfg_cls._STORAGE_TYPE_STR_TO_IDX[cfg.get_storage_type()]] = 1.0
+        self._fit()
 
-        return [
-            float(num_inference_steps_idx),
-            float(resolution_idx),
-            *sched_oh,
-            float(gen_vcpus_idx),
-            *gen_gpu_oh,
-            float(eval_vcpus_idx),
-            *eval_gpu_oh,
-            float(compute_units_idx),
-            *storage_oh,
-            float(num_generated_images_idx),
-        ]
+    def predict_accuracy(self, configuration: T) -> float:
+        self._check_trained()
+        self._surrogate_eval_count += 1
+        x = np.array([self._config_to_features(configuration)])
+        return float(self._rf_accuracy.predict(x)[0])
+
+    def predict_runtime(self, configuration: T) -> float:
+        self._check_trained()
+        x = np.array([self._config_to_features(configuration)])
+        pred = float(self._rf_runtime.predict(x)[0])
+        return float(max(0.0, np.expm1(pred)))
+
+    def predict_cost(self, configuration: T) -> float:
+        self._check_trained()
+        x = np.array([self._config_to_features(configuration)])
+        # Runtime forest predicts in log1p space; reuse that prediction as the
+        # extra feature fed to the cost forest (mirrors the training augmentation).
+        pred_run_log = float(self._rf_runtime.predict(x)[0])
+        x_cost = np.hstack([x, [[pred_run_log]]])
+        pred = float(self._rf_cost.predict(x_cost)[0])
+        return float(max(0.0, np.expm1(pred)))
+
+    def get_rmse(self) -> tuple[float, float, float, float, float]:
+        self._check_trained()
+        X        = np.array(self._X)
+        y_acc    = np.array(self._y_accuracy)
+        y_run    = np.array(self._y_runtime)
+        y_cost   = np.array(self._y_cost)
+        pred_acc = self._rf_accuracy.predict(X)
+        pred_run = self._rf_runtime.predict(X)
+        X_cost = np.column_stack([X, np.log1p(np.maximum(0.0, y_run))])
+        pred_cost = self._rf_cost.predict(X_cost)
+        rmse_acc = float(np.sqrt(np.mean((pred_acc - y_acc) ** 2)))
+        y_run_t = np.log1p(np.maximum(0.0, y_run))
+        rmse_run_log = float(np.sqrt(np.mean((pred_run - y_run_t) ** 2)))
+        y_cost_t = np.log1p(np.maximum(0.0, y_cost))
+        rmse_cost_log = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
+        # Original-space RMSE: back-transform log1p predictions via expm1
+        rmse_run_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_run)) - y_run) ** 2)))
+        rmse_cost_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_cost)) - y_cost) ** 2)))
+        return rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig
 
     def check_ranking_correlation(self, individuals: list[Individual], test_random_state=234123, test_size=0.2) -> None:
         """Train on 80 % of individuals, score on the held-out 20 % to check overfitting."""

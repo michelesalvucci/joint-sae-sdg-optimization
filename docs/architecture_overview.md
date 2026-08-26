@@ -56,6 +56,9 @@ TODO
 
 # extendability
 -- notes on extendablity (TODO: after Configuration refactoring)
+-- can extend to other cloud provider
+-- can extend beyond the current optimization problem to other joint optimization problems with cloud, thanks to generics patterns
+-- limitation: synthetic dataset not extendable (only AWS)
 
 # Tests
 

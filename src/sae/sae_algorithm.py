@@ -1,3 +1,4 @@
+from abc import abstractmethod
 import pickle
 from pathlib import Path
 import pandas as pd
@@ -5,17 +6,14 @@ import pandas as pd
 import sys
 from monitoring.run_logger import RunLogger
 from monitoring.chart_tracker import ChartTracker
-from generation_manager import GenerationManager, Individual
-from monitoring.file_manager import write_candidates_to_csv, write_pareto_front_to_csv
+from generation_manager.generation_manager import GenerationManager, Individual
 from parameters import CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
-from surrogate_models import SurrogateModel
-from cloud_provider.cloud_provider_factory import CloudProviderFactory
-from cloud_provider.cloud_provider import CloudProvider
+from surrogate_models.surrogate_models import SurrogateModel
 sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import ConfigurationSet
 
 
-class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
+class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]:
 
     def __init__(self, state: dict = {}) -> None:
         self.state = state
@@ -120,7 +118,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             if candidate.config.encode() not in archived_config_encodings
         ]
         return candidates
-    
+
     def _save_checkpoint(self) -> Path:
         CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
         path = CHECKPOINT_DIR / f"checkpoint_fe{self.state['fe']}_gen{self.state['generation']}.pkl"
@@ -138,15 +136,15 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         run_logger: RunLogger = self.state["run_logger"]
         archive: list[Individual] = self.state["archive"]
         fe: int = self.state["fe"]
-        surrogate_models: SurrogateModel = self.state["surrogate"]
+        surrogate_models: U = self.state["surrogate"]
 
         chart_tracker.plot_all()
-        chart_tracker.plot_top_distributions(self.state["pareto_front"])
+        chart_tracker.plot_top_distributions(self.state["pareto_front"], self.configuration_set_cls())
 
         # Final log and cleanup
         run_logger.log_space_coverage(
             fe=fe,
-            total_combinations=ConfigurationSet.total_combinations(),
+            total_combinations=self.configuration_set_cls().total_combinations(),
             surrogate_evals=surrogate_models.surrogate_eval_count,
         )
 
@@ -163,10 +161,26 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             and ind.runtime <= self.state["bar_T"]
             and ind.cost <= self.state["bar_C"]
         ]
-        write_pareto_front_to_csv(filtered_pareto_front)
+        self._write_pareto_front_to_csv(filtered_pareto_front)
+
+    @abstractmethod
+    def _resume_configuration_set(self, row: pd.Series) -> D:
+        raise NotImplementedError("Subclasses must implement _resume_configuration_set()")
+
+    @abstractmethod
+    def _generate_templates(self, measurable_candidates: list[Individual]):
+        raise NotImplementedError("Subclasses must implement _generate_templates()")
+
+    @abstractmethod
+    def _write_candidates_to_csv(self, candidates: list[Individual], generation: int) -> Path:
+        raise NotImplementedError("Subclasses must implement _write_candidates_to_csv()")
+
+    @abstractmethod
+    def _write_pareto_front_to_csv(self, pareto_front: list[Individual]) -> Path:
+        raise NotImplementedError("Subclasses must implement _write_pareto_front_to_csv()")
 
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
-              parent_sampler_seed, random_forest_state_seed, provider: str = "AWS", P_0: float = 0.45, bar_A: float = 0.37, bar_C: float = 1.5, bar_T: float = 3600):
+              parent_sampler_seed, random_forest_state_seed, P_0: float = 0.45, bar_A: float = 0.37, bar_C: float = 1.5, bar_T: float = 3600):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
@@ -174,7 +188,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         run_logger = RunLogger()
         generation_manager = self.generation_manager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                              parent_sampler_seed=parent_sampler_seed)
-        cloud_provider: CloudProvider = CloudProviderFactory.get_cloud_provider(provider)
         cumulative_cost = 0.0
 
         # Algorithm 1 - 1: Set fe=0
@@ -193,7 +206,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         # Algorithm 1 - 6: POP=InitializePOPs(P)
         population: list[Individual] = []
         for _, row in lhs_samples.iterrows():
-            config: ConfigurationSet = cloud_provider.resume_configuration_set(row)
+            config: D = self._resume_configuration_set(row)
             ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
             if config.compute_feasibility():
                 population.append(ind)
@@ -219,7 +232,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
                                      bar_A=bar_A, bar_C=bar_C, bar_T=bar_T)
         run_logger.log_space_coverage(
             fe=fe,
-            total_combinations=ConfigurationSet.total_combinations(),
+            total_combinations=self.configuration_set_cls().total_combinations(),
             surrogate_evals=surrogate_models.surrogate_eval_count,
         )
 
@@ -232,7 +245,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             "surrogate": surrogate_models,
             "run_logger": run_logger,
             "chart_tracker": chart_tracker,
-            "cloud_provider": cloud_provider,
             "generation": 0,
             "generation_manager": generation_manager,
             "pareto_front": pareto_front,
@@ -256,7 +268,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         surrogate_models: U = self.state["surrogate"]
         run_logger: RunLogger = self.state["run_logger"]
         chart_tracker: ChartTracker = self.state["chart_tracker"]
-        cloud_provider: CloudProvider = self.state["cloud_provider"]
         generation_counter = self.state["generation"]
 
         raw_real_evaluated_candidates = pd.read_csv(candidates_evaluation_file)
@@ -266,7 +277,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         real_evaluated_candidates = []
         batch_cost = 0.0
         for _, row in raw_real_evaluated_candidates.iterrows():
-            config = cloud_provider.resume_configuration_set(row)
+            config = self._resume_configuration_set(row)
             if config.compute_feasibility() == False:
                 continue
             ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
@@ -310,7 +321,6 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         generation_manager: GenerationManager = self.state["generation_manager"]
         run_logger: RunLogger = self.state["run_logger"]
         chart_tracker: ChartTracker = self.state["chart_tracker"]
-        cloud_provider: CloudProvider = self.state["cloud_provider"]
         surrogate_models: U = self.state["surrogate"]
         fe = self.state["fe"]
         population = self.state["population"]
@@ -374,21 +384,21 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
         if len(measurable_candidates) > 0:
             self.state["consecutive_no_candidates"] = 0
             checkpoint_file: Path = self._save_checkpoint()
-            candidates_file: Path = write_candidates_to_csv(measurable_candidates, self.state["generation"])
+            candidates_file: Path = self._write_candidates_to_csv(measurable_candidates, self.state["generation"])
 
             run_logger.log_required_evaluations(len(candidates), len(measurable_candidates))
 
             if not OFFLINE_EXECUTION:
                 chart_tracker.plot_all()
-                chart_tracker.plot_top_distributions(self.state["pareto_front"])
+                chart_tracker.plot_top_distributions(self.state["pareto_front"], self.configuration_set_cls())
                 filtered_pareto_front = [
                     ind for ind in self.state["pareto_front"]
                     if ind.accuracy >= self.state["bar_A"] 
                     and ind.runtime <= self.state["bar_T"]
                     and ind.cost <= self.state["bar_C"]
                 ]
-                write_pareto_front_to_csv(filtered_pareto_front)
-                cloud_provider.generate_templates(measurable_candidates)
+                self._write_pareto_front_to_csv(filtered_pareto_front)
+                self._generate_templates(measurable_candidates)
                 return
             else:
                 self.resume(checkpoint_file, candidates_file)
@@ -439,9 +449,12 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel]:
             self.state["best_cost"] = best_cost
 
     def surrogate_model(self, random_state: int) -> U:
-        return SurrogateModel(random_state=random_state)
+        return U(random_state=random_state)
     
     def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
                    parent_sampler_seed: int) -> T:
-        return GenerationManager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
+        return T(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                  parent_sampler_seed=parent_sampler_seed)
+
+    def configuration_set_cls(self) -> type[D]:
+        return D

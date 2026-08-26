@@ -4,7 +4,7 @@ from pathlib import Path
 
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
-from generation_manager import Individual
+from sae.generation_manager.generation_manager import Individual
 from parameters import LOGS_DIR
 
 

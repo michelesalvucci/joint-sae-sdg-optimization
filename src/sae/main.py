@@ -1,11 +1,12 @@
 from pathlib import Path
 
-from sae_algorithm import SaeAlgorithm
-import lhs_sampler
-from baselines.model_only import mo_lhs_sampler
-from baselines.cloud_only import co_lhs_sampler
-from baselines.cloud_only.co_saea import CloudOnlySaeAlgorithm
-from baselines.model_only.mo_saea import ModelOnlySaeAlgorithm
+from lhs.aws_joint_sdg_lhs import AwsJointSdgLhs
+from lhs.aws_mo_sdg_lhs import AwsMoSdgLhs
+from lhs.aws_co_sdg_lhs import AwsCoSdgLhs
+
+from aws_joint_sdg_sae_algorithm import AwsJointSdgSaeAlgorithm
+from aws_mo_sdg_sae_algorithm import AwsMoSdgSaeAlgorithm
+from aws_co_sdg_sae_algorithm import AwsCoSdgSaeAlgorithm
 
 
 def compile_args(parser_p):
@@ -63,28 +64,28 @@ if __name__ == "__main__":
     # Parse CLI arguments and execute the appropriate algorithm mode
     args = parser.parse_args()
     if args.algorithm == "main":
-        algorithm = SaeAlgorithm()
+        algorithm = AwsJointSdgSaeAlgorithm()
     elif args.algorithm == "model-only":
-        algorithm = ModelOnlySaeAlgorithm()
+        algorithm = AwsMoSdgSaeAlgorithm()
     elif args.algorithm == "cloud-only":
-        algorithm = CloudOnlySaeAlgorithm()
+        algorithm = AwsCoSdgSaeAlgorithm()
     elif args.algorithm == "lhs-sampler":
-        configurations = lhs_sampler.extract_lhs_samples(
-            provider=args.provider,
+        sampler = AwsJointSdgLhs()
+        configurations = sampler.extract_lhs_samples(
             n_samples=args.n_samples,
             seed=args.seed
         )
         exit(0)
     elif args.algorithm == "model-only-lhs-sampler":
-        configurations = mo_lhs_sampler.extract_lhs_samples(
-            provider=args.provider,
+        sampler = AwsMoSdgLhs()
+        configurations = sampler.extract_lhs_samples(
             n_samples=args.n_samples,
             seed=args.seed
         )
         exit(0)
     elif args.algorithm == "cloud-only-lhs-sampler":
-        configurations = co_lhs_sampler.extract_lhs_samples(
-            provider=args.provider,
+        sampler = AwsCoSdgLhs()
+        configurations = sampler.extract_lhs_samples(
             n_samples=args.n_samples,
             seed=args.seed
         )
@@ -97,7 +98,6 @@ if __name__ == "__main__":
                         ranking_seed=args.ranking_seed,
                         parent_sampler_seed=args.parent_sampler_seed,
                         random_forest_state_seed=args.random_forest_state_seed,
-                        provider=args.provider,
                         P_0=args.p0,
                         bar_A=args.bar_A,
                         bar_C=args.bar_C,

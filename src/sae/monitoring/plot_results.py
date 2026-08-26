@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use("Agg")   # non-interactive backend; works without a display
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
-
+from entity.configuration_set import ConfigurationSet
 
 
 # ── colour palette (accessible, colour-blind-friendly) ───────────────────────
@@ -196,10 +196,7 @@ def plot_real_run_costs(tracking: dict, out_dir: str | Path = "logs") -> Path:
 
 # ── Chart 5: Parameter distributions among top-N individuals ─────────────────
 
-def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = "logs") -> Path:
-    from entity.configuration_set import ConfigurationSet
-    from entity.configuration_set_aws import ConfigurationSetAWS
-
+def plot_parameter_distributions(individuals: "Sequence", config_cls: type[ConfigurationSet], out_dir: str | Path = "logs") -> Path:
     sorted_inds = sorted(
         individuals,
         key=lambda ind: (-float(ind.accuracy), float(ind.runtime), float(ind.cost)),
@@ -210,58 +207,7 @@ def plot_parameter_distributions(individuals: "Sequence", out_dir: str | Path = 
         return Path(out_dir) / "param_distributions.png"
 
     # ── parameter definitions (label, ordered possible values, extractor) ────
-    param_specs: list[tuple[str, list, callable]] = [
-        (
-            "Inference Steps",
-            ConfigurationSet._num_inference_steps_values,
-            lambda ind: ind.config.get_num_inference_steps(),
-        ),
-        (
-            "Num Generated Images",
-            ConfigurationSet._num_generated_images_values,
-            lambda ind: ind.config.get_num_generated_images(),
-        ),
-        (
-            "Resolution",
-            ConfigurationSet._resolution_values,
-            lambda ind: ind.config.get_resolution(),
-        ),
-        (
-            "Scheduler",
-            list(ConfigurationSet._SCHED_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_scheduler(),
-        ),
-        (
-            "Generator vCPUs",
-            ConfigurationSet._generator_vcpus_values,
-            lambda ind: ind.config._generator_vcpus,
-        ),
-        (
-            "Generator GPU Type",
-            list(ConfigurationSetAWS._GPU_TYPE_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_generator_gpu_type(),
-        ),
-        (
-            "Evaluator vCPUs",
-            ConfigurationSet._evaluator_vcpus_values,
-            lambda ind: ind.config._evaluator_vcpus,
-        ),
-        (
-            "Evaluator GPU Type",
-            list(ConfigurationSetAWS._GPU_TYPE_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_evaluator_gpu_type(),
-        ),
-        (
-            "Compute Units",
-            ConfigurationSet._compute_values,
-            lambda ind: ind.config.get_compute_units(),
-        ),
-        (
-            "Storage Type",
-            list(ConfigurationSetAWS._STORAGE_TYPE_STR_TO_IDX.keys()),
-            lambda ind: ind.config.get_storage_type(),
-        )
-    ]
+    param_specs: list[tuple[str, list, callable]] = config_cls.parameters_distribution()
 
     # ── layout: 4 columns, as many rows as needed ─────────────────────────────
     n_params = len(param_specs)

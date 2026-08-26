@@ -13,9 +13,9 @@ from sklearn.model_selection import train_test_split
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from entity.configuration_set import KEYS
-from entity.configuration_set_aws import ConfigurationSetAWS
-from sae.generation_manager import Individual
+from src.entity.sdg_configuration_set import KEYS
+from src.entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
+from src.sae.generation_manager.generation_manager import Individual
 
 RAW_FEATURE_NAMES = [
     "steps", "resolution", "scheduler",
@@ -49,7 +49,7 @@ def load_individuals(csv_path: Path) -> list[Individual]:
     df = pd.read_csv(csv_path)
     individuals = []
     for _, row in df.iterrows():
-        config = ConfigurationSetAWS(**{k: v for k, v in row.to_dict().items() if k in KEYS})
+        config = AwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in KEYS})
         if config.compute_feasibility() and pd.notna(row.get("accuracy")):
             individuals.append(Individual(
                 config=config,
@@ -168,7 +168,7 @@ def _plot_importance_by_resolution(
 ) -> None:
     RES_IDX = feature_names.index("resolution")
     res_indices = sorted(set(X_val[:, RES_IDX].astype(int)))
-    res_labels = [str(ConfigurationSetAWS._resolution_values[i]) for i in res_indices]
+    res_labels = [str(AwsSdgConfigurationSet._resolution_values[i]) for i in res_indices]
 
     res_results = []
     for res_idx_val in res_indices:

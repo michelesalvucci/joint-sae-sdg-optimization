@@ -5,14 +5,14 @@ from typing import Any
 
 _LAMBDA_SRC_DIR = Path(__file__).parent.parent / "lambda_src"
 sys.path.append(str(Path(__file__).parent.parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.constants import ROOT_VOLUME_SIZE, STACK_NAME
 from aws.resources.tags import get_cost_tags, get_iu_tags
 from aws.utils import EFS_READ_COST_PER_GB, EFS_WRITE_COST_PER_GB, INSTANCE_HOURLY_RATE, STORAGE_COST_GB_MONTH
 from aws.resources.storage import set_ebs_provisioned_storage
 
 
-def config_to_metrics_function(resources: dict, config: ConfigurationSetAWS, storage_type: str, 
+def config_to_metrics_function(resources: dict, config: AwsSdgConfigurationSet, storage_type: str, 
                                storage_perf: str,
                                generator_instance_count: int,
                                trainer_instance_count: int
@@ -117,7 +117,7 @@ def config_to_metrics_function(resources: dict, config: ConfigurationSetAWS, sto
     return resources
 
 
-def config_to_scale_in_function(resources: dict, config: ConfigurationSetAWS) -> dict:
+def config_to_scale_in_function(resources: dict, config: AwsSdgConfigurationSet) -> dict:
 
     scale_in_handler_code = (_LAMBDA_SRC_DIR / "scale_in_handler.py").read_text()
     resources["ScaleInHandlerLambdaRole"] = {
@@ -186,7 +186,7 @@ def config_to_scale_in_function(resources: dict, config: ConfigurationSetAWS) ->
     return resources
 
 
-def config_to_teardown_function(resources: dict, config: ConfigurationSetAWS, storage_type: str) -> dict:
+def config_to_teardown_function(resources: dict, config: AwsSdgConfigurationSet, storage_type: str) -> dict:
     teardown_lambda_code = (_LAMBDA_SRC_DIR / "teardown_handler.py").read_text()
     teardown_function_name = f"{STACK_NAME}-teardown"
     teardown_policy_statements: list[dict[str, Any]] = [
@@ -323,7 +323,7 @@ def config_to_teardown_function(resources: dict, config: ConfigurationSetAWS, st
     return resources
 
 
-def config_to_storage_orchestrator_function(resources: dict, config: ConfigurationSetAWS, storage_type: str) -> dict:
+def config_to_storage_orchestrator_function(resources: dict, config: AwsSdgConfigurationSet, storage_type: str) -> dict:
     
     storage_orchestrator_code = (_LAMBDA_SRC_DIR / "storage_orchestrator_handler.py").read_text()
     storage_orchestrator_policy_statements: list[dict[str, Any]] = []

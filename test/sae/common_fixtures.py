@@ -1,10 +1,8 @@
 from unittest.mock import MagicMock
 
-from sae_algorithm import SaeAlgorithm
-from generation_manager import Individual
-from baselines.model_only.mo_saea import ModelOnlySaeAlgorithm
-from baselines.cloud_only.co_saea import CloudOnlySaeAlgorithm
-from cloud_provider.aws_provider import AwsProvider
+from aws_joint_sdg_sae_algorithm import AwsJointSdgSaeAlgorithm
+from aws_co_sdg_sae_algorithm import AwsCoSdgSaeAlgorithm
+from aws_mo_sdg_sae_algorithm import AwsMoSdgSaeAlgorithm
 
 
 class TestSurrogate:
@@ -39,36 +37,25 @@ class TestSurrogate:
         return self._cost
 
 
-class TestSaeAlgorithm(SaeAlgorithm):
+class TestSaeAlgorithm(AwsJointSdgSaeAlgorithm):
     __test__ = False
 
     def surrogate_model(self, random_state):
         return TestSurrogate()
 
 
-class TestModelOnlySaeAlgorithm(ModelOnlySaeAlgorithm):
+class TestModelOnlySaeAlgorithm(AwsMoSdgSaeAlgorithm):
     __test__ = False
 
     def surrogate_model(self, random_state):
         return TestSurrogate()
 
 
-class TestCloudOnlySaeAlgorithm(CloudOnlySaeAlgorithm):
+class TestCloudOnlySaeAlgorithm(AwsCoSdgSaeAlgorithm):
     __test__ = False
 
     def surrogate_model(self, random_state):
         return TestSurrogate()
-
-
-class TestAwsProvider(AwsProvider):
-    __test__ = False
-
-    def __init__(self):
-        super().__init__()
-        self.submitted_jobs = []
-
-    def generate_templates(self, measurable_candidates: list[Individual]):
-        print(f"Generating templates for {len(measurable_candidates)} candidates...")
 
 
 def default_state():
@@ -82,7 +69,6 @@ def default_state():
         "surrogate": TestSurrogate(),
         "run_logger": MagicMock(),
         "chart_tracker": MagicMock(),
-        "cloud_provider": TestAwsProvider(),
         "generation": 3,
         "pareto_front": [],
         "NP": 100,

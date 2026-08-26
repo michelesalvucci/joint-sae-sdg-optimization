@@ -2,10 +2,10 @@ from pathlib import Path
 import sys
 
 sys.path.append(str(Path(__file__).parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
-def get_cost_tags(config: ConfigurationSetAWS) -> list[dict[str, str]]:
+def get_cost_tags(config: AwsSdgConfigurationSet) -> list[dict[str, str]]:
     cost_tag_key   = "102307084ConfigEncoded"
     cost_tag_value = config.encode()
     return [

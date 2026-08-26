@@ -1,16 +1,9 @@
-"""Generate 3D Pareto front visualization."""
-
 import sys
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
-import numpy as np
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from sae.generation_manager import Individual, GenerationManager
-from entity.configuration_set import KEYS
-from entity.configuration_set_aws import ConfigurationSetAWS
 
 
 def load_pareto_front_from_csv(csv_path: Path | str) -> pd.DataFrame:

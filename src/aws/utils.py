@@ -5,7 +5,7 @@ if _src not in _sys.path:
 
 import math
 from typing import Any
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
 # On-demand hourly rates (USD/hr) – eu-central-1
@@ -50,7 +50,7 @@ EFS_WRITE_COST_PER_GB: float = 0.07
 EBS_IOPS_COST_PER_IOPS_MONTH: float = 0.149
 
 
-def compute_parallelism(config: ConfigurationSetAWS) -> dict[str, Any]:
+def compute_parallelism(config: AwsSdgConfigurationSet) -> dict[str, Any]:
     """Determine ECS task replica count, per-task GPU allocation, and image distribution.
 
     Ogni task riceve esplicitamente il numero di immagini da generare
@@ -58,7 +58,7 @@ def compute_parallelism(config: ConfigurationSetAWS) -> dict[str, Any]:
     dal consumo di risorse dell'istanza.
     """
     instance_type = config.get_generator_instance_type()
-    gpus_per_node = ConfigurationSetAWS._GPU_PER_INSTANCE[instance_type]
+    gpus_per_node = AwsSdgConfigurationSet._GPU_PER_INSTANCE[instance_type]
     compute_units = config.get_compute_units()
     total_images  = config.get_num_generated_images()
 

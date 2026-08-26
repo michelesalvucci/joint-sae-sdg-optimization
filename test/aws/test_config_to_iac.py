@@ -5,8 +5,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "src"))
 
 from aws.config_to_iac import config_to_cloudformation
-from entity.configuration_set_aws import ConfigurationSetAWS
-
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
 def _read_env(env_list):
@@ -18,7 +17,7 @@ def _read_tags(tags_list):
 
 
 def test_config_to_cloudformation_generates_basic_s3_template():
-    config = ConfigurationSetAWS(
+    config = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,
@@ -55,7 +54,7 @@ def test_config_to_cloudformation_generates_basic_s3_template():
 
 
 def test_model_environment_variables_are_forwarded_to_generator_task():
-    config = ConfigurationSetAWS(
+    config = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,
@@ -83,7 +82,7 @@ def test_model_environment_variables_are_forwarded_to_generator_task():
 
 
 def test_multiple_compute_units_enable_sharding_env_vars():
-    config = ConfigurationSetAWS(
+    config = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,
@@ -115,7 +114,7 @@ def test_multiple_compute_units_enable_sharding_env_vars():
 
 
 def test_state_machine_distributes_tasks_correctly_when_compute_units_ge_two():
-    config = ConfigurationSetAWS(
+    config = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,
@@ -162,7 +161,7 @@ def test_state_machine_distributes_tasks_correctly_when_compute_units_ge_two():
 
 
 def test_config_to_cloudformation_uses_efs_resources_when_selected():
-    config = ConfigurationSetAWS(
+    config = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,
@@ -185,7 +184,7 @@ def test_config_to_cloudformation_uses_efs_resources_when_selected():
 
 
 def test_evaluator_instance_properties_are_forwarded_to_evaluator_task():
-    config = ConfigurationSetAWS(
+    config = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,

@@ -4,9 +4,8 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from sae.generation_manager import Individual, GenerationManager
-from entity.configuration_set import KEYS
-from entity.configuration_set_aws import ConfigurationSetAWS
+from sae.generation_manager.generation_manager import Individual, GenerationManager
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
 def load_individuals_from_csv(csv_path: Path | str) -> list[Individual]:
@@ -17,8 +16,8 @@ def load_individuals_from_csv(csv_path: Path | str) -> list[Individual]:
 
     for _, row in df.iterrows():
         # Extract configuration parameters
-        config_params = {k: v for k, v in row.to_dict().items() if k in KEYS}
-        config = ConfigurationSetAWS(**config_params)
+        config_params = {k: v for k, v in row.to_dict().items() if k in AwsSdgConfigurationSet.get_dimensions().keys()}
+        config = AwsSdgConfigurationSet(**config_params)
 
         # Create Individual with actual objectives
         individual = Individual(

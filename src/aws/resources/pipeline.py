@@ -4,13 +4,13 @@ from pathlib import Path
 from typing import Any
 
 sys.path.append(str(Path(__file__).parent.parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.constants import STACK_NAME
 from aws.resources.state_machine import build_state_machine_definition
 from aws.resources.tags import get_cost_tags, get_iu_tags
 
 
-def config_to_pipeline(resources: dict, config: ConfigurationSetAWS,
+def config_to_pipeline(resources: dict, config: AwsSdgConfigurationSet,
     parallelism: dict[str, int],
     storage_type: str,
     generator_capacity_provider_name: str,

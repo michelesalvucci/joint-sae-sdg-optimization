@@ -1,14 +1,12 @@
-import sys
-from pathlib import Path
+from typing import override
 
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
-from surrogate_models import SurrogateModel
+from .aws_joint_sdg_surrogate_models import AwsJointSdgSurrogateModel
 
 
-class LinearModelSurrogate(SurrogateModel):
+class AwsJointSdgLinearModelSurrogate(AwsJointSdgSurrogateModel):
 
     def __init__(self, random_state=None) -> None:
         super().__init__(random_state)
@@ -18,6 +16,7 @@ class LinearModelSurrogate(SurrogateModel):
         self._rf_runtime = LinearRegression()
         self._rf_cost = LinearRegression()
 
+    @override
     def _fit(self) -> None:
         X = np.array(self._X)
         y_acc = np.array(self._y_accuracy)

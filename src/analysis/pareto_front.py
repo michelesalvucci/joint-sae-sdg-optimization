@@ -5,9 +5,8 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from sae.generation_manager import Individual, GenerationManager
-from entity.configuration_set import KEYS
-from entity.configuration_set_aws import ConfigurationSetAWS
+from sae.generation_manager.generation_manager import Individual, GenerationManager
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
 def _compute_pareto_front(individuals: list[Individual]) -> list[Individual]:
@@ -33,14 +32,14 @@ def load_individuals_from_csv(csv_path: Path | str) -> list[Individual]:
     
     for _, row in df.iterrows():
         # Extract configuration parameters
-        config_params = {k: v for k, v in row.to_dict().items() if k in KEYS}
+        config_params = {k: v for k, v in row.to_dict().items() if k in AwsSdgConfigurationSet.get_dimensions().keys()}
 
         # Map string-encoded fields to their integer indices
         sched = config_params.get("scheduler")
         if isinstance(sched, str):
-            config_params["scheduler"] = ConfigurationSetAWS._SCHED_STR_TO_IDX[sched]
+            config_params["scheduler"] = AwsSdgConfigurationSet._SCHED_STR_TO_IDX[sched]
 
-        config = ConfigurationSetAWS(**config_params)
+        config = AwsSdgConfigurationSet(**config_params)
         
         # Create Individual with actual objectives
         individual = Individual(

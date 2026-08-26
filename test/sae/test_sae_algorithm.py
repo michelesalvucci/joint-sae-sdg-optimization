@@ -5,16 +5,18 @@ import pytest
 from common_fixtures import TestSaeAlgorithm, TestSurrogate, TestModelOnlySaeAlgorithm, TestCloudOnlySaeAlgorithm, default_state
 
 import sae_algorithm as sae_module
+import aws_joint_sdg_sae_algorithm
 from sae_algorithm import SaeAlgorithm
-from generation_manager import GenerationManager, Individual
-from entity.configuration_set_aws import ConfigurationSetAWS
-from baselines.model_only.mo_generation import ModelOnlyGeneration
-from baselines.cloud_only.co_generation import CloudOnlyGeneration
+from aws_joint_sdg_sae_algorithm import AwsJointSdgSaeAlgorithm
+from generation_manager.generation_manager import GenerationManager, Individual
+from generation_manager.aws_co_sdg_generation_manager import AwsCoSdgGenerationManager
+from generation_manager.aws_mo_sdg_generation_manager import AwsMoSdgGenerationManager
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
-def _cheap_config(num_inference_steps: int = 4, storage_type: int = 0, compute_units: int = 1) -> ConfigurationSetAWS:
+def _cheap_config(num_inference_steps: int = 4, storage_type: int = 0, compute_units: int = 1) -> AwsSdgConfigurationSet:
     """A minimal-resource AWS configuration that is always feasible regardless of the diffusion params."""
-    return ConfigurationSetAWS(
+    return AwsSdgConfigurationSet(
         num_inference_steps=num_inference_steps, resolution=256, scheduler=0,
         num_generated_images=50, generator_vcpus=4, generator_gpu_type=0,
         evaluator_vcpus=4, evaluator_gpu_type=0,
@@ -39,13 +41,13 @@ def test_start_initializes_state_from_lhs_file(monkeypatch):
     monkeypatch.setattr(sae_module, "RunLogger", MagicMock)
     monkeypatch.setattr(sae_module, "ChartTracker", MagicMock)
     mock_iteration = MagicMock()
-    monkeypatch.setattr(SaeAlgorithm, "iteration", mock_iteration)
+    monkeypatch.setattr(AwsJointSdgSaeAlgorithm, "iteration", mock_iteration)
 
     algo = TestSaeAlgorithm(state={})
     algo.start(
         lhs_sampled_file=_LHS_CSV_FIXTURE, FE=95,
         crossover_seed=1, mutation_seed=2, ranking_seed=3, parent_sampler_seed=4,
-        random_forest_state_seed=5, provider="AWS",
+        random_forest_state_seed=5,
         P_0=0.55, bar_A=0.319, bar_C=1.5, bar_T=2276,
     )
 
@@ -66,9 +68,9 @@ def test_start_is_deterministic(monkeypatch):
     chart_tracker_mock.plot_top_distributions = MagicMock()
     monkeypatch.setattr(sae_module, "ChartTracker", MagicMock(return_value=chart_tracker_mock))
     write_candidates_mock = MagicMock(return_value=Path("mock_candidates.csv"))
-    monkeypatch.setattr(sae_module, "write_candidates_to_csv", write_candidates_mock)
-    monkeypatch.setattr(sae_module, "write_pareto_front_to_csv", MagicMock())
-    monkeypatch.setattr(SaeAlgorithm, "_save_checkpoint", lambda self: Path("fake_checkpoint.pkl"))
+    monkeypatch.setattr(aws_joint_sdg_sae_algorithm, "write_candidates_to_csv", write_candidates_mock)
+    monkeypatch.setattr(aws_joint_sdg_sae_algorithm, "write_pareto_front_to_csv", MagicMock())
+    monkeypatch.setattr(AwsJointSdgSaeAlgorithm, "_save_checkpoint", lambda self: Path("fake_checkpoint.pkl"))
 
     start_args = {
         "lhs_sampled_file": _LHS_CSV_FIXTURE,
@@ -78,7 +80,6 @@ def test_start_is_deterministic(monkeypatch):
         "ranking_seed": 3,
         "parent_sampler_seed": 4,
         "random_forest_state_seed": 5,
-        "provider": "AWS",
         "P_0": 0.55,
         "bar_A": 0.319,
         "bar_C": 1.5,
@@ -107,7 +108,7 @@ def test_start_is_deterministic(monkeypatch):
 
 def test_resume_and_fe_advances(monkeypatch):
     mock_iteration = MagicMock()
-    monkeypatch.setattr(SaeAlgorithm, "iteration", mock_iteration)
+    monkeypatch.setattr(AwsJointSdgSaeAlgorithm, "iteration", mock_iteration)
 
     # Fixture holds one real-evaluated candidate, strictly better than `existing` in all three objectives.
     def _load_checkpoint(self, path):
@@ -133,7 +134,7 @@ def test_resume_and_fe_advances(monkeypatch):
 
 def test_resume_and_terminates(monkeypatch):
     write_pareto_mock = MagicMock()
-    monkeypatch.setattr(sae_module, "write_pareto_front_to_csv", write_pareto_mock)
+    monkeypatch.setattr(aws_joint_sdg_sae_algorithm, "write_pareto_front_to_csv", write_pareto_mock)
 
     # Fixture holds one real-evaluated candidate, strictly better than `existing` in all three objectives.
     def _load_checkpoint(self, path):
@@ -164,8 +165,8 @@ def test_resume_and_terminates(monkeypatch):
 def test_iteration_writes_candidates_when_offspring_dominate(monkeypatch):
     write_candidates_mock = MagicMock(return_value=Path("fake_candidates.csv"))
     write_pareto_mock = MagicMock()
-    monkeypatch.setattr(sae_module, "write_candidates_to_csv", write_candidates_mock)
-    monkeypatch.setattr(sae_module, "write_pareto_front_to_csv", write_pareto_mock)
+    monkeypatch.setattr(aws_joint_sdg_sae_algorithm, "write_candidates_to_csv", write_candidates_mock)
+    monkeypatch.setattr(aws_joint_sdg_sae_algorithm, "write_pareto_front_to_csv", write_pareto_mock)
     monkeypatch.setattr(SaeAlgorithm, "_save_checkpoint", lambda self: Path("fake_checkpoint.pkl"))
 
     ind1 = Individual(config=_cheap_config(4), accuracy=0.35, runtime=200, cost=1.0)
@@ -246,8 +247,8 @@ def test_iteration_with_no_candidates(monkeypatch):
 @pytest.mark.parametrize(
     "algorithm_cls, generation_cls, expected_gene_count",
     [
-        (TestModelOnlySaeAlgorithm, ModelOnlyGeneration, 4),
-        (TestCloudOnlySaeAlgorithm, CloudOnlyGeneration, 6),
+        (TestModelOnlySaeAlgorithm, AwsMoSdgGenerationManager, 4),
+        (TestCloudOnlySaeAlgorithm, AwsCoSdgGenerationManager, 6),
     ],
 )
 def test_start_extends_to_baselines_with_different_dimensions(monkeypatch, algorithm_cls, generation_cls, expected_gene_count):
@@ -261,7 +262,7 @@ def test_start_extends_to_baselines_with_different_dimensions(monkeypatch, algor
     algo.start(
         lhs_sampled_file=_LHS_CSV_FIXTURE, FE=95,
         crossover_seed=1, mutation_seed=2, ranking_seed=3, parent_sampler_seed=4,
-        random_forest_state_seed=5, provider="AWS",
+        random_forest_state_seed=5,
         P_0=0.55, bar_A=0.319, bar_C=1.5, bar_T=2276,
     )
 

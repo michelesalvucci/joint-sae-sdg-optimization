@@ -4,13 +4,13 @@ from typing import Any
 
 
 sys.path.append(str(Path(__file__).parent.parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.constants import ROOT_VOLUME_SIZE, STACK_NAME
 from aws.resources.tags import get_cost_tags, get_iu_tags
 from aws.resources.storage import build_user_data, set_ebs_provisioned_storage
 
 
-def config_to_instances(resources: dict, config: ConfigurationSetAWS,
+def config_to_instances(resources: dict, config: AwsSdgConfigurationSet,
     storage_type: str,
     storage_perf: str,
     generator_instance_count: int,
@@ -142,7 +142,7 @@ def config_to_instances(resources: dict, config: ConfigurationSetAWS,
     return resources
 
 
-def _build_launch_template(config: ConfigurationSetAWS, storage_type: str, storage_perf: str, template_name: str, node_role: str) -> dict[str, Any]:
+def _build_launch_template(config: AwsSdgConfigurationSet, storage_type: str, storage_perf: str, template_name: str, node_role: str) -> dict[str, Any]:
     # ─── EBS volume config ──────────────────────────────────────────
     total_ebs_provisioned_gb, ebs_volume_type, ebs_iops, ebs_iops_cost_month, ebs_volume_size_gb = set_ebs_provisioned_storage(config, storage_type, storage_perf)
 
@@ -194,7 +194,7 @@ def _build_launch_template(config: ConfigurationSetAWS, storage_type: str, stora
         },
     }
 
-def _build_auto_scaling_group(config: ConfigurationSetAWS, launch_template_ref: str, desired_capacity: int, node_role: str, storage_type: str = "") -> dict[str, Any]:
+def _build_auto_scaling_group(config: AwsSdgConfigurationSet, launch_template_ref: str, desired_capacity: int, node_role: str, storage_type: str = "") -> dict[str, Any]:
     az_suffixes = ("A", "B") if storage_type == "EBS" else ("A", "B", "C")
     return {
         "Type": "AWS::AutoScaling::AutoScalingGroup",

@@ -3,11 +3,11 @@ from pathlib import Path
 
 from aws.constants import AZ_SUBNETS, STACK_NAME
 sys.path.append(str(Path(__file__).parent.parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.resources.tags import get_cost_tags, get_iu_tags
 
 
-def config_to_network(resources: dict, config: ConfigurationSetAWS, storage_type: str) -> dict:
+def config_to_network(resources: dict, config: AwsSdgConfigurationSet, storage_type: str) -> dict:
     resources["PipelineVPC"] = {
         "Type": "AWS::EC2::VPC",
         "Properties": {

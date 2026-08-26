@@ -14,7 +14,7 @@ from aws.resources.storage import config_to_storage
 from aws.resources.ecs_cluster import config_to_cluster
 from aws.resources.pipeline import config_to_pipeline
 from aws.resources.instances import config_to_instances
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 
 def _ecr_repo_arn(repo_name: str) -> dict:
@@ -22,7 +22,7 @@ def _ecr_repo_arn(repo_name: str) -> dict:
     return {"Fn::Sub": f"arn:aws:ecr:${{AWS::Region}}:${{AWS::AccountId}}:repository/{repo_name}"}
 
 
-def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 157, evaluator_seed: int = 42) -> dict[str, Any]:
+def config_to_cloudformation(config: AwsSdgConfigurationSet, generator_seed: int = 157, evaluator_seed: int = 42) -> dict[str, Any]:
     storage_tier     = config.get_storage_type()
     if storage_tier.startswith("S3"):
         storage_type = "S3"
@@ -165,7 +165,7 @@ def config_to_cloudformation(config: ConfigurationSetAWS, generator_seed: int = 
 
 if __name__ == "__main__":
     # Example: generate template for a sample configuration
-    sample = ConfigurationSetAWS(
+    sample = AwsSdgConfigurationSet(
         num_inference_steps=10,
         resolution=640,
         scheduler=2,

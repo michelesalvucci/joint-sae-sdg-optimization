@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 sys.path.append(str(Path(__file__).parent.parent.parent))
-from entity.configuration_set_aws import ConfigurationSetAWS
+from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.utils import EBS_IOPS_COST_PER_IOPS_MONTH
 from aws.resources.tags import get_cost_tags, get_iu_tags
 from aws.constants import AZ_SUBNETS, STACK_NAME
@@ -15,7 +15,7 @@ _ESTIMATED_LABEL_BYTES_PER_IMAGE = 1024
 _DATASET_METADATA_BYTES = 4 * 1024
 
 
-def _estimate_dataset_size_gb(config: ConfigurationSetAWS) -> float:
+def _estimate_dataset_size_gb(config: AwsSdgConfigurationSet) -> float:
     """Estimate dataset size from generated PNGs and YOLO label files."""
     resolution = config.get_resolution()
     num_images = config.get_num_generated_images()
@@ -100,7 +100,7 @@ def build_user_data(node_role: str, storage_type: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def set_ebs_provisioned_storage(config: ConfigurationSetAWS, storage_type: str, storage_perf: str) -> tuple[float, str, int | None, float]:
+def set_ebs_provisioned_storage(config: AwsSdgConfigurationSet, storage_type: str, storage_perf: str) -> tuple[float, str, int | None, float]:
         # ─── EBS volume config ──────────────────────────────────────────
     # The data volume is sized in Python before template generation from the
     # expected dataset payload only: generated PNGs + YOLO label files.
@@ -117,7 +117,7 @@ def set_ebs_provisioned_storage(config: ConfigurationSetAWS, storage_type: str, 
     return total_ebs_provisioned_gb, ebs_volume_type, ebs_iops, ebs_iops_cost_month, ebs_volume_size_gb
 
 
-def config_to_storage(resources: dict, config: ConfigurationSetAWS, storage_type: str, storage_perf: str) -> dict:
+def config_to_storage(resources: dict, config: AwsSdgConfigurationSet, storage_type: str, storage_perf: str) -> dict:
     if storage_type == "S3":
         resources["DataBucket"] = {
             "Type": "AWS::S3::Bucket",
