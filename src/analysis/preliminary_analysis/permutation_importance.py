@@ -10,16 +10,15 @@ import seaborn as sns
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
+from preliminary_aws_sdg_configuration_set import PreliminaryAwsSdgConfigurationSet
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
-from src.entity.sdg_configuration_set import KEYS
-from src.entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
-from src.sae.generation_manager.generation_manager import Individual
+from sae.generation_manager.generation_manager import Individual
 
 RAW_FEATURE_NAMES = [
     "steps", "resolution", "scheduler",
-    "gen_vcpus", "gen_gpu_type", "eval_vcpus", "eval_gpu_type",
+    "generator_instance_type", "evaluator_instance_type",
     "compute", "storage", "num_generated_images",
 ]
 
@@ -32,16 +31,14 @@ def _individual_to_raw(ind: Individual) -> np.ndarray:
     cfg = ind.config
     cls = type(cfg)
     return np.array([
-        float(cls._num_inference_steps_values.index(cfg.get_num_inference_steps())),
-        float(cls._resolution_values.index(cfg.get_resolution())),
-        float(cfg._scheduler),
-        float(cls._generator_vcpus_values.index(cfg._generator_vcpus)),
+        float(cls.get_dimensions()["num_inference_steps"].index(cfg.get_num_inference_steps())),
+        float(cls.get_dimensions()["resolution"].index(cfg.get_resolution())),
+        float(cls.get_dimensions()["scheduler"].index(cfg._scheduler)),
         float(cfg._generator_gpu_type),
-        float(cls._evaluator_vcpus_values.index(cfg._evaluator_vcpus)),
         float(cfg._evaluator_gpu_type),
-        float(cls._compute_values.index(cfg.get_compute_units())),
+        float(cls.get_dimensions()["compute_units"].index(cfg.get_compute_units())),
         float(cfg._storage_type),
-        float(cls._num_generated_images_values.index(cfg.get_num_generated_images())),
+        float(cls.get_dimensions()["num_generated_images"].index(cfg.get_num_generated_images())),
     ])
 
 
@@ -49,7 +46,7 @@ def load_individuals(csv_path: Path) -> list[Individual]:
     df = pd.read_csv(csv_path)
     individuals = []
     for _, row in df.iterrows():
-        config = AwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in KEYS})
+        config = PreliminaryAwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in PreliminaryAwsSdgConfigurationSet.get_dimensions().keys()})
         if config.compute_feasibility() and pd.notna(row.get("accuracy")):
             individuals.append(Individual(
                 config=config,
@@ -116,7 +113,7 @@ def main(csv_path: Path, random_state: int) -> None:
     )
     print(f"Train: {len(X_train)}   Val: {len(X_val)}")
 
-    out_dir = Path(__file__).resolve().parent.parent.parent / "logs" / "analysis"
+    out_dir = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "analysis"
 
     for target, y_tr, y_val, label in [
         ("accuracy", y_acc_tr,  y_acc_val,  "Accuracy"),
@@ -168,7 +165,7 @@ def _plot_importance_by_resolution(
 ) -> None:
     RES_IDX = feature_names.index("resolution")
     res_indices = sorted(set(X_val[:, RES_IDX].astype(int)))
-    res_labels = [str(AwsSdgConfigurationSet._resolution_values[i]) for i in res_indices]
+    res_labels = [str(PreliminaryAwsSdgConfigurationSet.get_dimensions()["resolution"][i]) for i in res_indices]
 
     res_results = []
     for res_idx_val in res_indices:
@@ -227,7 +224,7 @@ if __name__ == "__main__":
     """
     parser = argparse.ArgumentParser(description="Permutation importance for the SAE surrogate.")
     parser.add_argument("--csv", type=Path,
-                        default=Path(__file__).resolve().parent.parent.parent / "results" / "R1" / "lhs_samples.csv",
+                        default=Path(__file__).resolve().parent.parent.parent.parent / "results" / "R1" / "lhs_samples.csv",
                         metavar="CSV")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

@@ -5,6 +5,10 @@ from generation_manager.generation_manager import GenerationManager, Individual
 from generation_manager.aws_joint_sdg_generation_manager import AwsJointSdgGenerationManager
 from generation_manager.aws_mo_sdg_generation_manager import AwsMoSdgGenerationManager  
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
+from generation_manager.aws_co_sdg_generation_manager import AwsCoSdgGenerationManager
+from entity.aws_mo_sdg_configuration_set import AwsMoSdgConfigurationSet
+from entity.aws_co_sdg_configuration_set import AwsCoSdgConfigurationSet
+from sae.parameters import PRACTITIONER_DEFAULTS_CLOUD, PRACTITIONER_DEFAULTS_MODEL
 
 
 def _config(
@@ -51,7 +55,7 @@ def _population(n: int) -> list[Individual]:
 # generate_offspring
 # ---------------------------------------------------------------------------
 
-class TestGenerateOffspringDeterminism:
+class TestGenerateOffspring:
 
     def test_same_seeds_produce_identical_offspring(self):
         population = _population(6)
@@ -90,6 +94,61 @@ class TestGenerateOffspringDeterminism:
         population = _population(5)
         offspring = _gm_joint(seed=42).generate_offspring(population)
         assert len(offspring) == 5
+
+    def test_model_only_offspring_keep_cloud_baseline(self):
+        population = [
+            Individual(config=AwsMoSdgConfigurationSet(
+                num_inference_steps=steps,
+                resolution=resolution,
+                scheduler=0,
+                num_generated_images=50,
+            ))
+            for steps, resolution in [(4, 256), (25, 512), (100, 640)]
+        ]
+
+        offspring = _gm_mo(seed=42).generate_offspring(population)
+        defaults = PRACTITIONER_DEFAULTS_CLOUD["AWS"]
+
+        for individual in offspring:
+            config = individual.config
+            assert config.get_generator_vcpus() == defaults["generator_vcpus"]
+            assert config.get_generator_gpu_type() == defaults["generator_gpu_type"]
+            assert config.get_evaluator_vcpus() == defaults["evaluator_vcpus"]
+            assert config.get_evaluator_gpu_type() == defaults["evaluator_gpu_type"]
+            assert config.get_compute_units() == defaults["compute_units"]
+            assert config._storage_type == defaults["storage_type"]
+
+    def test_cloud_only_offspring_keep_model_baseline(self):
+        population = [
+            Individual(config=AwsCoSdgConfigurationSet(
+                num_inference_steps=25,
+                resolution=512,
+                scheduler=0,
+                num_generated_images=100,
+                generator_vcpus=vcpus,
+                generator_gpu_type=gpu_type,
+                evaluator_vcpus=4,
+                evaluator_gpu_type=0,
+                compute_units=1,
+                storage_type=0,
+            ))
+            for vcpus, gpu_type in [(4, 0), (16, 1), (32, 3)]
+        ]
+
+        gm = AwsCoSdgGenerationManager(
+            crossover_seed=42,
+            mutation_seed=43,
+            ranking_seed=44,
+            parent_sampler_seed=45,
+        )
+        offspring = gm.generate_offspring(population)
+
+        for individual in offspring:
+            config = individual.config
+            assert config.get_num_inference_steps() == PRACTITIONER_DEFAULTS_MODEL["num_inference_steps"]
+            assert config.get_resolution() == PRACTITIONER_DEFAULTS_MODEL["resolution"]
+            assert config._scheduler == PRACTITIONER_DEFAULTS_MODEL["scheduler"]
+            assert config.get_num_generated_images() == PRACTITIONER_DEFAULTS_MODEL["num_generated_images"]
 
 
 # ---------------------------------------------------------------------------
@@ -296,3 +355,124 @@ class TestAssessParetoDominance:
 
         better_cost = Individual(config=_config(), accuracy=0.35, runtime=1000, cost=0.9)
         assert GenerationManager.assess_pareto_dominance(better_cost, baseline) is True
+
+# ---------------------------------------------------------------------------
+# direct decoding and encoding isolation
+# ---------------------------------------------------------------------------
+
+class TestDirectDecoding:
+
+    def test_model_only_decode_uses_model_genes_and_cloud_baseline(self):
+        gm = AwsMoSdgGenerationManager(
+            crossover_seed=1,
+            mutation_seed=2,
+            ranking_seed=3,
+            parent_sampler_seed=4,
+        )
+
+        genes = [2, 1, 3, 2]
+        config = gm._decode_chromosome(genes)
+        cloud_defaults = PRACTITIONER_DEFAULTS_CLOUD["AWS"]
+
+        dimensions = AwsMoSdgConfigurationSet.get_dimensions()
+
+        assert config.get_num_inference_steps() == dimensions["num_inference_steps"][2]
+        assert config.get_resolution() == dimensions["resolution"][1]
+        assert config._scheduler == 3
+        assert config.get_num_generated_images() == dimensions["num_generated_images"][2]
+
+        assert config.get_generator_vcpus() == cloud_defaults["generator_vcpus"]
+        assert config.get_generator_gpu_type() == cloud_defaults["generator_gpu_type"]
+        assert config.get_evaluator_vcpus() == cloud_defaults["evaluator_vcpus"]
+        assert config.get_evaluator_gpu_type() == cloud_defaults["evaluator_gpu_type"]
+        assert config.get_compute_units() == cloud_defaults["compute_units"]
+        assert config._storage_type == cloud_defaults["storage_type"]
+
+    def test_cloud_only_decode_uses_cloud_genes_and_model_baseline(self):
+        gm = AwsCoSdgGenerationManager(
+            crossover_seed=1,
+            mutation_seed=2,
+            ranking_seed=3,
+            parent_sampler_seed=4,
+        )
+
+        genes = [3, 2, 1, 3, 2, 1]
+        config = gm._decode_chromosome(genes)
+        dimensions = AwsCoSdgConfigurationSet.get_dimensions()
+
+        assert config.get_num_inference_steps() == PRACTITIONER_DEFAULTS_MODEL["num_inference_steps"]
+        assert config.get_resolution() == PRACTITIONER_DEFAULTS_MODEL["resolution"]
+        assert config._scheduler == PRACTITIONER_DEFAULTS_MODEL["scheduler"]
+        assert config.get_num_generated_images() == PRACTITIONER_DEFAULTS_MODEL["num_generated_images"]
+
+        assert config.get_generator_vcpus() == dimensions["generator_vcpus"][3]
+        assert config.get_generator_gpu_type() == 2
+        assert config.get_evaluator_vcpus() == dimensions["evaluator_vcpus"][1]
+        assert config.get_evaluator_gpu_type() == 3
+        assert config.get_compute_units() == dimensions["compute_units"][2]
+        assert config._storage_type == 1
+    
+    def test_model_only_encoding_ignores_cloud_values(self):
+        gm = _gm_mo()
+
+        model_kwargs = dict(
+            num_inference_steps=25,
+            resolution=512,
+            scheduler=1,
+            num_generated_images=75,
+        )
+
+        first = AwsMoSdgConfigurationSet(
+            **model_kwargs,
+            generator_vcpus=4,
+            generator_gpu_type=0,
+            evaluator_vcpus=4,
+            evaluator_gpu_type=0,
+            compute_units=1,
+            storage_type=0,
+        )
+        second = AwsMoSdgConfigurationSet(
+            **model_kwargs,
+            generator_vcpus=32,
+            generator_gpu_type=3,
+            evaluator_vcpus=32,
+            evaluator_gpu_type=3,
+            compute_units=4,
+            storage_type=2,
+        )
+
+        assert gm._encode_chromosome(first) == gm._encode_chromosome(second)
+
+    def test_cloud_only_encoding_ignores_model_values(self):
+        gm = AwsCoSdgGenerationManager(
+            crossover_seed=1,
+            mutation_seed=2,
+            ranking_seed=3,
+            parent_sampler_seed=4,
+        )
+
+        cloud_kwargs = dict(
+            generator_vcpus=16,
+            generator_gpu_type=1,
+            evaluator_vcpus=32,
+            evaluator_gpu_type=0,
+            compute_units=2,
+            storage_type=3,
+        )
+
+        first = AwsCoSdgConfigurationSet(
+            **cloud_kwargs,
+            num_inference_steps=4,
+            resolution=256,
+            scheduler=0,
+            num_generated_images=50,
+        )
+        second = AwsCoSdgConfigurationSet(
+            **cloud_kwargs,
+            num_inference_steps=100,
+            resolution=640,
+            scheduler=3,
+            num_generated_images=100,
+        )
+
+        assert gm._encode_chromosome(first) == gm._encode_chromosome(second)

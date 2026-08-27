@@ -4,7 +4,7 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-DATA_PATH = "data/lhs_samples-tmp.csv"
+DATA_PATH = Path(__file__).resolve().parent.parent.parent.parent / "results" / "R1" / "lhs_samples.csv"
 
 
 def plot_trade_off_pairplot(data_path: str = DATA_PATH) -> None:
@@ -25,7 +25,7 @@ def plot_trade_off_pairplot(data_path: str = DATA_PATH) -> None:
     plt.tight_layout()
 
     # Resolve output directory relative to the repository root
-    out_dir = Path(__file__).resolve().parent.parent.parent / "logs" / "analysis"
+    out_dir = Path(__file__).resolve().parent.parent.parent.parent / "logs" / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     out_path = out_dir / "trade_off_pairplot.png"
