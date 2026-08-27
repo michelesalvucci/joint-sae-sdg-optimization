@@ -9,18 +9,25 @@ jointly search over model/pipeline parameters (diffusion steps, resolution, sche
 generated images) and cloud infrastructure parameters (instance sizes, GPU type, compute units,
 storage tier).
 
+The algorithmic core (`SaeAlgorithm`, `GenerationManager`, `SurrogateModel`, `Lhs`) is written as a
+set of generic classes parameterized over the concrete configuration/entity types (see
+[Extendability](#extendability) below); today they are instantiated for the AWS-backed joint,
+model-only and cloud-only search spaces, but the abstractions themselves are cloud- and
+problem-agnostic.
+
 ## Module layout
 
 | Module | Responsibility |
 | --- | --- |
-| [sae_algorithm.py](../src/sae/sae_algorithm.py) | `SaeAlgorithm`: orchestrates the SAEA main loop (`start`, `resume`, `iteration`) — initial LHS-based design, surrogate training, offspring generation, ranking, model management, checkpointing and termination. |
-| [generation_manager.py](../src/sae/generation_manager.py) | `GenerationManager` and `Individual`: offspring generation (crossover/mutation over the encoded chromosome), SPEA2-based fitness computation (`calculate_fitness_objectives`), constraint-violation scoring (`calculate_fitness_constraints`), the improved stochastic ranking (`ranking`) and Pareto dominance checks (`assess_pareto_dominance`). |
-| [surrogate_models.py](../src/sae/surrogate_models.py) | `SurrogateModel`: three Random Forest regressors (accuracy, runtime, cost) used to cheaply estimate the objectives of a configuration, plus `get_rmse` for error estimation used by model management. |
-| [lhs_sampler.py](../src/sae/lhs_sampler.py) | Latin Hypercube Sampling of the initial training set used to bootstrap the surrogate models before the evolutionary loop starts. |
+| [sae_algorithm.py](../src/sae/sae_algorithm.py) | `SaeAlgorithm[T, U, D]`: generic base class orchestrating the SAEA main loop (`start`, `resume`, `iteration`); initial LHS-based design, surrogate training, offspring generation, ranking, model management, checkpointing and termination. |
+| [aws_joint_sdg_sae_algorithm.py](../src/sae/aws_joint_sdg_sae_algorithm.py), [aws_mo_sdg_sae_algorithm.py](../src/sae/aws_mo_sdg_sae_algorithm.py), [aws_co_sdg_sae_algorithm.py](../src/sae/aws_co_sdg_sae_algorithm.py) | Concrete AWS instantiations of `SaeAlgorithm` for the joint, model-only and cloud-only search spaces (CSV writers, template generation, resume/decode wiring). |
+| [generation_manager/generation_manager.py](../src/sae/generation_manager/generation_manager.py) | `GenerationManager[T]` and `Individual`: offspring generation (crossover/mutation over the encoded chromosome), SPEA2-based fitness computation (`calculate_fitness_objectives`), constraint-violation scoring (`calculate_fitness_constraints`), the improved stochastic ranking (`ranking`) and Pareto dominance checks (`assess_pareto_dominance`). |
+| [surrogate_models/surrogate_models.py](../src/sae/surrogate_models/surrogate_models.py) | `SurrogateModel[T]`: three Random Forest regressors (accuracy, runtime, cost) used to cheaply estimate the objectives of a configuration, plus `get_rmse` for error estimation used by model management. [aws_joint_sdg_linear_surrogate_model.py](../src/sae/surrogate_models/aws_joint_sdg_linear_surrogate_model.py) swaps in `LinearRegression` estimators, illustrating that the ML model class behind each objective is itself a pluggable detail. |
+| [lhs/lhs.py](../src/sae/lhs/lhs.py) | `Lhs[T]`: Latin Hypercube Sampling of the initial training set used to bootstrap the surrogate models before the evolutionary loop starts. |
 | [parameters.py](../src/sae/parameters.py) | Algorithm constants (checkpoint/log paths, `RMSE_REDUCTION`, `MAX_CONSECUTIVE_NO_CANDIDATES`) and the practitioner-baseline defaults used for comparison runs. |
-| [baselines/](../src/sae/baselines) | `model_only` and `cloud_only` variants that restrict the chromosome to a subset of dimensions (model-only or cloud-only search space), reusing the same `SaeAlgorithm`/`GenerationManager` base classes. |
 | [monitoring/](../src/sae/monitoring) | `RunLogger`, `ChartTracker` and CSV writers used to persist run logs, plots, candidates and the Pareto front. |
 | [main.py](../src/sae/main.py) | CLI entry point (`start`/`resume` subcommands) used to drive the algorithm across the offline expensive-evaluation cycle. |
+| [entity/configuration_set.py](../src/entity/configuration_set.py), [entity/sdg_configuration_set.py](../src/entity/sdg_configuration_set.py), [entity/aws_sdg_configuration_set.py](../src/entity/aws_sdg_configuration_set.py) | `ConfigurationSet` (generic optimization-problem base, feasibility/constraint-violation contract), `SdgConfigurationSet` (adds the SDG model/pipeline dimensions) and `AwsSdgConfigurationSet` (adds the AWS cloud dimensions). See [Extendability](#extendability). |
 
 ## Algorithm loop
 
@@ -51,14 +58,74 @@ mirrors Algorithm 1 in Gu et al. (2022):
 See [synthetic_datset_images.md](synthetic_dataset_images.md)
 
 # AWS
-TODO
--- conversion from Indiviudal configuration to IaC file ready to be run and measured on AWS cloud. Similar module can be implemented for other cloud providers (e.g. Azure) extending corresponding classes
+[aws/config_to_iac.py](../src/aws/config_to_iac.py) converts an `AwsSdgConfigurationSet` (an
+`Individual`'s configuration) into a deployable CloudFormation template (`config_to_cloudformation`),
+provisioning the generator/evaluator ECS tasks, Step Functions state machine, storage (S3 or EFS) and
+cost-allocation tags described under [Tests](#tests) below. The same conversion pattern can be
+implemented for another cloud provider by adding a sibling `<provider>/config_to_iac.py` module that
+consumes the provider-specific `ConfigurationSet` subclass (see `AzureSdgConfigurationSet` below).
 
-# extendability
--- notes on extendablity (TODO: after Configuration refactoring)
--- can extend to other cloud provider
--- can extend beyond the current optimization problem to other joint optimization problems with cloud, thanks to generics patterns
--- limitation: synthetic dataset not extendable (only AWS)
+# Extendability
+
+The `entity` and `sae` packages are deliberately split into a generic, problem-agnostic layer and a
+set of concrete instantiations, so that the same algorithm implementation can be reused across cloud
+providers and across optimization problems without modification. This follows the Open/Closed
+Principle (SOLID): `SaeAlgorithm`, `GenerationManager`, `SurrogateModel` and `Lhs` are open for
+extension via new `ConfigurationSet`/regressor subclasses, but closed for modification: new cloud
+providers or search spaces are added without possibly editing these core classes. The [UML-SAEA
+class-diagram](../docs/UML-SAEA-class-diagram.png) report makes these extension and implementation relationships explicit by showing the
+inheritance chain from the generic `ConfigurationSet`/algorithm abstractions to the AWS-specific
+concrete classes and their implementation of the shared optimization loop.
+
+## Extending to other cloud providers
+
+[entity/configuration_set.py](../src/entity/configuration_set.py) defines `ConfigurationSet`, the
+abstract contract for any optimizable configuration (feasibility/constraint-violation scoring,
+chromosome encoding/decoding, dimension bounds). [entity/sdg_configuration_set.py](../src/entity/sdg_configuration_set.py)
+specializes it with the SDG model/pipeline dimensions (diffusion steps, resolution, scheduler, number
+of generated images) that are shared by every cloud provider. Each cloud provider then only has to
+extend `SdgConfigurationSet` with its own infrastructure dimensions and constraint rules:
+[entity/aws_sdg_configuration_set.py](../src/entity/aws_sdg_configuration_set.py) (`AwsSdgConfigurationSet`)
+implements the AWS instance/GPU/storage catalog used today, and
+[entity/azure_sdg_configuration_set.py](../src/entity/azure_sdg_configuration_set.py)
+(`AzureSdgConfigurationSet`) is the scaffolded extension point for Azure: it already sits in the
+class hierarchy so that adding Azure support is a matter of filling in its cloud-specific dimensions,
+constraints and a matching `config_to_iac` module, without touching `SaeAlgorithm`,
+`GenerationManager`, `SurrogateModel` or `Lhs`.
+
+## Extending to other joint optimization problems
+
+`SaeAlgorithm`, `GenerationManager`, `SurrogateModel` and `Lhs` are generic classes parameterized over
+the configuration/entity type they operate on:
+
+- `SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]` ([sae_algorithm.py](../src/sae/sae_algorithm.py))
+- `GenerationManager[T: ConfigurationSet]` ([generation_manager/generation_manager.py](../src/sae/generation_manager/generation_manager.py))
+- `SurrogateModel[T: ConfigurationSet]` ([surrogate_models/surrogate_models.py](../src/sae/surrogate_models/surrogate_models.py))
+- `Lhs[T: ConfigurationSet]` ([lhs/lhs.py](../src/sae/lhs/lhs.py))
+
+None of these classes reference the SDG/AWS domain directly, they only depend on the `ConfigurationSet`
+contract (dimensions, feasibility, encode/decode) and on the three objectives (accuracy, runtime, cost)
+tracked by `Individual`. A new joint optimization problem involving cloud deployment can therefore be
+implemented by providing a new `ConfigurationSet` subclass and a matching set of thin subclasses of the
+four generic classes above (mirroring how `AwsJointSdgSaeAlgorithm`/`AwsMoSdgSaeAlgorithm`/
+`AwsCoSdgSaeAlgorithm` each restrict the chromosome to a subset
+of the joint search space while reusing the exact same evolutionary loop, ranking and model-management
+logic).
+
+Because the three objectives are fixed (_accuracy_, _runtime_, _cost_), the surrogate itself is also
+swappable independently of the search space: `SurrogateModel` is built around three regressors, one per
+objective, and any regressor implementing `fit`/`predict` can be substituted (as demonstrated by
+[surrogate_models/aws_joint_sdg_linear_surrogate_model.py](../src/sae/surrogate_models/aws_joint_sdg_linear_surrogate_model.py)
+(`AwsJointSdgLinearModelSurrogate`), which replaces the default Random Forests with `LinearRegression`
+estimators while reusing `predict`/`get_rmse` unchanged).
+
+## Limitation
+
+The synthetic-dataset generation/evaluation pipeline itself ([synthetic_dataset/](../src/synthetic_dataset))
+is not abstracted behind a provider-agnostic interface: it is currently implemented only against AWS
+(ECS generator/evaluator tasks, S3/EFS storage). Extending to another cloud provider therefore requires
+porting this pipeline in addition to adding the `ConfigurationSet`/`config_to_iac` extensions described
+above.
 
 # Tests
 
@@ -72,103 +139,34 @@ python -m pytest
 ---
 
 Automated tests live under [test/](../test) and are run with `pytest` (see [pytest.ini](../pytest.ini),
-`testpaths = test`). Tests are split into **integration tests** of the end-to-end SAEA process
-(`test/sae/test_sae_algorithm.py`) and **unit tests** of individual algorithmic building blocks
-(`test/sae/test_generation_manager.py`, `test/aws/test_config_to_iac.py`).
+`testpaths = test`). The suite is organized around two main areas: end-to-end SAEA regression tests
+and focused unit tests for the optimizer and AWS IaC generation.
 
 ## Integration tests — SAEA process
 
-[test/sae/test_sae_algorithm.py](../test/sae/test_sae_algorithm.py) exercises `SaeAlgorithm.start`,
-`resume` and `iteration` end-to-end, with the Random Forest surrogate replaced by a deterministic
-`TestSurrogate` stub (fixed predictions, no `sklearn` training — see
-[test/sae/common_fixtures.py](../test/sae/common_fixtures.py)) and CSV fixtures under
-[test/sae/fixtures](../test/sae/fixtures) standing in for LHS samples and real-evaluated candidates.
-Covered scenarios:
+[test/sae/test_sae_algorithm.py](../test/sae/test_sae_algorithm.py) exercises the full `SaeAlgorithm`
+workflow (`start`, `resume`, `iteration`) with a deterministic surrogate stub and CSV fixtures in
+[test/sae/fixtures](../test/sae/fixtures). The tests cover initialization from LHS data, deterministic
+reproduction, FE-budget updates, Pareto archive behavior, no-improvement termination, baseline
+variants, and RMSE-based model filtering.
 
-- **Initial design from an LHS file** — `test_start_initializes_state_from_lhs_file` verifies that
-  infeasible rows are dropped, `fe`/`cumulative_cost` are accumulated only from feasible rows, and the
-  initial Pareto front is correctly derived from the population.
-- **Determinism** — `test_start_is_deterministic` runs `start` twice with identical seeds and asserts
-  that the generated candidates (config, accuracy, runtime, cost) are byte-for-byte identical,
-  guaranteeing reproducibility of the evolutionary loop.
-- **Resume and evaluation-budget advancement** — `test_resume_and_fe_advances` and
-  `test_resume_and_terminates` check that `fe` advances by the number of real-evaluated candidates,
-  that the surrogate is retrained on them, that the Pareto front/archive are updated, and that the
-  algorithm correctly branches into another `iteration()` or into `_terminate()` depending on whether
-  `fe` has reached `FE`.
-- **Iteration with real-evaluation candidates** — `test_iteration_writes_candidates_when_offspring_dominate`
-  checks that dominating offspring are written out via `write_candidates_to_csv`/`write_pareto_front_to_csv`
-  and that AWS template generation is triggered.
-- **Iteration with no candidates** — `test_iteration_with_no_candidates` checks the "no improvement"
-  branch: generation/`consecutive_no_candidates` counters are incremented and, once
-  `MAX_CONSECUTIVE_NO_CANDIDATES` is reached, `_terminate()` is invoked.
-- **Baseline variants** — `test_start_extends_to_baselines_with_different_dimensions` (parametrized
-  over `ModelOnlySaeAlgorithm`/`CloudOnlySaeAlgorithm`) verifies that the same pipeline runs unmodified
-  for chromosomes shorter than the full 10-gene joint search space.
-- **Model management** (`TestModelManagement` class) — unit-style tests scoped to
-  `SaeAlgorithm.__model_management` (Algorithm 3) that verify:
-  - the RMSE-based penalty is applied to non-Pareto candidates and still-dominating candidates are
-    kept (`test_applies_rmse_penalty_and_keeps_still_dominating_candidates`);
-  - the penalty can flip a borderline candidate to dominated and thus dropped
-    (`test_rmse_penalty_can_flip_a_borderline_candidate_to_dominated`);
-  - with an empty Pareto front, all valid candidates are admitted
-    (`test_empty_pareto_front_admits_all_valid_candidates`).
-
-## Unit tests — individual functions
+## Unit tests
 
 ### Ranking strategy and Pareto dominance ([test_generation_manager.py](../test/sae/test_generation_manager.py))
 
-- `TestGenerateOffspringDeterminism` — same seeds produce identical offspring, different seeds
-  diverge, and offspring count matches population size (including odd-sized populations).
-- `TestCalculateFitnessObjectives` — SPEA2 fitness (`calculate_fitness_objectives`): dominance
-  strictly lowers fitness, dominance chains preserve relative ordering, identical individuals get
-  equal fitness, and among mutually non-dominated individuals the more isolated one (density term)
-  is favored.
-- `TestCalculateFitnessConstraints` — constraint-violation scoring (`calculate_fitness_constraints`):
-  no violation reuses the configuration's baseline constraint score; cost/accuracy/runtime violations
-  are penalized proportionally to the excess/shortfall; the runtime threshold is inclusive
-  (`>=` triggers a violation); violations across dimensions are additive; and a configuration's own
-  baseline constraint violations (e.g. incompatible storage/compute combinations) are folded in.
-- `TestRanking` — the improved stochastic ranking (`ranking`): pure objective-driven ordering when
-  `P_i = 0`, pure constraint-driven ordering when `P_i = 1`, and a weighted combination of objective
-  and constraint fitness for intermediate `P_i`.
-- `TestAssessParetoDominance` — `GenerationManager.assess_pareto_dominance`: strict dominance in all
-  objectives, no self-dominance between identical individuals, no dominance when one objective is
-  worse, and dominance when equal in two dimensions but strictly better
-  in the third.
+These checks validate the core evolutionary logic: offspring generation, SPEA2 fitness, stochastic
+ranking, Pareto dominance, and encoding/decoding for the model-only and cloud-only baselines.
 
 ### Model management based on RMSE
 
-Covered by the `TestModelManagement` class described above (in
-[test_sae_algorithm.py](../test/sae/test_sae_algorithm.py)), which exercises
-`SurrogateModel.get_rmse` (accuracy/runtime/cost RMSE, in both log- and original-space for
-runtime/cost) as consumed by `SaeAlgorithm.__model_management` to penalize surrogate predictions
-before checking Pareto dominance against the existing archive.
+The RMSE-based model-management tests verify that surrogate error penalties are applied before
+Pareto dominance checks, preventing weak candidates from surviving the archive update.
 
 ### Config-to-IaC generation ([test_config_to_iac.py](../test/aws/test_config_to_iac.py))
 
-Unit tests for `aws.config_to_iac.config_to_cloudformation`, which turns a `ConfigurationSetAWS` into
-a deployable CloudFormation template:
-
-- `test_config_to_cloudformation_generates_basic_s3_template` — verifies the base template shape
-  (`AWSTemplateFormatVersion`, `Description`, core resources `DataBucket`/`PipelineStateMachine`/
-  `ECSCluster`, and stack outputs), and that the encoded configuration identifier
-  (`ConfigurationSetAWS.encode()`) is embedded in the template description. This identifier is the
-  same value used as the `102307084ConfigEncoded` cost-allocation tag by
-  [aws/resources/tags.py](../src/aws/resources/tags.py) (`get_cost_tags`), so this test also acts as
-  a cost-allocation consistency check between the generated template and the tagging scheme.
-- `test_model_environment_variables_are_forwarded_to_generator_task` — model/pipeline parameters
-  (inference steps, resolution, scheduler, number of images) and the `CONFIG_ENCODED` identifier are
-  correctly forwarded as container environment variables to the generator ECS task.
-- `test_multiple_compute_units_enable_sharding_env_vars` and
-  `test_state_machine_distributes_tasks_correctly_when_compute_units_ge_two` — verify that increasing
-  `compute_units` scales the generator ASG capacity, shards the image-generation workload evenly
-  across parallel Step Functions `Map` iterations, and propagates per-task indices/counts correctly.
-- `test_config_to_cloudformation_uses_efs_resources_when_selected` — verifies storage-tier branching:
-  selecting the EFS storage type provisions `EFSFileSystem` instead of `DataBucket`/S3 outputs.
-- `test_evaluator_instance_properties_are_forwarded_to_evaluator_task` — verifies evaluator instance
-  sizing (CPU/memory) and environment variables (storage type, config-encoded id, split seed, image
-  count, resolution) are correctly forwarded to the evaluator/trainer ECS task.
+These tests ensure that `aws.config_to_iac.config_to_cloudformation` generates the expected
+CloudFormation templates, forwards runtime settings correctly, scales parallel work with compute units,
+selects EFS when required, and preserves evaluator configuration and tagging consistency.
 
 Beyond the resource templating checked above, every generated resource (ECS cluster, Lambda
 functions, EC2/ASG instances, networking, storage) is tagged via
