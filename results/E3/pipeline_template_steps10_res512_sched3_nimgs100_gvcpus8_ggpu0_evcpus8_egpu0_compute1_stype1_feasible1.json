@@ -1,0 +1,3784 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Pipeline IaC - generator: g4dn.2xlarge, evaluator: g4dn.2xlarge, EBS gp3, 1 replica(s). Generated from ConfigurationSet.encode() = steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+  "Parameters": {
+    "GeneratorImage": {
+      "Type": "String",
+      "Default": "salvucci-102307084-synthetic-dataset-generator",
+      "Description": "ECR repository name for the generator image (without account/region prefix or tag)."
+    },
+    "GeneratorImageVersion": {
+      "Type": "String",
+      "Default": "setup-1.1",
+      "Description": "Image tag for the generator container."
+    },
+    "EvaluatorImage": {
+      "Type": "String",
+      "Default": "salvucci-102307084-synthetic-dataset-evaluator",
+      "Description": "ECR repository name for the evaluator image (without account/region prefix or tag)."
+    },
+    "EvaluatorImageVersion": {
+      "Type": "String",
+      "Default": "setup-1.1",
+      "Description": "Image tag for the evaluator container."
+    },
+    "ResultsBucketName": {
+      "Type": "String",
+      "Default": "salvucci-102307084-pipeline-results",
+      "Description": "Existing S3 bucket name used to persist evaluation results and cost reports."
+    }
+  },
+  "Resources": {
+    "PipelineVPC": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-vpc"
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "PipelineSubnetA": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "CidrBlock": "10.0.1.0/24",
+        "MapPublicIpOnLaunch": true,
+        "AvailabilityZone": "eu-central-1a",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-subnet-eu-central-1a"
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "PipelineSubnetB": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "CidrBlock": "10.0.2.0/24",
+        "MapPublicIpOnLaunch": true,
+        "AvailabilityZone": "eu-central-1b",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-subnet-eu-central-1b"
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "PipelineSubnetC": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "CidrBlock": "10.0.3.0/24",
+        "MapPublicIpOnLaunch": true,
+        "AvailabilityZone": "eu-central-1c",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-subnet-eu-central-1c"
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "InternetGateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "AttachGateway": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "InternetGatewayId": {
+          "Ref": "InternetGateway"
+        }
+      }
+    },
+    "RouteTable": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-rt"
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "DefaultRoute": {
+      "Type": "AWS::EC2::Route",
+      "DependsOn": "AttachGateway",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "RouteTable"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "InternetGateway"
+        }
+      }
+    },
+    "SubnetRouteTableAssociationA": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "PipelineSubnetA"
+        },
+        "RouteTableId": {
+          "Ref": "RouteTable"
+        }
+      }
+    },
+    "SubnetRouteTableAssociationB": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "PipelineSubnetB"
+        },
+        "RouteTableId": {
+          "Ref": "RouteTable"
+        }
+      }
+    },
+    "SubnetRouteTableAssociationC": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "PipelineSubnetC"
+        },
+        "RouteTableId": {
+          "Ref": "RouteTable"
+        }
+      }
+    },
+    "SecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Pipeline SG - no inbound from internet, HTTPS egress only",
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "SecurityGroupIngress": [],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "0.0.0.0/0",
+            "Description": "HTTPS to internet (ECR, ECS, CloudWatch, SSM)"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "S3GatewayEndpoint": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "VpcId": {
+          "Ref": "PipelineVPC"
+        },
+        "ServiceName": {
+          "Fn::Sub": "com.amazonaws.${AWS::Region}.s3"
+        },
+        "VpcEndpointType": "Gateway",
+        "RouteTableIds": [
+          {
+            "Ref": "RouteTable"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "EC2InstanceRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ec2.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+        ],
+        "Policies": [
+          {
+            "PolicyName": "ECSAgentAccess",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:CreateCluster",
+                    "ecs:DeregisterContainerInstance",
+                    "ecs:DiscoverPollEndpoint",
+                    "ecs:Poll",
+                    "ecs:RegisterContainerInstance",
+                    "ecs:StartTelemetrySession",
+                    "ecs:Submit*"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:GetAuthorizationToken"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:BatchCheckLayerAvailability",
+                    "ecr:BatchGetImage",
+                    "ecr:GetDownloadUrlForLayer"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/salvucci-102307084-synthetic-dataset-generator"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/salvucci-102307084-synthetic-dataset-evaluator"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "PolicyName": "ResultsBucketAccess",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject",
+                    "s3:ListBucket",
+                    "s3:DeleteObject"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${ResultsBucketName}"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${ResultsBucketName}/*"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "EC2InstanceProfile": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "EC2InstanceRole"
+          }
+        ]
+      }
+    },
+    "GeneratorLaunchTemplate": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "Properties": {
+        "LaunchTemplateName": "Salvucci-102307084-Stack-generator-lt",
+        "LaunchTemplateData": {
+          "ImageId": {
+            "Fn::Sub": "{{resolve:ssm:/aws/service/ecs/optimized-ami/amazon-linux-2023/gpu/recommended/image_id}}"
+          },
+          "InstanceType": "g4dn.2xlarge",
+          "IamInstanceProfile": {
+            "Arn": {
+              "Fn::GetAtt": [
+                "EC2InstanceProfile",
+                "Arn"
+              ]
+            }
+          },
+          "SecurityGroupIds": [
+            {
+              "Ref": "SecurityGroup"
+            }
+          ],
+          "BlockDeviceMappings": [
+            {
+              "DeviceName": "/dev/xvda",
+              "Ebs": {
+                "VolumeSize": 30,
+                "VolumeType": "gp3",
+                "DeleteOnTermination": true
+              }
+            },
+            {
+              "DeviceName": "/dev/xvdf",
+              "Ebs": {
+                "VolumeSize": 2,
+                "VolumeType": "gp3",
+                "DeleteOnTermination": true
+              }
+            }
+          ],
+          "TagSpecifications": [
+            {
+              "ResourceType": "instance",
+              "Tags": [
+                {
+                  "Key": "102307084ConfigEncoded",
+                  "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                },
+                {
+                  "Key": "iu:environment",
+                  "Value": "sandbox"
+                },
+                {
+                  "Key": "iu:application",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:team",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:project",
+                  "Value": "joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:platform",
+                  "Value": "aws"
+                },
+                {
+                  "Key": "iu:region",
+                  "Value": "eu-central-1"
+                },
+                {
+                  "Key": "iu:git-repo",
+                  "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:stack",
+                  "Value": "python"
+                },
+                {
+                  "Key": "iu:cost-center",
+                  "Value": "CC10640"
+                },
+                {
+                  "Key": "iu:cost-allocation-type",
+                  "Value": "direct"
+                },
+                {
+                  "Key": "iu:classification",
+                  "Value": "internal"
+                },
+                {
+                  "Key": "iu:managed-by",
+                  "Value": "cloudformation"
+                },
+                {
+                  "Key": "iu:status",
+                  "Value": "temporary"
+                },
+                {
+                  "Key": "iu:owner",
+                  "Value": "tianxiang.lu@iu.org"
+                },
+                {
+                  "Key": "iu:cluster",
+                  "Value": "program_management"
+                },
+                {
+                  "Key": "NodeRole",
+                  "Value": "generator"
+                },
+                {
+                  "Key": "Name",
+                  "Value": "Salvucci-102307084-Stack-generator"
+                }
+              ]
+            },
+            {
+              "ResourceType": "volume",
+              "Tags": [
+                {
+                  "Key": "102307084ConfigEncoded",
+                  "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                },
+                {
+                  "Key": "iu:environment",
+                  "Value": "sandbox"
+                },
+                {
+                  "Key": "iu:application",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:team",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:project",
+                  "Value": "joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:platform",
+                  "Value": "aws"
+                },
+                {
+                  "Key": "iu:region",
+                  "Value": "eu-central-1"
+                },
+                {
+                  "Key": "iu:git-repo",
+                  "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:stack",
+                  "Value": "python"
+                },
+                {
+                  "Key": "iu:cost-center",
+                  "Value": "CC10640"
+                },
+                {
+                  "Key": "iu:cost-allocation-type",
+                  "Value": "direct"
+                },
+                {
+                  "Key": "iu:classification",
+                  "Value": "internal"
+                },
+                {
+                  "Key": "iu:managed-by",
+                  "Value": "cloudformation"
+                },
+                {
+                  "Key": "iu:status",
+                  "Value": "temporary"
+                },
+                {
+                  "Key": "iu:owner",
+                  "Value": "tianxiang.lu@iu.org"
+                },
+                {
+                  "Key": "iu:cluster",
+                  "Value": "program_management"
+                },
+                {
+                  "Key": "NodeRole",
+                  "Value": "generator"
+                }
+              ]
+            }
+          ],
+          "UserData": {
+            "Fn::Base64": {
+              "Fn::Sub": "#!/bin/bash\nset -euxo pipefail\necho ECS_CLUSTER=${ECSCluster} >> /etc/ecs/ecs.config\necho ECS_ENABLE_GPU_SUPPORT=true >> /etc/ecs/ecs.config\necho 'ECS_INSTANCE_ATTRIBUTES={\"nodeRole\":\"generator\"}' >> /etc/ecs/ecs.config\nmkdir -p /mnt/data\nROOT_SOURCE=$(findmnt -n -o SOURCE / || true)\nROOT_DISK=\"\"\nif [ -n \"$ROOT_SOURCE\" ]; then\n  ROOT_PARENT=$(lsblk -no PKNAME \"$ROOT_SOURCE\" 2>/dev/null || true)\n  if [ -n \"$ROOT_PARENT\" ]; then\n    ROOT_DISK=\"/dev/$ROOT_PARENT\"\n  else\n    ROOT_DISK=\"$ROOT_SOURCE\"\n  fi\nfi\n# Find the data device: prefer non-root disk, fallback to NVMe by-id if needed\nDATA_DEVICE=\"\"\n# Try classic device (e.g. /dev/xvdf)\nif [ -b /dev/xvdf ]; then DATA_DEVICE='/dev/xvdf'; fi\n# Try NVMe EBS by-id (for io2/NVMe)\nif [ -z \"$DATA_DEVICE\" ]; then\n  for DEV in /dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_*; do\n    [ -e \"$DEV\" ] || continue\n    CANDIDATE=$(readlink -f \"$DEV\")\n    if [ \"$CANDIDATE\" != \"$ROOT_DISK\" ]; then DATA_DEVICE=\"$CANDIDATE\"; break; fi\n  done\nfi\n# Fallback: any non-root disk\nif [ -z \"$DATA_DEVICE\" ]; then\n  DATA_DEVICE=$(lsblk -nrpo NAME,TYPE | awk -v root=\"$ROOT_DISK\" '$2==\"disk\" && $1!=root {print $1; exit}')\nfi\nif [ -z \"$DATA_DEVICE\" ]; then\n  echo \"Unable to resolve generator data disk (root=$ROOT_DISK)\" >&2\n  lsblk -f >&2 || true\n  exit 1\nfi\n# If no filesystem, format ext4 (do NOT reformat if already present)\nif ! blkid -p -s TYPE -o value \"$DATA_DEVICE\" >/dev/null 2>&1; then\n  mkfs.ext4 -F \"$DATA_DEVICE\"\nfi\nmount \"$DATA_DEVICE\" /mnt/data\nchmod 777 /mnt/data\n"
+            }
+          }
+        }
+      }
+    },
+    "TrainerEvaluatorLaunchTemplate": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "Properties": {
+        "LaunchTemplateName": "Salvucci-102307084-Stack-trainer-evaluator-lt",
+        "LaunchTemplateData": {
+          "ImageId": {
+            "Fn::Sub": "{{resolve:ssm:/aws/service/ecs/optimized-ami/amazon-linux-2023/gpu/recommended/image_id}}"
+          },
+          "InstanceType": "g4dn.2xlarge",
+          "IamInstanceProfile": {
+            "Arn": {
+              "Fn::GetAtt": [
+                "EC2InstanceProfile",
+                "Arn"
+              ]
+            }
+          },
+          "SecurityGroupIds": [
+            {
+              "Ref": "SecurityGroup"
+            }
+          ],
+          "BlockDeviceMappings": [
+            {
+              "DeviceName": "/dev/xvda",
+              "Ebs": {
+                "VolumeSize": 30,
+                "VolumeType": "gp3",
+                "DeleteOnTermination": true
+              }
+            }
+          ],
+          "TagSpecifications": [
+            {
+              "ResourceType": "instance",
+              "Tags": [
+                {
+                  "Key": "102307084ConfigEncoded",
+                  "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                },
+                {
+                  "Key": "iu:environment",
+                  "Value": "sandbox"
+                },
+                {
+                  "Key": "iu:application",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:team",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:project",
+                  "Value": "joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:platform",
+                  "Value": "aws"
+                },
+                {
+                  "Key": "iu:region",
+                  "Value": "eu-central-1"
+                },
+                {
+                  "Key": "iu:git-repo",
+                  "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:stack",
+                  "Value": "python"
+                },
+                {
+                  "Key": "iu:cost-center",
+                  "Value": "CC10640"
+                },
+                {
+                  "Key": "iu:cost-allocation-type",
+                  "Value": "direct"
+                },
+                {
+                  "Key": "iu:classification",
+                  "Value": "internal"
+                },
+                {
+                  "Key": "iu:managed-by",
+                  "Value": "cloudformation"
+                },
+                {
+                  "Key": "iu:status",
+                  "Value": "temporary"
+                },
+                {
+                  "Key": "iu:owner",
+                  "Value": "tianxiang.lu@iu.org"
+                },
+                {
+                  "Key": "iu:cluster",
+                  "Value": "program_management"
+                },
+                {
+                  "Key": "NodeRole",
+                  "Value": "evaluator"
+                },
+                {
+                  "Key": "Name",
+                  "Value": "Salvucci-102307084-Stack-evaluator"
+                }
+              ]
+            },
+            {
+              "ResourceType": "volume",
+              "Tags": [
+                {
+                  "Key": "102307084ConfigEncoded",
+                  "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+                },
+                {
+                  "Key": "iu:environment",
+                  "Value": "sandbox"
+                },
+                {
+                  "Key": "iu:application",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:team",
+                  "Value": "study-research"
+                },
+                {
+                  "Key": "iu:project",
+                  "Value": "joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:platform",
+                  "Value": "aws"
+                },
+                {
+                  "Key": "iu:region",
+                  "Value": "eu-central-1"
+                },
+                {
+                  "Key": "iu:git-repo",
+                  "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+                },
+                {
+                  "Key": "iu:stack",
+                  "Value": "python"
+                },
+                {
+                  "Key": "iu:cost-center",
+                  "Value": "CC10640"
+                },
+                {
+                  "Key": "iu:cost-allocation-type",
+                  "Value": "direct"
+                },
+                {
+                  "Key": "iu:classification",
+                  "Value": "internal"
+                },
+                {
+                  "Key": "iu:managed-by",
+                  "Value": "cloudformation"
+                },
+                {
+                  "Key": "iu:status",
+                  "Value": "temporary"
+                },
+                {
+                  "Key": "iu:owner",
+                  "Value": "tianxiang.lu@iu.org"
+                },
+                {
+                  "Key": "iu:cluster",
+                  "Value": "program_management"
+                },
+                {
+                  "Key": "NodeRole",
+                  "Value": "evaluator"
+                }
+              ]
+            }
+          ],
+          "UserData": {
+            "Fn::Base64": {
+              "Fn::Sub": "#!/bin/bash\nset -euxo pipefail\necho ECS_CLUSTER=${ECSCluster} >> /etc/ecs/ecs.config\necho ECS_ENABLE_GPU_SUPPORT=true >> /etc/ecs/ecs.config\necho 'ECS_INSTANCE_ATTRIBUTES={\"nodeRole\":\"evaluator\"}' >> /etc/ecs/ecs.config\n"
+            }
+          }
+        }
+      }
+    },
+    "GeneratorAutoScalingGroup": {
+      "Type": "AWS::AutoScaling::AutoScalingGroup",
+      "Properties": {
+        "MinSize": "0",
+        "MaxSize": "1",
+        "DesiredCapacity": "0",
+        "VPCZoneIdentifier": [
+          {
+            "Ref": "PipelineSubnetA"
+          },
+          {
+            "Ref": "PipelineSubnetB"
+          }
+        ],
+        "LaunchTemplate": {
+          "LaunchTemplateId": {
+            "Ref": "GeneratorLaunchTemplate"
+          },
+          "Version": {
+            "Fn::GetAtt": [
+              "GeneratorLaunchTemplate",
+              "LatestVersionNumber"
+            ]
+          }
+        },
+        "NewInstancesProtectedFromScaleIn": true,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-generator-instance",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "NodeRole",
+            "Value": "generator",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management",
+            "PropagateAtLaunch": true
+          }
+        ]
+      }
+    },
+    "TrainerEvaluatorAutoScalingGroup": {
+      "Type": "AWS::AutoScaling::AutoScalingGroup",
+      "Properties": {
+        "MinSize": "0",
+        "MaxSize": "1",
+        "DesiredCapacity": "0",
+        "VPCZoneIdentifier": [
+          {
+            "Ref": "PipelineSubnetA"
+          },
+          {
+            "Ref": "PipelineSubnetB"
+          }
+        ],
+        "LaunchTemplate": {
+          "LaunchTemplateId": {
+            "Ref": "TrainerEvaluatorLaunchTemplate"
+          },
+          "Version": {
+            "Fn::GetAtt": [
+              "TrainerEvaluatorLaunchTemplate",
+              "LatestVersionNumber"
+            ]
+          }
+        },
+        "NewInstancesProtectedFromScaleIn": true,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Salvucci-102307084-Stack-evaluator-instance",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "NodeRole",
+            "Value": "evaluator",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management",
+            "PropagateAtLaunch": true
+          }
+        ]
+      }
+    },
+    "ECSCluster": {
+      "Type": "AWS::ECS::Cluster",
+      "Properties": {
+        "ClusterName": "Salvucci-102307084-Stack-cluster",
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "GeneratorCapacityProvider": {
+      "Type": "AWS::ECS::CapacityProvider",
+      "Properties": {
+        "Name": "Salvucci-102307084-Stack-generator-cp",
+        "AutoScalingGroupProvider": {
+          "AutoScalingGroupArn": {
+            "Fn::GetAtt": [
+              "GeneratorAutoScalingGroup",
+              "AutoScalingGroupARN"
+            ]
+          },
+          "ManagedScaling": {
+            "Status": "DISABLED"
+          },
+          "ManagedTerminationProtection": "ENABLED"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "TrainerEvaluatorCapacityProvider": {
+      "Type": "AWS::ECS::CapacityProvider",
+      "Properties": {
+        "Name": "Salvucci-102307084-Stack-trainer-evaluator-cp",
+        "AutoScalingGroupProvider": {
+          "AutoScalingGroupArn": {
+            "Fn::GetAtt": [
+              "TrainerEvaluatorAutoScalingGroup",
+              "AutoScalingGroupARN"
+            ]
+          },
+          "ManagedScaling": {
+            "Status": "DISABLED"
+          },
+          "ManagedTerminationProtection": "ENABLED"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "ECSClusterCapacityProviderAssociations": {
+      "Type": "AWS::ECS::ClusterCapacityProviderAssociations",
+      "DependsOn": [
+        "GeneratorCapacityProvider",
+        "TrainerEvaluatorCapacityProvider"
+      ],
+      "Properties": {
+        "Cluster": {
+          "Ref": "ECSCluster"
+        },
+        "CapacityProviders": [
+          {
+            "Ref": "GeneratorCapacityProvider"
+          },
+          {
+            "Ref": "TrainerEvaluatorCapacityProvider"
+          }
+        ],
+        "DefaultCapacityProviderStrategy": [
+          {
+            "CapacityProvider": {
+              "Ref": "GeneratorCapacityProvider"
+            },
+            "Weight": 1
+          }
+        ]
+      }
+    },
+    "GeneratorTask": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "Family": "Salvucci-102307084-Stack-generator",
+        "NetworkMode": "host",
+        "RequiresCompatibilities": [
+          "EC2"
+        ],
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "ECSTaskExecutionRole",
+            "Arn"
+          ]
+        },
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "ECSTaskRole",
+            "Arn"
+          ]
+        },
+        "Cpu": "8192",
+        "ContainerDefinitions": [
+          {
+            "Name": "generator",
+            "Image": {
+              "Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${GeneratorImage}:${GeneratorImageVersion}"
+            },
+            "Essential": true,
+            "Memory": 12288,
+            "Environment": [
+              {
+                "Name": "NUM_INFERENCE_STEPS",
+                "Value": "10"
+              },
+              {
+                "Name": "RESOLUTION",
+                "Value": "512"
+              },
+              {
+                "Name": "SCHEDULER",
+                "Value": "UNIPC"
+              },
+              {
+                "Name": "TOTAL_IMAGES",
+                "Value": "100"
+              },
+              {
+                "Name": "TOTAL_TASKS",
+                "Value": "1"
+              },
+              {
+                "Name": "COMPUTE_UNITS",
+                "Value": "1"
+              },
+              {
+                "Name": "STORAGE_TYPE",
+                "Value": "EBS"
+              },
+              {
+                "Name": "CONFIG_ENCODED",
+                "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+              },
+              {
+                "Name": "BASE_SEED",
+                "Value": 157
+              },
+              {
+                "Name": "DATA_MOUNT_PATH",
+                "Value": "/data"
+              }
+            ],
+            "ResourceRequirements": [
+              {
+                "Type": "GPU",
+                "Value": "1"
+              }
+            ],
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "LogGroup"
+                },
+                "awslogs-region": {
+                  "Ref": "AWS::Region"
+                },
+                "awslogs-stream-prefix": "generator"
+              }
+            },
+            "MountPoints": [
+              {
+                "SourceVolume": "data-volume",
+                "ContainerPath": "/data"
+              }
+            ]
+          }
+        ],
+        "Volumes": [
+          {
+            "Name": "data-volume",
+            "Host": {
+              "SourcePath": "/mnt/data"
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "TrainerEvaluatorTask": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "Family": "Salvucci-102307084-Stack-trainer-evaluator",
+        "NetworkMode": "host",
+        "RequiresCompatibilities": [
+          "EC2"
+        ],
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "ECSTaskExecutionRole",
+            "Arn"
+          ]
+        },
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "ECSTaskRole",
+            "Arn"
+          ]
+        },
+        "Cpu": "8192",
+        "ContainerDefinitions": [
+          {
+            "Name": "evaluator",
+            "Image": {
+              "Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${EvaluatorImage}:${EvaluatorImageVersion}"
+            },
+            "Essential": true,
+            "Memory": 12288,
+            "Environment": [
+              {
+                "Name": "STORAGE_TYPE",
+                "Value": "EBS"
+              },
+              {
+                "Name": "CONFIG_ENCODED",
+                "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+              },
+              {
+                "Name": "RESULTS_BUCKET",
+                "Value": {
+                  "Ref": "ResultsBucketName"
+                }
+              },
+              {
+                "Name": "SPLIT_SEED",
+                "Value": 42
+              },
+              {
+                "Name": "TOTAL_IMAGES",
+                "Value": "100"
+              },
+              {
+                "Name": "RESOLUTION",
+                "Value": "512"
+              },
+              {
+                "Name": "DATA_MOUNT_PATH",
+                "Value": "/data"
+              }
+            ],
+            "ResourceRequirements": [
+              {
+                "Type": "GPU",
+                "Value": "1"
+              }
+            ],
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "LogGroup"
+                },
+                "awslogs-region": {
+                  "Ref": "AWS::Region"
+                },
+                "awslogs-stream-prefix": "evaluator"
+              }
+            },
+            "MountPoints": [
+              {
+                "SourceVolume": "data-volume",
+                "ContainerPath": "/data"
+              }
+            ]
+          }
+        ],
+        "Volumes": [
+          {
+            "Name": "data-volume",
+            "Host": {
+              "SourcePath": "/mnt/data"
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "ECSTaskExecutionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "TaskExecutionAccess",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:GetAuthorizationToken"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:BatchCheckLayerAvailability",
+                    "ecr:BatchGetImage",
+                    "ecr:GetDownloadUrlForLayer"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/salvucci-102307084-synthetic-dataset-generator"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/salvucci-102307084-synthetic-dataset-evaluator"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "LogGroup",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": [
+                        "${LogGroupArn}:*",
+                        {
+                          "LogGroupArn": {
+                            "Fn::GetAtt": [
+                              "LogGroup",
+                              "Arn"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "ECSTaskRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ResultsBucketAccess",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::${ResultsBucketName}/*"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "LogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/ecs/Salvucci-102307084-Stack-pipeline",
+        "RetentionInDays": 30,
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "MetricsLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": "CostExplorerReadOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ce:GetCostAndUsage",
+                    "cloudwatch:GetMetricData",
+                    "logs:GetLogEvents",
+                    "logs:FilterLogEvents",
+                    "ec2:DescribeSpotPriceHistory",
+                    "ec2:DescribeVolumes",
+                    "ec2:DescribeInstances",
+                    "ec2:DescribeVolumeStatus"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          {
+            "PolicyName": "ResultsBucketWrite",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::${ResultsBucketName}/*"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "MetricsLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "Salvucci-102307084-Stack-metrics",
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "MetricsLambdaRole",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "RESULTS_BUCKET": {
+              "Ref": "ResultsBucketName"
+            },
+            "TAG_KEY": "102307084ConfigEncoded",
+            "TAG_VALUE": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "GENERATOR_HOURLY_RATE": "0.94",
+            "EVALUATOR_HOURLY_RATE": "0.94",
+            "STORAGE_GB_MONTH": "0.0952",
+            "GENERATOR_INSTANCE_TYPE": "g4dn.2xlarge",
+            "EVALUATOR_INSTANCE_TYPE": "g4dn.2xlarge",
+            "STORAGE_TYPE": "EBS",
+            "STORAGE_PERF": "Standard",
+            "COMPUTE_UNITS": "1",
+            "GENERATOR_INSTANCE_COUNT": "1",
+            "TRAINER_INSTANCE_COUNT": "1",
+            "EBS_PROVISIONED_GB": "2",
+            "EBS_IOPS_COST_MONTH": "0.0",
+            "ROOT_EBS_GB": "30",
+            "ROOT_EBS_GB_MONTH": "0.0952",
+            "EFS_READ_COST_PER_GB": "0",
+            "EFS_WRITE_COST_PER_GB": "0"
+          }
+        },
+        "Code": {
+          "ZipFile": "import json\nimport os\nimport boto3\nfrom datetime import datetime, timezone\n\ns3 = boto3.client(\"s3\")\n\n\ndef _parse_ts(ts: str) -> datetime:\n    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\"))\n\n\ndef handler(event, context):\n    generator_hourly_rate    = float(os.environ[\"GENERATOR_HOURLY_RATE\"])\n    evaluator_hourly_rate    = float(os.environ[\"EVALUATOR_HOURLY_RATE\"])\n    storage_gb_month         = float(os.environ[\"STORAGE_GB_MONTH\"])\n    generator_instance_type  = os.environ[\"GENERATOR_INSTANCE_TYPE\"]\n    evaluator_instance_type  = os.environ[\"EVALUATOR_INSTANCE_TYPE\"]\n    storage_type             = os.environ[\"STORAGE_TYPE\"]\n    storage_perf             = os.environ[\"STORAGE_PERF\"]\n    compute_units            = int(os.environ[\"COMPUTE_UNITS\"])\n    generator_instance_count = int(os.environ[\"GENERATOR_INSTANCE_COUNT\"])\n    trainer_instance_count   = int(os.environ[\"TRAINER_INSTANCE_COUNT\"])\n    ebs_provisioned_gb       = float(os.environ.get(\"EBS_PROVISIONED_GB\", \"0\"))\n    ebs_iops_cost_month      = float(os.environ.get(\"EBS_IOPS_COST_MONTH\", \"0\"))\n    root_ebs_gb              = float(os.environ.get(\"ROOT_EBS_GB\", \"30\"))\n    root_ebs_gb_month        = float(os.environ.get(\"ROOT_EBS_GB_MONTH\", \"0.08\"))\n    efs_read_cost_per_gb     = float(os.environ.get(\"EFS_READ_COST_PER_GB\", \"0\"))\n    efs_write_cost_per_gb    = float(os.environ.get(\"EFS_WRITE_COST_PER_GB\", \"0\"))\n\n    execution_id            = event[\"execution_id\"]\n    start_ts                = event[\"start_ts\"]\n    config_encoded          = event[\"config_encoded\"]\n    interruption_timestamps = event.get(\"interruption_timestamps\", [])\n    s3_dataset_size_bytes   = event.get(\"s3_dataset_size_bytes\")\n    efs_dataset_size_bytes  = event.get(\"efs_dataset_size_bytes\")\n    efs_read_bytes          = event.get(\"efs_read_bytes\")\n    efs_write_bytes         = event.get(\"efs_write_bytes\")\n\n    # \u2500\u2500 Wall-clock runtime \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    start_dt        = _parse_ts(start_ts)\n    end_dt          = datetime.now(timezone.utc)\n    runtime_seconds = (end_dt - start_dt).total_seconds()\n    runtime_hours   = runtime_seconds / 3600.0\n\n    # \u2500\u2500 Per-phase billing windows \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    generator_start_dt = _parse_ts(event[\"generator_start_ts\"])\n    generator_end_dt   = _parse_ts(event[\"generator_end_ts\"])\n    evaluator_start_dt = _parse_ts(event[\"evaluator_start_ts\"])\n    evaluator_end_dt   = _parse_ts(event[\"evaluator_end_ts\"])\n\n    _SHUTDOWN_SECONDS = 90  # 90-second instance shutdown grace period added to every run\n    generator_hours = ((generator_end_dt - generator_start_dt).total_seconds() + _SHUTDOWN_SECONDS) / 3600.0\n    evaluator_hours = ((evaluator_end_dt - evaluator_start_dt).total_seconds() + _SHUTDOWN_SECONDS) / 3600.0\n\n    # \u2500\u2500 Compute costs \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    generator_compute_cost    = generator_hourly_rate * generator_hours * generator_instance_count\n    evaluator_compute_cost    = evaluator_hourly_rate * evaluator_hours * trainer_instance_count\n    total_compute_cost        = generator_compute_cost + evaluator_compute_cost\n\n    generator_compute_cost_od = generator_hourly_rate * generator_hours * generator_instance_count\n    evaluator_compute_cost_od = evaluator_hourly_rate * evaluator_hours * trainer_instance_count\n    total_compute_cost_od     = generator_compute_cost_od + evaluator_compute_cost_od\n\n    # \u2500\u2500 Storage cost (ignoring free tier) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    dataset_size_gb = 0.0\n    dataset_size_source = \"provisioned\"\n    if storage_type == \"S3\" and s3_dataset_size_bytes is not None:\n        dataset_size_gb = float(s3_dataset_size_bytes) / (1024 ** 3)\n        dataset_size_source = \"s3_measured\"\n    elif storage_type == \"EFS\" and efs_dataset_size_bytes is not None:\n        dataset_size_gb = float(efs_dataset_size_bytes) / (1024 ** 3)\n        dataset_size_source = \"efs_measured\"\n    elif storage_type == \"EBS\":\n        dataset_size_gb = ebs_provisioned_gb\n        dataset_size_source = \"ebs_provisioned\"\n\n    storage_active_hours = generator_hours + evaluator_hours\n    run_fraction_of_month = storage_active_hours / 730.0\n    storage_cost = 0.0\n    efs_transfer_read_cost = 0.0\n    efs_transfer_write_cost = 0.0\n    efs_read_gb = 0.0\n    efs_write_gb = 0.0\n    s3_get_count = 0\n    s3_put_count = 0\n    s3_list_count = 0\n    if storage_type == \"S3\":\n        # Approximate storage billing window with active pipeline phases.\n        storage_cost = storage_gb_month * dataset_size_gb * run_fraction_of_month\n\n        # PUT requests: generator uploads exactly 2 objects per image (synthetic PNG + label TXT).\n        _task_assignments = event.get(\"task_assignments\", [])\n        s3_get_count, s3_put_count, s3_list_count = _estimate_s3_counts(_task_assignments)\n\n        storage_cost += s3_get_count  * 0.0000004   # $0.0004 per 1000 GET/HEAD (Tier 2)\n        storage_cost += s3_put_count  * 0.000005     # $0.005  per 1000 PUT  (Tier 1)\n        storage_cost += s3_list_count * 0.000005     # $0.005  per 1000 LIST (Tier 1)\n    elif storage_type == \"EBS\":\n        ebs_volume_hours = storage_active_hours\n        storage_cost = storage_gb_month * ebs_provisioned_gb * (ebs_volume_hours / 730.0)\n        # io2: provisioned IOPS billed per volume-month over active volume-hours.\n        storage_cost += ebs_iops_cost_month * (ebs_volume_hours / 730.0)\n    elif storage_type == \"EFS\":\n        storage_cost = storage_gb_month * dataset_size_gb * run_fraction_of_month\n        efs_read_gb = float(efs_read_bytes or 0) / (1024 ** 3)\n        efs_write_gb = float(efs_write_bytes or 0) / (1024 ** 3)\n        efs_transfer_read_cost = efs_read_gb * efs_read_cost_per_gb\n        efs_transfer_write_cost = efs_write_gb * efs_write_cost_per_gb\n        storage_cost += efs_transfer_read_cost + efs_transfer_write_cost\n\n    # Root EBS (gp3) is attached to every ECS node regardless of storage tier.\n    root_ebs_cost = (\n        root_ebs_gb_month\n        * root_ebs_gb\n        * ((generator_hours * generator_instance_count) + (evaluator_hours * trainer_instance_count))\n        / 730.0\n    )\n\n    # \u2500\u2500 Step Functions cost \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    generator_task_count = max(1, len(event.get(\"task_assignments\", [])))\n    storage_state_transitions = 1 if storage_type in {\"S3\", \"EFS\"} else (1 if storage_type == \"EBS\" else 0)\n    state_transitions    = 5 + generator_task_count + storage_state_transitions\n    step_functions_cost  = state_transitions * 0.000025\n\n    # \u2500\u2500 Totals \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    total_actual         = total_compute_cost    + storage_cost + root_ebs_cost\n    total_ondemand_equiv = total_compute_cost_od + storage_cost + root_ebs_cost\n\n    result = {\n        \"execution_id\":   execution_id,\n        \"config_encoded\": config_encoded,\n        \"generator_instance_type\": generator_instance_type,\n        \"evaluator_instance_type\": evaluator_instance_type,\n        \"storage\":        f\"{storage_type}/{storage_perf}\",\n        \"compute_units\":  compute_units,\n        \"generator_instance_count\": generator_instance_count,\n        \"trainer_instance_count\":   trainer_instance_count,\n        \"dataset_size_gb\": round(dataset_size_gb, 6),\n        \"dataset_size_source\": dataset_size_source,\n        \"efs_transfer\": {\n            \"read_gb\": round(efs_read_gb, 6),\n            \"write_gb\": round(efs_write_gb, 6),\n        },\n        \"runtime\": {\n            \"wall_clock_seconds\": round(runtime_seconds, 2),\n            \"generator_seconds\":  round(generator_hours * 3600, 2),\n            \"evaluator_seconds\":  round(evaluator_hours * 3600, 2),\n        },\n        \"interruption_timestamps\": interruption_timestamps,\n        \"s3_requests\": {\n            \"__get_head_count\": s3_get_count,\n            \"__put_count\":      s3_put_count,\n            \"__list_count\":     s3_list_count,\n        },\n        \"costs\": {\n            \"__generator_compute_usd\":           round(generator_compute_cost, 6),\n            \"__evaluator_compute_usd\":           round(evaluator_compute_cost, 6),\n            \"__compute_actual_usd\":              round(total_compute_cost, 6),\n            \"__efs_transfer_read_usd\":           round(efs_transfer_read_cost, 6),\n            \"__efs_transfer_write_usd\":          round(efs_transfer_write_cost, 6),\n            \"__storage_usd\":                     round(storage_cost, 6),\n            \"__root_ebs_usd\":                    round(root_ebs_cost, 6),\n            \"total_actual_usd\":                  round(total_actual, 6),\n            \"__total_ondemand_equivalent_usd\":   round(total_ondemand_equiv, 6)\n        },\n        \"note\": (\n            \"Storage costs are gross estimates that ignore AWS Free Tier \"\n            \"and Savings Plans. Generator compute is billed for the window \"\n            \"DistributeGenerationTasks \u2192 ScaleDownGeneratorASG \u00d7 generator_instance_count. \"\n            \"Evaluator compute is billed for the window \"\n            \"RunTrainerEvaluator \u2192 ScaleDownEvaluatorASG \u00d7 trainer_instance_count. \"\n            \"A 90-second shutdown grace period is added to both generator and evaluator runtimes. \"\n            \"Storage billing windows are approximated with generator_seconds + evaluator_seconds. \"\n            \"Root EBS (gp3) is billed separately per-node over generator/evaluator active windows. \"\n            \"S3 request costs use amplification factors calibrated from Cost Explorer: \"\n            \"Tier-2 (GET/HEAD) = 2.10x, Tier-1 (LIST) = 1.09x per logical filesystem read; \"\n            \"LIST requests (12.5x more expensive than GET) dominate the S3 request bill. \"\n        ),\n    }\n\n    results_bucket = os.environ.get(\"RESULTS_BUCKET\", \"pipeline-results\")\n    key = f\"results/{config_encoded}/runtime-cost-metrics.json\"\n    s3.put_object(\n        Bucket=results_bucket,\n        Key=key,\n        Body=json.dumps(result, indent=2, default=str),\n        ContentType=\"application/json\",\n    )\n\n    return result\n\n\ndef _estimate_s3_counts(task_assignments) -> tuple[int, int, int]:\n    _total_images = sum(t.get(\"images_to_generate\", 0) for t in task_assignments)\n    s3_put_count = _total_images * 2\n\n    # mount-s3 issues a mix of Tier-2 (GET, HEAD) and Tier-1 (LIST / ListObjectsV2)\n    # requests per logical filesystem read.  Amplification factors are calibrated from\n    # Cost Explorer: 500 images \u00d7 100 epochs produced $0.64 in observed S3 request\n    # costs (~321k total API calls).  Solving the two-tier cost equation gives:\n    #   Tier-2 (GET + HEAD): 2.10 requests per logical read   \u2192 $0.0004 / 1 000\n    #   Tier-1 (LIST):       1.09 requests per logical read   \u2192 $0.005  / 1 000\n    # LIST requests are 12.5x more expensive than GET/HEAD and dominate the bill\n    # because mount-s3 issues ListObjectsV2 calls for path resolution and directory\n    # traversal in addition to the explicit HeadObject / GetObject per file open.\n    # Formula covers: train images \u00d7 epochs \u00d7 2 files, val images \u00d7 (epochs+1) \u00d7 2 files,\n    # FID reads (capped at _FID_MAX_SAMPLES=1000).\n    _S3_TIER2_AMPLIFICATION = 2.10   # GET + HEAD per logical filesystem read\n    _S3_TIER1_AMPLIFICATION = 1.09   # LIST (ListObjectsV2) per logical filesystem read\n    _VAL_FRACTION = 0.2\n    _TRAIN_EPOCHS = 100\n    _train_count = int(_total_images * (1 - _VAL_FRACTION))\n    _val_count = _total_images - _train_count\n    _logical_reads = int(\n        _train_count * _TRAIN_EPOCHS * 2\n        + _val_count * (_TRAIN_EPOCHS + 1) * 2\n        + min(_total_images, 1000)\n    )\n    s3_get_count  = int(_logical_reads * _S3_TIER2_AMPLIFICATION)\n    s3_list_count = int(_logical_reads * _S3_TIER1_AMPLIFICATION)\n\n    return s3_get_count, s3_put_count, s3_list_count\n"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "ScaleInHandlerLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": "ScaleInProtectionRemoval",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:ListContainerInstances",
+                    "ecs:DescribeContainerInstances"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "ECSCluster",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:container-instance/${ECSCluster}/*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "autoscaling:SetInstanceProtection"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/${GeneratorAutoScalingGroup}"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/${TrainerEvaluatorAutoScalingGroup}"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "ScaleInHandlerLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "Salvucci-102307084-Stack-scale-in",
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "MemorySize": 128,
+        "Role": {
+          "Fn::GetAtt": [
+            "ScaleInHandlerLambdaRole",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "ECS_CLUSTER": {
+              "Ref": "ECSCluster"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "import os\n\nimport boto3\n\n\necs = boto3.client(\"ecs\")\nautoscaling = boto3.client(\"autoscaling\")\n\n\ndef handler(event, context):\n    \"\"\"\n    Removes ASG scale-in protection from all container instances registered\n    for the given nodeRole.  Must be called before scaling an ASG down to 0,\n    otherwise ECS ManagedTerminationProtection keeps the instances stuck.\n\n    Event fields:\n        node_role  (str): ECS attribute nodeRole value, e.g. \"generator\" or \"evaluator\"\n        asg_name   (str): AutoScalingGroup name whose instances to unprotect\n    \"\"\"\n    cluster = os.environ[\"ECS_CLUSTER\"]\n    node_role = event[\"node_role\"]\n    asg_name = event[\"asg_name\"]\n\n    # Collect all container instance ARNs registered with this nodeRole\n    container_instance_arns: list[str] = []\n    paginator = ecs.get_paginator(\"list_container_instances\")\n    for page in paginator.paginate(cluster=cluster, filter=f\"attribute:nodeRole == {node_role}\"):\n        container_instance_arns.extend(page.get(\"containerInstanceArns\", []))\n\n    if not container_instance_arns:\n        print(f\"[ScaleIn] No container instances found for nodeRole={node_role}\")\n        return {\"node_role\": node_role, \"unprotected_instance_count\": 0}\n\n    # Resolve container instance ARNs \u2192 EC2 instance IDs\n    response = ecs.describe_container_instances(\n        cluster=cluster,\n        containerInstances=container_instance_arns,\n    )\n    ec2_instance_ids = [\n        ci[\"ec2InstanceId\"]\n        for ci in response.get(\"containerInstances\", [])\n        if \"ec2InstanceId\" in ci\n    ]\n\n    if not ec2_instance_ids:\n        print(f\"[ScaleIn] No EC2 instance IDs resolved for nodeRole={node_role}\")\n        return {\"node_role\": node_role, \"unprotected_instance_count\": 0}\n\n    autoscaling.set_instance_protection(\n        InstanceIds=ec2_instance_ids,\n        AutoScalingGroupName=asg_name,\n        ProtectedFromScaleIn=False,\n    )\n    print(\n        f\"[ScaleIn] Removed scale-in protection for {ec2_instance_ids} \"\n        f\"in ASG={asg_name} (nodeRole={node_role})\"\n    )\n    return {\"node_role\": node_role, \"unprotected_instance_count\": len(ec2_instance_ids)}\n"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "TeardownLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": "TeardownExecution",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:ListTasks"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:StopTask"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task/${ECSCluster}/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "cloudformation:DeleteStack"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/Salvucci-102307084-Stack/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "lambda:InvokeFunction"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:Salvucci-102307084-Stack-teardown"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DescribeVolumes"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DeleteVolume"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/aws:cloudformation:stack-name": "Salvucci-102307084-Stack"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "TeardownLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "Salvucci-102307084-Stack-teardown",
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Timeout": 120,
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "TeardownLambdaRole",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "STACK_NAME": "Salvucci-102307084-Stack",
+            "ECS_CLUSTER": {
+              "Ref": "ECSCluster"
+            },
+            "STORAGE_TYPE": "EBS",
+            "DELETE_DELAY_SECONDS": "20",
+            "CONFIG_ENCODED": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          }
+        },
+        "Code": {
+          "ZipFile": "import json\nimport os\nimport time\n\nimport boto3\nfrom botocore.exceptions import ClientError\n\n\necs = boto3.client(\"ecs\")\ncfn = boto3.client(\"cloudformation\")\nlambda_client = boto3.client(\"lambda\")\ns3 = boto3.client(\"s3\")\nec2 = boto3.client(\"ec2\")\nefs = boto3.client(\"efs\")\n\n\ndef _chunked(items: list[dict], size: int) -> list[list[dict]]:\n    return [items[index:index + size] for index in range(0, len(items), size)]\n\n\ndef _stop_running_tasks(cluster_name: str) -> list[str]:\n    stopped_tasks: list[str] = []\n    paginator = ecs.get_paginator(\"list_tasks\")\n    for page in paginator.paginate(cluster=cluster_name, desiredStatus=\"RUNNING\"):\n        for task_arn in page.get(\"taskArns\", []):\n            ecs.stop_task(\n                cluster=cluster_name,\n                task=task_arn,\n                reason=\"Explicit teardown before stack deletion\",\n            )\n            stopped_tasks.append(task_arn)\n            print(f\"[Teardown] Stopped ECS task {task_arn}\")\n    return stopped_tasks\n\n\ndef _delete_object_batch(bucket_name: str, objects: list[dict]) -> int:\n    if not objects:\n        return 0\n    deleted = 0\n    for batch in _chunked(objects, 1000):\n        s3.delete_objects(Bucket=bucket_name, Delete={\"Objects\": batch, \"Quiet\": True})\n        deleted += len(batch)\n    return deleted\n\n\ndef _empty_bucket(bucket_name: str) -> int:\n    deleted_objects = 0\n\n    try:\n        paginator = s3.get_paginator(\"list_object_versions\")\n        for page in paginator.paginate(Bucket=bucket_name):\n            versioned_objects = [\n                {\"Key\": item[\"Key\"], \"VersionId\": item[\"VersionId\"]}\n                for item in page.get(\"Versions\", [])\n            ]\n            delete_markers = [\n                {\"Key\": item[\"Key\"], \"VersionId\": item[\"VersionId\"]}\n                for item in page.get(\"DeleteMarkers\", [])\n            ]\n            deleted_objects += _delete_object_batch(bucket_name, versioned_objects + delete_markers)\n    except ClientError as exc:\n        code = exc.response.get(\"Error\", {}).get(\"Code\", \"\")\n        if code not in {\"NoSuchBucket\", \"NoSuchKey\", \"NotImplemented\"}:\n            raise\n\n    paginator = s3.get_paginator(\"list_objects_v2\")\n    for page in paginator.paginate(Bucket=bucket_name):\n        objects = [{\"Key\": item[\"Key\"]} for item in page.get(\"Contents\", [])]\n        deleted_objects += _delete_object_batch(bucket_name, objects)\n\n    print(f\"[Teardown] Deleted {deleted_objects} object entries from s3://{bucket_name}\")\n    return deleted_objects\n\n\ndef _delete_ebs_volumes(cost_tag_value: str) -> list[str]:\n    \"\"\"Delete all EBS volumes with the config cost tag.\"\"\"\n    deleted_volumes: list[str] = []\n    \n    try:\n        # Find volumes with the cost tag matching this execution\n        response = ec2.describe_volumes(\n            Filters=[\n                {\n                    \"Name\": \"tag:102307084ConfigEncoded\",\n                    \"Values\": [cost_tag_value]\n                }\n            ]\n        )\n        \n        for volume in response.get(\"Volumes\", []):\n            volume_id = volume[\"VolumeId\"]\n            volume_state = volume[\"State\"]\n            \n            # Only delete volumes that are not in-use or attached\n            if volume_state not in {\"in-use\", \"deleting\", \"deleted\"}:\n                try:\n                    ec2.delete_volume(VolumeId=volume_id)\n                    deleted_volumes.append(volume_id)\n                    print(f\"[Teardown] Deleted EBS volume {volume_id}\")\n                except ClientError as exc:\n                    code = exc.response.get(\"Error\", {}).get(\"Code\", \"\")\n                    if code not in {\"InvalidVolume.NotFound\", \"InvalidVolume.InUse\"}:\n                        print(f\"[Teardown] Warning: Failed to delete EBS volume {volume_id}: {code}\")\n            else:\n                print(f\"[Teardown] Skipping EBS volume {volume_id} in state {volume_state}\")\n    \n    except Exception as exc:\n        print(f\"[Teardown] Error listing/deleting EBS volumes: {exc}\")\n    \n    return deleted_volumes\n\n\ndef _delete_efs_filesystems(cost_tag_value: str) -> list[str]:\n    \"\"\"Delete all EFS filesystems with the config cost tag.\"\"\"\n    deleted_filesystems: list[str] = []\n    \n    try:\n        # List all EFS filesystems\n        paginator = efs.get_paginator(\"describe_file_systems\")\n        for page in paginator.paginate():\n            for filesystem in page.get(\"FileSystems\", []):\n                fs_id = filesystem[\"FileSystemId\"]\n                \n                # Check if filesystem has the cost tag\n                try:\n                    tags_response = efs.list_tags_for_resource(ResourceId=fs_id)\n                    tags = {tag[\"Key\"]: tag[\"Value\"] for tag in tags_response.get(\"Tags\", [])}\n                    \n                    if tags.get(\"102307084ConfigEncoded\") == cost_tag_value:\n                        # Delete mount targets first\n                        mount_targets = efs.describe_mount_targets(FileSystemId=fs_id)\n                        for mount_target in mount_targets.get(\"MountTargets\", []):\n                            mt_id = mount_target[\"MountTargetId\"]\n                            try:\n                                efs.delete_mount_target(MountTargetId=mt_id)\n                                print(f\"[Teardown] Deleted EFS mount target {mt_id}\")\n                            except ClientError as exc:\n                                print(f\"[Teardown] Warning: Failed to delete mount target {mt_id}: {exc}\")\n                        \n                        # Wait a bit for mount targets to be deleted\n                        time.sleep(2)\n                        \n                        # Delete the filesystem\n                        try:\n                            efs.delete_file_system(FileSystemId=fs_id)\n                            deleted_filesystems.append(fs_id)\n                            print(f\"[Teardown] Deleted EFS filesystem {fs_id}\")\n                        except ClientError as exc:\n                            print(f\"[Teardown] Warning: Failed to delete EFS filesystem {fs_id}: {exc}\")\n                \n                except Exception as exc:\n                    print(f\"[Teardown] Error processing filesystem {fs_id}: {exc}\")\n    \n    except Exception as exc:\n        print(f\"[Teardown] Error listing/deleting EFS filesystems: {exc}\")\n    \n    return deleted_filesystems\n\n\n\ndef _schedule_stack_deletion(stack_name: str, delay_seconds: int, reason: str, context) -> None:\n    payload = {\n        \"action\": \"delete_stack\",\n        \"stack_name\": stack_name,\n        \"delay_seconds\": delay_seconds,\n        \"reason\": reason,\n    }\n    lambda_client.invoke(\n        FunctionName=context.invoked_function_arn,\n        InvocationType=\"Event\",\n        Payload=json.dumps(payload).encode(\"utf-8\"),\n    )\n    print(f\"[Teardown] Scheduled stack deletion for {stack_name} in {delay_seconds}s\")\n\n\ndef handler(event, context):\n    action = event.get(\"action\", \"prepare_stack_deletion\")\n    stack_name = event.get(\"stack_name\", os.environ[\"STACK_NAME\"])\n    cluster_name = os.environ[\"ECS_CLUSTER\"]\n    storage_type = os.environ.get(\"STORAGE_TYPE\", \"S3\")\n    data_bucket_name = os.environ.get(\"DATA_BUCKET_NAME\", \"\")\n    config_encoded = event.get(\"config_encoded\", os.environ.get(\"CONFIG_ENCODED\", \"\"))\n\n    if action == \"prepare_stack_deletion\":\n        delay_seconds = int(event.get(\"delay_seconds\", os.environ.get(\"DELETE_DELAY_SECONDS\", \"20\")))\n        reason = event.get(\"reason\", \"pipeline_completed\")\n        stopped_tasks = _stop_running_tasks(cluster_name)\n        deleted_objects = 0\n        deleted_ebs_volumes = []\n        deleted_efs_filesystems = []\n        \n        if storage_type == \"S3\" and data_bucket_name:\n            deleted_objects = _empty_bucket(data_bucket_name)\n        \n        # Delete EBS volumes and EFS filesystems that were created for this execution\n        if config_encoded:\n            if storage_type == \"EBS\":\n                deleted_ebs_volumes = _delete_ebs_volumes(config_encoded)\n            elif storage_type == \"EFS\":\n                deleted_efs_filesystems = _delete_efs_filesystems(config_encoded)\n        \n        _schedule_stack_deletion(stack_name, delay_seconds, reason, context)\n        return {\n            \"status\": \"teardown_prepared\",\n            \"stack_name\": stack_name,\n            \"reason\": reason,\n            \"stopped_tasks\": stopped_tasks,\n            \"deleted_data_bucket_objects\": deleted_objects,\n            \"deleted_ebs_volumes\": deleted_ebs_volumes,\n            \"deleted_efs_filesystems\": deleted_efs_filesystems,\n            \"delete_delay_seconds\": delay_seconds,\n        }\n\n    if action == \"delete_stack\":\n        delay_seconds = int(event.get(\"delay_seconds\", 0))\n        reason = event.get(\"reason\", \"pipeline_completed\")\n        if delay_seconds > 0:\n            time.sleep(delay_seconds)\n        cfn.delete_stack(StackName=stack_name)\n        print(f\"[Teardown] Stack deletion initiated for {stack_name}. reason={reason}\")\n        return {\n            \"status\": \"stack_deletion_started\",\n            \"stack_name\": stack_name,\n            \"reason\": reason,\n        }\n\n    raise ValueError(f\"Unsupported action: {action}\")"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "StorageOrchestratorLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": "StorageOrchestration",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DescribeInstances",
+                    "ec2:DescribeVolumes",
+                    "ec2:DescribeVolumeStatus",
+                    "ssm:GetCommandInvocation",
+                    "ssm:ListCommandInvocations"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ssm:SendCommand"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ssm:${AWS::Region}::document/AWS-RunShellScript"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ssm:SendCommand"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/NodeRole": [
+                        "generator",
+                        "evaluator"
+                      ],
+                      "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:AttachVolume",
+                    "ec2:DetachVolume"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/NodeRole": "generator",
+                      "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:AttachVolume",
+                    "ec2:DetachVolume"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/NodeRole": [
+                        "generator",
+                        "evaluator"
+                      ],
+                      "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DeleteVolume"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/NodeRole": "generator",
+                      "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:ModifyInstanceAttribute"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/iu:project": "joint-sae-sdg-optimization"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "StorageOrchestratorLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "Salvucci-102307084-Stack-storage-orchestrator",
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Timeout": 900,
+        "MemorySize": 512,
+        "Role": {
+          "Fn::GetAtt": [
+            "StorageOrchestratorLambdaRole",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "TAG_KEY": "102307084ConfigEncoded",
+            "TAG_VALUE": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1",
+            "GENERATOR_NODE_ROLE": "generator",
+            "EVALUATOR_NODE_ROLE": "evaluator",
+            "DATA_DEVICE_NAME": "/dev/xvdf",
+            "DATA_MOUNT_PATH": "/mnt/data",
+            "MERGE_MOUNT_PATH": "/mnt/merge-src"
+          }
+        },
+        "Code": {
+          "ZipFile": "import json\nimport os\nimport time\n\nimport boto3\n\n\nCATEGORIES = [\"airplane\", \"bus\", \"elephant\"]\n\nec2 = boto3.client(\"ec2\")\nssm = boto3.client(\"ssm\")\ns3 = boto3.client(\"s3\")\n\n\ndef _run_ssm(instance_id: str, commands: list[str], comment: str, timeout_seconds: int = 600) -> str:\n    response = ssm.send_command(\n        InstanceIds=[instance_id],\n        DocumentName=\"AWS-RunShellScript\",\n        Comment=comment,\n        Parameters={\"commands\": commands},\n        TimeoutSeconds=timeout_seconds,\n    )\n    command_id = response[\"Command\"][\"CommandId\"]\n    deadline = time.time() + timeout_seconds\n\n    while time.time() < deadline:\n        try:\n            invocation = ssm.get_command_invocation(CommandId=command_id, InstanceId=instance_id)\n        except ssm.exceptions.InvocationDoesNotExist:\n            time.sleep(2)\n            continue\n        status = invocation[\"Status\"]\n        if status == \"Success\":\n            return invocation.get(\"StandardOutputContent\", \"\")\n        if status in {\"Cancelled\", \"TimedOut\", \"Failed\", \"Cancelling\"}:\n            stderr = invocation.get(\"StandardErrorContent\", \"\")\n            stdout = invocation.get(\"StandardOutputContent\", \"\")\n            raise RuntimeError(\n                f\"SSM command failed on {instance_id} with status {status}. \"\n                f\"stdout={stdout} stderr={stderr}\"\n            )\n        time.sleep(5)\n\n    raise TimeoutError(f\"Timed out waiting for SSM command {command_id} on {instance_id}\")\n\n\ndef _measure_s3_dataset_size_bytes(bucket_name: str, prefix: str = \"\") -> int:\n    total_bytes = 0\n    paginator = s3.get_paginator(\"list_objects_v2\")\n    paginate_kwargs = {\"Bucket\": bucket_name}\n    if prefix:\n        paginate_kwargs[\"Prefix\"] = prefix\n\n    for page in paginator.paginate(**paginate_kwargs):\n        for obj in page.get(\"Contents\", []):\n            total_bytes += obj.get(\"Size\", 0)\n\n    return total_bytes\n\n\ndef _measure_filesystem_dataset_bytes(instance_id: str, category: str, data_mount_path: str) -> dict[str, int]:\n    data_root = f\"{data_mount_path.rstrip('/')}/{category}\"\n    commands = [\n        \"set -euo pipefail\",\n        f\"DATA_ROOT='{data_root}'\",\n        \"train_images_bytes=$(du -sb \\\"$DATA_ROOT/train_images\\\" 2>/dev/null | cut -f1 || echo 0)\",\n        \"train_labels_bytes=$(du -sb \\\"$DATA_ROOT/labels\\\" 2>/dev/null | cut -f1 || echo 0)\",\n        \"dataset_size_bytes=$((train_images_bytes + train_labels_bytes))\",\n        \"transfer_bytes=$((train_images_bytes + train_labels_bytes))\",\n        \"printf '{\\\"dataset_size_bytes\\\":%s,\\\"efs_write_bytes\\\":%s,\\\"efs_read_bytes\\\":%s}\\n' \\\"$dataset_size_bytes\\\" \\\"$transfer_bytes\\\" \\\"$transfer_bytes\\\"\",\n    ]\n    stdout = _run_ssm(instance_id, commands, \"Measure filesystem dataset size\", timeout_seconds=600)\n    payload_line = stdout.strip().splitlines()[-1] if stdout.strip() else \"{}\"\n    measured = json.loads(payload_line)\n    return {\n        \"dataset_size_bytes\": int(measured.get(\"dataset_size_bytes\", 0)),\n        \"efs_write_bytes\": int(measured.get(\"efs_write_bytes\", 0)),\n        \"efs_read_bytes\": int(measured.get(\"efs_read_bytes\", 0)),\n    }\n\n\ndef _describe_running_instances(tag_key: str, tag_value: str, node_role: str) -> list[dict]:\n    paginator = ec2.get_paginator(\"describe_instances\")\n    instances: list[dict] = []\n    for page in paginator.paginate(\n        Filters=[\n            {\"Name\": f\"tag:{tag_key}\", \"Values\": [tag_value]},\n            {\"Name\": \"tag:NodeRole\", \"Values\": [node_role]},\n            {\"Name\": \"instance-state-name\", \"Values\": [\"running\"]},\n        ]\n    ):\n        for reservation in page.get(\"Reservations\", []):\n            instances.extend(reservation.get(\"Instances\", []))\n    return sorted(instances, key=lambda item: item[\"InstanceId\"])\n\n\ndef _get_data_volume_id(instance: dict, data_device_name: str) -> str:\n    for mapping in instance.get(\"BlockDeviceMappings\", []):\n        if mapping.get(\"DeviceName\") == data_device_name and \"Ebs\" in mapping:\n            return mapping[\"Ebs\"][\"VolumeId\"]\n\n    root_device_name = instance.get(\"RootDeviceName\")\n    for mapping in instance.get(\"BlockDeviceMappings\", []):\n        if mapping.get(\"DeviceName\") != root_device_name and \"Ebs\" in mapping:\n            return mapping[\"Ebs\"][\"VolumeId\"]\n\n    raise RuntimeError(f\"No data EBS volume found for instance {instance['InstanceId']}\")\n\n\ndef _unmount_generator_volume(instance_id: str, data_mount_path: str) -> None:\n    commands = [\n        \"set -euxo pipefail\",\n        f\"if mountpoint -q {data_mount_path}; then\",\n        f\"  umount -l {data_mount_path}\",\n        \"fi\",\n    ]\n    _run_ssm(instance_id, commands, \"Unmount generator data volume\")\n\n\ndef _mount_attached_volume_on_path(\n    evaluator_instance_id: str,\n    source_volume_id: str,\n    mount_path: str,\n) -> None:\n    safe_mount_path = mount_path.rstrip(\"/\") or \"/\"\n    volume_id_no_dash = source_volume_id.replace(\"-\", \"\")\n    commands = [\n        \"set -euxo pipefail\",\n        f\"MOUNT_PATH='{safe_mount_path}'\",\n        f\"VOLUME_ID='{source_volume_id}'\",\n        f\"VOLUME_ID_NODASH='{volume_id_no_dash}'\",\n        \"mkdir -p \\\"$MOUNT_PATH\\\"\",\n        # Wait for device enumeration to complete\n        \"udevadm settle --timeout=30 || true\",\n        \"sleep 2\",\n        \"DEVICE=''\",\n        \"if [ -b /dev/xvdf ]; then DEVICE='/dev/xvdf'; fi\",\n        \"if [ -z \\\"$DEVICE\\\" ] && [ -e \\\"/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${VOLUME_ID_NODASH}\\\" ]; then\",\n        \"  DEVICE=$(readlink -f \\\"/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${VOLUME_ID_NODASH}\\\")\",\n        \"fi\",\n        \"if [ -z \\\"$DEVICE\\\" ]; then\",\n        \"  for _ in $(seq 1 30); do\",\n        \"    CANDIDATE=$(ls /dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${VOLUME_ID_NODASH} 2>/dev/null | head -n1 || true)\",\n        \"    if [ -n \\\"$CANDIDATE\\\" ]; then\",\n        \"      DEVICE=$(readlink -f \\\"$CANDIDATE\\\")\",\n        \"      break\",\n        \"    fi\",\n        \"    sleep 2\",\n        \"  done\",\n        \"fi\",\n        \"if [ -z \\\"$DEVICE\\\" ]; then\",\n        \"  echo \\\"Could not resolve Linux device for volume $VOLUME_ID\\\" >&2\",\n        \"  ls -l /dev/disk/by-id/ >&2 || true\",\n        \"  exit 1\",\n        \"fi\",\n        \"FS_TARGET=\\\"$DEVICE\\\"\",\n        \"if ! blkid -p -s TYPE -o value \\\"$DEVICE\\\" >/dev/null 2>&1; then\",\n        \"  PART_WITH_FS=$(lsblk -lnpo NAME,TYPE,FSTYPE \\\"$DEVICE\\\" | awk '$2 == \\\"part\\\" && $3 != \\\"\\\" {print $1; exit}')\",\n        \"  if [ -n \\\"$PART_WITH_FS\\\" ]; then\",\n        \"    FS_TARGET=\\\"$PART_WITH_FS\\\"\",\n        \"  fi\",\n        \"fi\",\n        \"if ! blkid -p -s TYPE -o value \\\"$FS_TARGET\\\" >/dev/null 2>&1; then\",\n        \"  echo \\\"No filesystem signature found on $DEVICE; attempting ext4 format...\\\" >&2\",\n        \"  mkfs.ext4 -F \\\"$DEVICE\\\"\",\n        \"  FS_TARGET=\\\"$DEVICE\\\"\",\n        \"fi\",\n        \"if mountpoint -q \\\"$MOUNT_PATH\\\"; then\",\n        \"  CURRENT_SOURCE=$(findmnt -n -o SOURCE --target \\\"$MOUNT_PATH\\\" || true)\",\n        \"  if [ \\\"$CURRENT_SOURCE\\\" = \\\"$FS_TARGET\\\" ] || [ \\\"$CURRENT_SOURCE\\\" = \\\"$DEVICE\\\" ]; then\",\n        \"    chmod 777 \\\"$MOUNT_PATH\\\"\",\n        \"    exit 0\",\n        \"  fi\",\n        \"  umount -l \\\"$MOUNT_PATH\\\"\",\n        \"fi\",\n        \"mount \\\"$FS_TARGET\\\" \\\"$MOUNT_PATH\\\"\",\n        \"chmod 777 \\\"$MOUNT_PATH\\\"\",\n        \"mountpoint -q \\\"$MOUNT_PATH\\\"\",\n    ]\n    _run_ssm(\n        evaluator_instance_id,\n        commands,\n        f\"Mount handed-off volume {source_volume_id} on {mount_path}\",\n        timeout_seconds=900,\n    )\n\n\ndef _ensure_volume_attached_to_instance(\n    volume_id: str,\n    instance_id: str,\n    timeout_seconds: int = 180,\n) -> None:\n    deadline = time.time() + timeout_seconds\n\n    while time.time() < deadline:\n        response = ec2.describe_volumes(VolumeIds=[volume_id])\n        volumes = response.get(\"Volumes\", [])\n        if not volumes:\n            raise RuntimeError(f\"Volume {volume_id} not found\")\n\n        attachments = volumes[0].get(\"Attachments\", [])\n        for attachment in attachments:\n            if attachment.get(\"InstanceId\") == instance_id and attachment.get(\"State\") == \"attached\":\n                return\n\n        time.sleep(3)\n\n    raise RuntimeError(\n        \"Volume attachment verification failed: \"\n        f\"volume {volume_id} was not attached to instance {instance_id} within {timeout_seconds}s\"\n    )\n\n\ndef handler(event, context):\n    action = event.get(\"action\")\n    if action == \"measure_s3_dataset\":\n        bucket_name = event.get(\"bucket_name\") or os.environ.get(\"DATA_BUCKET_NAME\", \"\")\n        if not bucket_name:\n            raise RuntimeError(\"DATA_BUCKET_NAME is required for measure_s3_dataset action\")\n\n        per_category: dict[str, int] = {}\n        for category in CATEGORIES:\n            per_category[category] = _measure_s3_dataset_size_bytes(bucket_name, prefix=f\"{category}/\")\n\n        result = {\n            \"status\": \"measured\",\n            \"storage_type\": \"S3\",\n            \"bucket\": bucket_name,\n            \"categories\": CATEGORIES,\n            \"dataset_size_bytes_per_category\": per_category,\n            \"dataset_size_bytes\": sum(per_category.values()),\n        }\n        print(json.dumps(result))\n        return result\n\n    if action == \"measure_filesystem_dataset\":\n        tag_key = os.environ.get(\"TAG_KEY\", \"102307084ConfigEncoded\")\n        tag_value = os.environ[\"TAG_VALUE\"]\n        evaluator_node_role = os.environ.get(\"EVALUATOR_NODE_ROLE\", \"evaluator\")\n        data_mount_path = os.environ.get(\"DATA_MOUNT_PATH\", \"/mnt/data\")\n\n        evaluator_instances = _describe_running_instances(tag_key, tag_value, evaluator_node_role)\n        if not evaluator_instances:\n            raise RuntimeError(\"No running evaluator instance found for filesystem measurement\")\n\n        evaluator_instance_id = evaluator_instances[0][\"InstanceId\"]\n\n        per_category: dict[str, dict] = {}\n        totals = {\"dataset_size_bytes\": 0, \"efs_write_bytes\": 0, \"efs_read_bytes\": 0}\n        for category in CATEGORIES:\n            measured = _measure_filesystem_dataset_bytes(\n                instance_id=evaluator_instance_id,\n                category=category,\n                data_mount_path=data_mount_path,\n            )\n            per_category[category] = measured\n            for key in totals:\n                totals[key] += measured.get(key, 0)\n\n        result = {\n            \"status\": \"measured\",\n            \"storage_type\": \"EFS\",\n            \"categories\": CATEGORIES,\n            \"instance_id\": evaluator_instance_id,\n            \"per_category\": per_category,\n            **totals,\n        }\n        print(json.dumps(result))\n        return result\n\n    if action != \"merge_ebs_volumes\":\n        raise ValueError(f\"Unsupported action: {action}\")\n\n    tag_key = os.environ.get(\"TAG_KEY\", \"102307084sConfigEncoded\")\n    tag_value = os.environ[\"TAG_VALUE\"]\n    generator_node_role = os.environ.get(\"GENERATOR_NODE_ROLE\", \"generator\")\n    evaluator_node_role = os.environ.get(\"EVALUATOR_NODE_ROLE\", \"evaluator\")\n    data_device_name = os.environ.get(\"DATA_DEVICE_NAME\", \"/dev/xvdf\")\n    data_mount_path = os.environ.get(\"DATA_MOUNT_PATH\", \"/mnt/data\")\n\n    generator_instances = _describe_running_instances(tag_key, tag_value, generator_node_role)\n    evaluator_instances = _describe_running_instances(tag_key, tag_value, evaluator_node_role)\n\n    if not evaluator_instances:\n        raise RuntimeError(\"No running trainer/evaluator instance found for EBS merge\")\n\n    evaluator_instance = evaluator_instances[0]\n    evaluator_instance_id = evaluator_instance[\"InstanceId\"]\n\n    generator_instance = generator_instances[0]\n    generator_instance_id = generator_instance[\"InstanceId\"]\n    volume_id = _get_data_volume_id(generator_instance, data_device_name)\n\n    _unmount_generator_volume(generator_instance_id, data_mount_path)\n    ec2.detach_volume(VolumeId=volume_id, InstanceId=generator_instance_id, Device=data_device_name)\n    ec2.get_waiter(\"volume_available\").wait(VolumeIds=[volume_id])\n\n    ec2.attach_volume(\n        VolumeId=volume_id,\n        InstanceId=evaluator_instance_id,\n        Device=data_device_name,\n    )\n    ec2.get_waiter(\"volume_in_use\").wait(VolumeIds=[volume_id])\n    _ensure_volume_attached_to_instance(volume_id=volume_id, instance_id=evaluator_instance_id)\n    ec2.modify_instance_attribute(\n        InstanceId=evaluator_instance_id,\n        BlockDeviceMappings=[{\n            \"DeviceName\": data_device_name,\n            \"Ebs\": {\"VolumeId\": volume_id, \"DeleteOnTermination\": True},\n        }],\n    )\n    _mount_attached_volume_on_path(\n        evaluator_instance_id=evaluator_instance_id,\n        source_volume_id=volume_id,\n        mount_path=data_mount_path,\n    )\n\n    result = {\n        \"status\": \"handed_off\",\n        \"categories\": CATEGORIES,\n        \"generator_instances\": [generator_instance_id],\n        \"evaluator_instance\": evaluator_instance_id,\n        \"handoff_volume_id\": volume_id,\n        \"merged_volume_ids\": [],\n        \"deleted_volume_ids\": [],\n    }\n    print(json.dumps(result))\n    return result"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "StepFunctionsRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "states.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "StepFnExecPolicy",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "autoscaling:UpdateAutoScalingGroup"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/${GeneratorAutoScalingGroup}"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/${TrainerEvaluatorAutoScalingGroup}"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DescribeInstances"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:RunTask"
+                  ],
+                  "Resource": [
+                    {
+                      "Ref": "GeneratorTask"
+                    },
+                    {
+                      "Ref": "TrainerEvaluatorTask"
+                    }
+                  ],
+                  "Condition": {
+                    "ArnEquals": {
+                      "ecs:cluster": {
+                        "Fn::GetAtt": [
+                          "ECSCluster",
+                          "Arn"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:StopTask",
+                    "ecs:DescribeTasks"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task/${ECSCluster}/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:DescribeClusters",
+                    "ecs:ListContainerInstances",
+                    "ecs:DescribeContainerInstances"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "ECSCluster",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:container-instance/${ECSCluster}/*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "iam:PassRole"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "ECSTaskExecutionRole",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "ECSTaskRole",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "lambda:InvokeFunction"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "MetricsLambda",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "TeardownLambda",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "ScaleInHandlerLambda",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "StorageOrchestratorLambda",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "events:PutTargets",
+                    "events:PutRule",
+                    "events:DescribeRule"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/StepFunctions*"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    },
+    "PipelineStateMachine": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "StateMachineName": "Salvucci-102307084-Stack-pipeline",
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "StepFunctionsRole",
+            "Arn"
+          ]
+        },
+        "DefinitionString": {
+          "Fn::Sub": "{\n  \"StartAt\": \"RecordStartTime\",\n  \"States\": {\n    \"RecordStartTime\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"start_ts.$\": \"$$.Execution.StartTime\",\n        \"config_encoded\": \"steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1\",\n        \"interruption_timestamps\": [],\n        \"task_assignments\": [\n          {\n            \"task_index\": 0,\n            \"images_to_generate\": 100\n          }\n        ]\n      },\n      \"Next\": \"ScaleUpGeneratorASG\"\n    },\n    \"ScaleUpGeneratorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${GeneratorAutoScalingGroup}\",\n        \"DesiredCapacity\": 1\n      },\n      \"ResultPath\": null,\n      \"Next\": \"WaitForGeneratorClusterInstances\"\n    },\n    \"WaitForGeneratorClusterInstances\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 60,\n      \"Next\": \"CheckGeneratorInstances\"\n    },\n    \"CheckGeneratorInstances\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == generator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.generator_cluster_status\",\n      \"Next\": \"AreGeneratorInstancesReady\"\n    },\n    \"AreGeneratorInstancesReady\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.generator_cluster_status.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"CheckGeneratorInstancesRegistered\"\n        }\n      ],\n      \"Default\": \"WaitForGeneratorClusterInstances\"\n    },\n    \"CheckGeneratorInstancesRegistered\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:describeContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"ContainerInstances.$\": \"$.generator_cluster_status.ContainerInstanceArns\"\n      },\n      \"ResultPath\": \"$.generator_instances_desc\",\n      \"Next\": \"RecordGeneratorStart\"\n    },\n    \"RecordGeneratorStart\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.generator_start\",\n      \"Next\": \"DistributeGenerationTasks\"\n    },\n    \"DistributeGenerationTasks\": {\n      \"Type\": \"Map\",\n      \"ItemsPath\": \"$.task_assignments\",\n      \"MaxConcurrency\": 1,\n      \"Iterator\": {\n        \"StartAt\": \"InitTaskRetry\",\n        \"States\": {\n          \"InitTaskRetry\": {\n            \"Type\": \"Pass\",\n            \"Parameters\": {\n              \"task_index.$\": \"$.task_index\",\n              \"images_to_generate.$\": \"$.images_to_generate\"\n            },\n            \"Next\": \"RunSingleTask\"\n          },\n          \"RunSingleTask\": {\n            \"Type\": \"Task\",\n            \"Resource\": \"arn:aws:states:::ecs:runTask.sync\",\n            \"Parameters\": {\n              \"Cluster\": \"${ECSCluster}\",\n              \"TaskDefinition\": \"${GeneratorTask}\",\n              \"Group\": \"generator\",\n              \"CapacityProviderStrategy\": [\n                {\n                  \"CapacityProvider\": \"Salvucci-102307084-Stack-generator-cp\",\n                  \"Weight\": 1\n                }\n              ],\n              \"PlacementConstraints\": [\n                {\n                  \"Type\": \"distinctInstance\"\n                }\n              ],\n              \"PlacementStrategy\": [\n                {\n                  \"Type\": \"spread\",\n                  \"Field\": \"instanceId\"\n                }\n              ],\n              \"PropagateTags\": \"TASK_DEFINITION\",\n              \"Overrides\": {\n                \"ContainerOverrides\": [\n                  {\n                    \"Name\": \"generator\",\n                    \"Environment\": [\n                      {\n                        \"Name\": \"EXECUTION_ID\",\n                        \"Value.$\": \"$$.Execution.Id\"\n                      },\n                      {\n                        \"Name\": \"CONFIG_ENCODED\",\n                        \"Value\": \"steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1\"\n                      },\n                      {\n                        \"Name\": \"IMAGES_TO_GENERATE\",\n                        \"Value.$\": \"States.Format('{}', $.images_to_generate)\"\n                      },\n                      {\n                        \"Name\": \"TASK_INDEX\",\n                        \"Value.$\": \"States.Format('{}', $.task_index)\"\n                      },\n                      {\n                        \"Name\": \"TOTAL_TASKS\",\n                        \"Value\": \"1\"\n                      }\n                    ]\n                  }\n                ]\n              }\n            },\n            \"ResultPath\": \"$.task_result\",\n            \"TimeoutSeconds\": 14400,\n            \"Retry\": [\n              {\n                \"ErrorEquals\": [\n                  \"ECS.AmazonECSException\",\n                  \"ECS.InvalidParameterException\",\n                  \"States.TaskFailed\"\n                ],\n                \"IntervalSeconds\": 20,\n                \"MaxAttempts\": 8,\n                \"BackoffRate\": 1.5\n              },\n              {\n                \"ErrorEquals\": [\n                  \"ECS.ServiceException\"\n                ],\n                \"IntervalSeconds\": 30,\n                \"MaxAttempts\": 3,\n                \"BackoffRate\": 2.0\n              }\n            ],\n            \"End\": true\n          }\n        }\n      },\n      \"ResultPath\": \"$.map_results\",\n      \"Next\": \"ResolveGeneratorInstanceSubnet\"\n    },\n    \"ScaleUpEvaluatorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${TrainerEvaluatorAutoScalingGroup}\",\n        \"DesiredCapacity\": 1,\n        \"VpcZoneIdentifier.$\": \"$.generator_instance_ec2.Reservations[0].Instances[0].SubnetId\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"WaitForEvaluatorClusterInstancesForMerge\"\n    },\n    \"RemoveGeneratorScaleInProtection\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${ScaleInHandlerLambda.Arn}\",\n      \"Parameters\": {\n        \"node_role\": \"generator\",\n        \"asg_name\": \"${GeneratorAutoScalingGroup}\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"ScaleDownGeneratorASG\"\n    },\n    \"ScaleDownGeneratorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${GeneratorAutoScalingGroup}\",\n        \"DesiredCapacity\": 0\n      },\n      \"ResultPath\": null,\n      \"Next\": \"RecordGeneratorEnd\"\n    },\n    \"RecordGeneratorEnd\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.generator_end\",\n      \"Next\": \"WaitForEvaluatorClusterInstances\"\n    },\n    \"WaitForEvaluatorClusterInstances\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 30,\n      \"Next\": \"CheckEvaluatorInstances\"\n    },\n    \"CheckEvaluatorInstances\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == evaluator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.evaluator_cluster_status\",\n      \"Next\": \"AreEvaluatorInstancesReady\"\n    },\n    \"AreEvaluatorInstancesReady\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.evaluator_cluster_status.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"CheckEvaluatorInstancesRegistered\"\n        }\n      ],\n      \"Default\": \"WaitForEvaluatorClusterInstances\"\n    },\n    \"CheckEvaluatorInstancesRegistered\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:describeContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"ContainerInstances.$\": \"$.evaluator_cluster_status.ContainerInstanceArns\"\n      },\n      \"ResultPath\": \"$.evaluator_instances_desc\",\n      \"Next\": \"RecordEvaluatorStart\"\n    },\n    \"RecordEvaluatorStart\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.evaluator_start\",\n      \"Next\": \"RunTrainerEvaluator\"\n    },\n    \"RunTrainerEvaluator\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::ecs:runTask.sync\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"TaskDefinition\": \"${TrainerEvaluatorTask}\",\n        \"Group\": \"trainer-evaluator\",\n        \"CapacityProviderStrategy\": [\n          {\n            \"CapacityProvider\": \"Salvucci-102307084-Stack-trainer-evaluator-cp\",\n            \"Weight\": 1\n          }\n        ],\n        \"PropagateTags\": \"TASK_DEFINITION\",\n        \"Overrides\": {\n          \"ContainerOverrides\": [\n            {\n              \"Name\": \"evaluator\",\n              \"Environment\": [\n                {\n                  \"Name\": \"EXECUTION_ID\",\n                  \"Value.$\": \"$$.Execution.Id\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"ResultPath\": \"$.evaluation_task_result\",\n      \"TimeoutSeconds\": 14400,\n      \"Next\": \"RemoveEvaluatorScaleInProtection\"\n    },\n    \"RemoveEvaluatorScaleInProtection\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${ScaleInHandlerLambda.Arn}\",\n      \"Parameters\": {\n        \"node_role\": \"evaluator\",\n        \"asg_name\": \"${TrainerEvaluatorAutoScalingGroup}\"\n      },\n      \"ResultPath\": null,\n      \"Next\": \"ScaleDownEvaluatorASG\"\n    },\n    \"ScaleDownEvaluatorASG\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:autoscaling:updateAutoScalingGroup\",\n      \"Parameters\": {\n        \"AutoScalingGroupName\": \"${TrainerEvaluatorAutoScalingGroup}\",\n        \"DesiredCapacity\": 0\n      },\n      \"ResultPath\": null,\n      \"Next\": \"RecordEvaluatorEnd\"\n    },\n    \"RecordEvaluatorEnd\": {\n      \"Type\": \"Pass\",\n      \"Parameters\": {\n        \"ts.$\": \"$$.State.EnteredTime\"\n      },\n      \"ResultPath\": \"$.evaluator_end\",\n      \"Next\": \"CollectMetrics\"\n    },\n    \"CollectMetrics\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${MetricsLambda.Arn}\",\n      \"Parameters\": {\n        \"execution_id.$\": \"$$.Execution.Id\",\n        \"start_ts.$\": \"$.start_ts\",\n        \"config_encoded.$\": \"$.config_encoded\",\n        \"interruption_timestamps.$\": \"$.interruption_timestamps\",\n        \"task_assignments\": [\n          {\n            \"task_index\": 0,\n            \"images_to_generate\": 100\n          }\n        ],\n        \"generator_start_ts.$\": \"$.generator_start.ts\",\n        \"generator_end_ts.$\": \"$.generator_end.ts\",\n        \"evaluator_start_ts.$\": \"$.evaluator_start.ts\",\n        \"evaluator_end_ts.$\": \"$.evaluator_end.ts\"\n      },\n      \"ResultPath\": \"$.metrics\",\n      \"Next\": \"TeardownResources\"\n    },\n    \"TeardownResources\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${TeardownLambda.Arn}\",\n      \"Parameters\": {\n        \"action\": \"prepare_stack_deletion\",\n        \"reason\": \"pipeline_succeeded\",\n        \"config_encoded.$\": \"$.config_encoded\"\n      },\n      \"ResultPath\": \"$.teardown\",\n      \"Next\": \"Done\"\n    },\n    \"Done\": {\n      \"Type\": \"Succeed\"\n    },\n    \"ResolveGeneratorInstanceSubnet\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ec2:describeInstances\",\n      \"Parameters\": {\n        \"InstanceIds.$\": \"States.Array($.generator_instances_desc.ContainerInstances[0].Ec2InstanceId)\"\n      },\n      \"ResultPath\": \"$.generator_instance_ec2\",\n      \"Next\": \"ScaleUpEvaluatorASG\"\n    },\n    \"WaitForEvaluatorClusterInstancesForMerge\": {\n      \"Type\": \"Wait\",\n      \"Seconds\": 30,\n      \"Next\": \"CheckEvaluatorInstancesForMerge\"\n    },\n    \"CheckEvaluatorInstancesForMerge\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::aws-sdk:ecs:listContainerInstances\",\n      \"Parameters\": {\n        \"Cluster\": \"${ECSCluster}\",\n        \"Filter\": \"attribute:nodeRole == evaluator\",\n        \"Status\": \"ACTIVE\"\n      },\n      \"ResultPath\": \"$.evaluator_cluster_status_for_merge\",\n      \"Next\": \"AreEvaluatorInstancesReadyForMerge\"\n    },\n    \"AreEvaluatorInstancesReadyForMerge\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.evaluator_cluster_status_for_merge.ContainerInstanceArns[0]\",\n          \"IsPresent\": true,\n          \"Next\": \"MergeGeneratedData\"\n        }\n      ],\n      \"Default\": \"WaitForEvaluatorClusterInstancesForMerge\"\n    },\n    \"MergeGeneratedData\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"${StorageOrchestratorLambda.Arn}\",\n      \"Parameters\": {\n        \"action\": \"merge_ebs_volumes\",\n        \"config_encoded\": \"steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1\"\n      },\n      \"ResultPath\": \"$.storage_orchestration\",\n      \"Next\": \"RemoveGeneratorScaleInProtection\"\n    }\n  }\n}"
+        },
+        "Tags": [
+          {
+            "Key": "102307084ConfigEncoded",
+            "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+          },
+          {
+            "Key": "iu:environment",
+            "Value": "sandbox"
+          },
+          {
+            "Key": "iu:application",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:team",
+            "Value": "study-research"
+          },
+          {
+            "Key": "iu:project",
+            "Value": "joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:platform",
+            "Value": "aws"
+          },
+          {
+            "Key": "iu:region",
+            "Value": "eu-central-1"
+          },
+          {
+            "Key": "iu:git-repo",
+            "Value": "https://github.com/michelesalvucci/joint-sae-sdg-optimization"
+          },
+          {
+            "Key": "iu:stack",
+            "Value": "python"
+          },
+          {
+            "Key": "iu:cost-center",
+            "Value": "CC10640"
+          },
+          {
+            "Key": "iu:cost-allocation-type",
+            "Value": "direct"
+          },
+          {
+            "Key": "iu:classification",
+            "Value": "internal"
+          },
+          {
+            "Key": "iu:managed-by",
+            "Value": "cloudformation"
+          },
+          {
+            "Key": "iu:status",
+            "Value": "temporary"
+          },
+          {
+            "Key": "iu:owner",
+            "Value": "tianxiang.lu@iu.org"
+          },
+          {
+            "Key": "iu:cluster",
+            "Value": "program_management"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "StateMachineArn": {
+      "Value": {
+        "Ref": "PipelineStateMachine"
+      }
+    },
+    "ClusterName": {
+      "Value": {
+        "Ref": "ECSCluster"
+      }
+    },
+    "102307084ConfigEncoded": {
+      "Value": "steps10_res512_sched3_nimgs100_gvcpus8_ggpu0_evcpus8_egpu0_compute1_stype1_feasible1"
+    },
+    "ResultsBucketName": {
+      "Value": {
+        "Ref": "ResultsBucketName"
+      }
+    }
+  }
+}
