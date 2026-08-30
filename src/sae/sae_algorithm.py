@@ -362,7 +362,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
 
-        if self.__duplicates_reproducibility(self.state["generation"], self.state["duplicates_reproducibility"]):
+        if self.__duplicates_reproducibility(self.state["generation"], self.state.get("duplicates_reproducibility", False)):
             print(f"Duplicates are allowed in the population for generation {self.state['generation']} due to reproducibility requirements.")
         else:
             candidates = self.__handle_duplicate_candidates(candidates, archive)
