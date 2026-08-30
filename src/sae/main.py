@@ -24,7 +24,7 @@ def compile_args(parser_p):
     start_p.add_argument("--bar-A", type=float, default=0.37, metavar="F") # The accuracy constraint
     start_p.add_argument("--bar-C", type=float, default=1.5, metavar="F") # The budget
     start_p.add_argument("--bar-T", type=float, default=3600.0, metavar="F") # The time limit in seconds (1 hour)
-
+    start_p.add_argument("--duplicates-reproducibility", type=bool, default=False, metavar="BOOL") # If True, the joint process will be reproducible and duplicates will be allowed in the population in the affected generations
     resume_p = mode.add_parser("resume")
     resume_p.add_argument("--checkpoint", required=True, metavar="PKL")
     resume_p.add_argument("--candidates", required=True, metavar="CSV")
@@ -101,7 +101,8 @@ if __name__ == "__main__":
                         P_0=args.p0,
                         bar_A=args.bar_A,
                         bar_C=args.bar_C,
-                        bar_T=args.bar_T
+                        bar_T=args.bar_T,
+                        duplicates_reproducibility=args.duplicates_reproducibility
         )
     else:
         algorithm.resume(

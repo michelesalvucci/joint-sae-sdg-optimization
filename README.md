@@ -187,51 +187,6 @@ The candidate solutions identified through surrogate model exploration are evalu
 
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-LHS|10|640|UNIPC|75|8|2|g6.2xlarge|16|1|g5.4xlarge|4|EFS bursting|0.395|1228.35|1.001|
-LHS|50|512|DDIM|100|8|3|g6e.2xlarge|32|3|g6e.8xlarge|1|S3 Standard|0.366|3974.08|5.728|
-LHS|100|640|DDIM|100|8|3|g6e.2xlarge|4|2|g6.xlarge|1|EFS bursting|0.368|2655.43|1.678|
-LHS|10|512|UNIPC|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EFS bursting|0.379|1889.42|0.513|
-LHS|25|640|UNIPC|100|16|3|g6e.4xlarge|8|3|g6e.2xlarge|3|S3 Standard|0.383|3656.01|4.098|
-LHS|10|512|DDIM|50|4|3|g6e.xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.321|798.46|1.300|
-LHS|25|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|3|S3 Standard|0.402|4492.63|3.916|182.00
-LHS|100|640|DPM|50|16|3|g6e.4xlarge|8|2|g6.2xlarge|4|S3 Standard|0.352|1314.12|2.391|
-LHS|100|256|UNIPC|50|4|1|g5.xlarge|32|3|g6e.8xlarge|4|S3 Standard|0.253|1141.90|1.859|
-LHS|4|256|Euler|50|32|2|g6.8xlarge|8|3|g6e.2xlarge|2|S3 Standard|0.257|1020.28|1.063|
-LHS|10|256|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.232|949.53|0.226|
-LHS|100|512|DDIM|100|32|3|g6e.8xlarge|32|3|g6e.8xlarge|1|S3 Standard|0.331|4698.77|7.614|
-LHS|50|256|DPM|50|4|2|g6.xlarge|4|3|g6e.xlarge|4|S3 Standard|0.261|1064.07|1.002|
-LHS|50|512|DPM|75|4|0|g4dn.xlarge|4|2|g6.xlarge|1|EFS bursting|0.389|3248.77|0.654|
-LHS|4|640|DDIM|75|16|0|g4dn.4xlarge|4|0|g4dn.xlarge|3|EFS bursting|0.229|1268.54|0.716|
-LHS|50|640|Euler|100|4|3|g6e.xlarge|4|1|g5.xlarge|4|S3 Standard|0.393|4210.13|2.660|
-LHS|25|256|Euler|100|8|2|g6.2xlarge|32|3|g6e.8xlarge|2|S3 Standard|0.272|3121.49|4.703|
-LHS|10|640|UNIPC|50|8|3|g6e.2xlarge|4|0|g4dn.xlarge|1|EBS io2|0.343|993.88|0.794|
-LHS|10|640|DDIM|100|32|1|g5.8xlarge|8|2|g6.2xlarge|2|EFS bursting|0.377|1379.96|1.252|
-LHS|10|256|DPM|50|32|0|g4dn.8xlarge|4|1|g5.xlarge|1|EBS gp3|0.211|801.86|0.500|
-LHS|25|256|DPM|50|8|0|g4dn.2xlarge|4|3|g6e.xlarge|2|EFS bursting|0.242|808.41|0.478|
-LHS|50|256|Euler|50|16|2|g6.4xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.221|849.72|0.670|
-LHS|4|512|UNIPC|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|4|S3 Standard|0.343|1581.80|1.433|
-LHS|25|256|Euler|100|32|1|g5.8xlarge|4|3|g6e.xlarge|1|EFS bursting|0.242|1143.73|0.883|
-LHS|4|512|DDIM|50|8|0|g4dn.2xlarge|16|3|g6e.4xlarge|1|EFS bursting|0.290|964.96|0.574|
-LHS|100|640|DPM|75|32|0|g4dn.8xlarge|32|1|g5.8xlarge|1|EBS io2|0.357|8852.77|9.307|
-LHS|4|256|DDIM|100|4|0|g4dn.xlarge|4|2|g6.xlarge|1|EBS io2|0.248|874.64|0.493|
-LHS|100|512|DPM|100|8|2|g6.2xlarge|32|1|g5.8xlarge|2|S3 Standard|0.363|5083.08|4.139|
-LHS|25|640|Euler|100|16|2|g6.4xlarge|4|0|g4dn.xlarge|1|EFS bursting|0.396|2760.96|1.009|222.00
-LHS|50|256|UNIPC|50|16|2|g6.4xlarge|8|1|g5.2xlarge|4|EFS bursting|0.218|728.52|0.835|425.00
-LHS|50|256|DDIM|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.281|1160.61|0.673|
-LHS|100|256|DDIM|100|32|3|g6e.8xlarge|8|3|g6e.2xlarge|1|EBS io2|0.276|1924.05|3.384|
-LHS|25|640|UNIPC|50|32|1|g5.8xlarge|32|2|g6.8xlarge|2|S3 Standard|0.320|1775.27|1.624|
-LHS|25|640|UNIPC|75|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EFS bursting|0.297|2954.71|0.800|
-LHS|10|640|DPM|75|16|3|g6e.4xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.360|1048.65|1.187|
-LHS|4|256|UNIPC|100|16|3|g6e.4xlarge|16|0|g4dn.4xlarge|2|S3 Standard|0.308|3300.75|2.020|
-LHS|100|512|UNIPC|100|4|3|g6e.xlarge|16|0|g4dn.4xlarge|4|S3 Standard|0.387|3966.69|3.158|
-LHS|25|512|Euler|75|4|0|g4dn.xlarge|32|2|g6.8xlarge|1|S3 Standard|0.356|3449.62|1.757|
-LHS|50|512|UNIPC|75|32|0|g4dn.8xlarge|8|1|g5.2xlarge|2|EFS bursting|0.366|2075.90|2.515|
-LHS|4|256|DDIM|50|8|3|g6e.2xlarge|16|2|g6.4xlarge|2|EFS bursting|0.230|2346.59|0.650|
-LHS|25|512|DDIM|100|4|1|g5.xlarge|16|1|g5.4xlarge|3|EFS bursting|0.367|1419.28|1.087|
-LHS|50|512|Euler|50|16|2|g6.4xlarge|32|2|g6.8xlarge|4|EFS bursting|0.331|912.01|1.233|429.00
-LHS|100|640|UNIPC|50|32|0|g4dn.8xlarge|32|0|g4dn.8xlarge|1|S3 Standard|0.344|6442.61|4.981|
-LHS|4|512|UNIPC|50|4|1|g5.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.343|957.12|0.401|
-LHS|10|512|Euler|50|8|2|g6.2xlarge|8|1|g5.2xlarge|4|S3 Standard|0.345|1131.71|0.863|31.00
 0|10|512|UNIPC|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1832.07|0.504|
 1|25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.408|1292.00|0.731|
 1|10|512|UNIPC|100|8|0|g4dn.2xlarge|16|0|g4dn.4xlarge|1|EFS bursting|0.379|1866.22|0.645|
@@ -271,7 +226,7 @@ LHS|10|512|Euler|50|8|2|g6.2xlarge|8|1|g5.2xlarge|4|S3 Standard|0.345|1131.71|0.
 20|10|640|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|3|EFS bursting|0.321|1542.08|0.609|
 20|10|512|DPM|75|8|2|g6.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.386|1215.34|0.393|
 20|10|640|DPM|50|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.296|1523.85|0.391|269.00
-21|10|512|DPM|75|8|3|g6e.2xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.348|1136.77|0.639|913.00
+23|10|512|DPM|75|8|3|g6e.2xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.348|1136.77|0.639|913.00
 48|10|512|DPM|75|8|3|g6e.2xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.344|897.26|1.735|1,213.00
 49|10|512|DPM|75|4|3|g6e.xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.344|939.72|1.471|
 51|10|512|Euler|75|4|3|g6e.xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.347|940.93|1.471|
@@ -325,28 +280,28 @@ The outputs of the pipeline executions are available in `/results/B1/initial_obs
 - Seed: 49858
 - Provider: AWS.
 
-Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
+Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-LHS|100|640|Euler|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.341|2576.68|2.621|
-LHS|50|256|DDIM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.258|921.78|0.843|
-LHS|25|640|DPM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.362|1579.82|1.429|2,711.00
-LHS|25|640|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.309|1533.20|2.176|2,596.00
-LHS|4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.373|866.24|0.752|
-LHS|10|512|DDIM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.373|1150.45|1.007|
-LHS|10|256|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.265|863.10|0.750|
-LHS|100|256|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.260|1015.62|1.016|
-LHS|50|512|DDIM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.358|1438.38|1.397|
-LHS|4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.340|816.81|1.096|444.00
-LHS|10|640|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.364|1627.64|1.466|
-LHS|25|256|UNIPC|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.229|778.17|0.743|
-LHS|4|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.356|1503.49|1.331|
-LHS|50|256|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.243|1255.82|1.158|
-LHS|25|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.402|1990.09|1.799|
-LHS|100|256|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.260|1061.93|1.016|554
-LHS|100|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.376|2359.23|2.369|
-LHS|50|640|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.422|2431.46|2.314|1,319.00
-LHS|10|256|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.265|863.10|0.750|
-LHS|4|512|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.365|1076.57|0.923|
+100|640|Euler|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.341|2576.68|2.621|
+50|256|DDIM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.258|921.78|0.843|
+25|640|DPM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.362|1579.82|1.429|2,711.00
+25|640|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.309|1533.20|2.176|2,596.00
+4|512|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.373|866.24|0.752|
+10|512|DDIM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.373|1150.45|1.007|
+10|256|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.265|863.10|0.750|
+100|256|Euler|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.260|1015.62|1.016|
+50|512|DDIM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.358|1438.38|1.397|
+4|512|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.340|816.81|1.096|444.00
+10|640|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.364|1627.64|1.466|
+25|256|UNIPC|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.229|778.17|0.743|
+4|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.356|1503.49|1.331|
+50|256|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.243|1255.82|1.158|
+25|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.402|1990.09|1.799|
+100|256|DPM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.260|1061.93|1.016|554
+100|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.376|2359.23|2.369|
+50|640|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.422|2431.46|2.314|1,319.00
+10|256|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.265|863.10|0.750|
+4|512|UNIPC|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.365|1076.57|0.923|
 
 ### 3.2. Candidates
 Candidates are proposed through surrogate-model exploration and evaluated on the cloud provider to retrain the models.  
@@ -392,38 +347,38 @@ The outputs of the pipeline executions are available in `/results/B2/initial_obs
 - Seed: 50204
 - Provider: AWS.
 
-Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
+Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-LHS|25|512|Euler|100|32|3|g6e.8xlarge|4|3|g6e.xlarge|1|EBS gp3|0.305|1239.69|2.394|563.00
-LHS|25|512|Euler|100|8|0|g4dn.2xlarge|32|3|g6e.8xlarge|3|EFS bursting|0.378|1554.75|1.791|
-LHS|25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|4|S3 Standard|0.326|3785.28|3.667|1,156.00
-LHS|25|512|Euler|100|8|3|g6e.2xlarge|32|3|g6e.8xlarge|1|EBS gp3|0.305|1246.55|1.552|2,238.00
-LHS|25|512|Euler|100|16|3|g6e.4xlarge|16|2|g6.4xlarge|4|S3 Standard|0.351|3907.38|3.166|
-LHS|25|512|Euler|100|4|0|g4dn.xlarge|8|1|g5.2xlarge|1|S3 Standard|0.381|5027.63|1.801|
-LHS|25|512|Euler|100|32|2|g6.8xlarge|8|3|g6e.2xlarge|1|S3 Standard|0.359|4103.57|3.260|
-LHS|25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.408|1342.56|0.727|
-LHS|25|512|Euler|100|16|0|g4dn.4xlarge|16|1|g5.4xlarge|3|S3 Standard|0.381|3955.74|3.284|559.00
-LHS|25|512|Euler|100|16|1|g5.4xlarge|4|2|g6.xlarge|4|EFS bursting|0.408|1182.85|1.234|424.00
-LHS|25|512|Euler|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.361|2044.12|0.834|
-LHS|25|512|Euler|100|8|2|g6.2xlarge|16|2|g6.4xlarge|1|EBS io2|0.362|1713.65|1.201|
-LHS|25|512|Euler|100|16|0|g4dn.4xlarge|4|0|g4dn.xlarge|2|EFS bursting|0.361|2040.32|1.136|
-LHS|25|512|Euler|100|8|3|g6e.2xlarge|4|3|g6e.xlarge|1|S3 Standard|0.305|3686.27|2.636|
-LHS|25|512|Euler|100|4|1|g5.xlarge|16|1|g5.4xlarge|3|EFS bursting|0.342|1507.70|1.058|
-LHS|25|512|Euler|100|4|2|g6.xlarge|4|3|g6e.xlarge|2|EFS bursting|0.359|1483.56|0.898|
-LHS|25|512|Euler|100|16|1|g5.4xlarge|4|3|g6e.xlarge|2|S3 Standard|0.382|3571.47|2.777|
-LHS|25|512|Euler|100|4|1|g5.xlarge|8|2|g6.2xlarge|1|S3 Standard|0.408|3988.87|1.515|
-LHS|25|512|Euler|100|4|0|g4dn.xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.378|2573.17|1.031|
-LHS|25|512|Euler|100|8|1|g5.2xlarge|32|0|g4dn.8xlarge|1|S3 Standard|0.326|4161.64|3.001|
-LHS|25|512|Euler|100|16|2|g6.4xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.356|1933.57|0.897|
-LHS|25|512|Euler|100|16|0|g4dn.4xlarge|4|2|g6.xlarge|2|EFS bursting|0.375|1755.02|1.121|
-LHS|25|512|Euler|100|8|1|g5.2xlarge|32|3|g6e.8xlarge|4|S3 Standard|0.382|3451.01|5.704|
-LHS|25|512|Euler|100|16|1|g5.4xlarge|32|2|g6.8xlarge|2|EFS bursting|0.408|1390.18|1.188|619.00
-LHS|25|512|Euler|100|16|3|g6e.4xlarge|8|2|g6.2xlarge|4|S3 Standard|0.351|3790.55|2.749|
-LHS|25|512|Euler|100|16|2|g6.4xlarge|8|1|g5.2xlarge|4|S3 Standard|0.320|3802.17|2.345|180.00
-LHS|25|512|Euler|100|4|3|g6e.xlarge|16|3|g6e.4xlarge|2|EFS bursting|0.305|1206.10|1.342|
-LHS|25|512|Euler|100|32|1|g5.8xlarge|4|2|g6.xlarge|1|EFS bursting|0.408|1652.08|1.026|299.00
-LHS|25|512|Euler|100|8|2|g6.2xlarge|4|0|g4dn.xlarge|1|EFS bursting|0.356|2027.33|0.557|
-LHS|25|512|Euler|100|4|2|g6.xlarge|32|0|g4dn.8xlarge|2|S3 Standard|0.326|3921.49|3.786|
+25|512|Euler|100|32|3|g6e.8xlarge|4|3|g6e.xlarge|1|EBS gp3|0.305|1239.69|2.394|563.00
+25|512|Euler|100|8|0|g4dn.2xlarge|32|3|g6e.8xlarge|3|EFS bursting|0.378|1554.75|1.791|
+25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|4|S3 Standard|0.326|3785.28|3.667|1,156.00
+25|512|Euler|100|8|3|g6e.2xlarge|32|3|g6e.8xlarge|1|EBS gp3|0.305|1246.55|1.552|2,238.00
+25|512|Euler|100|16|3|g6e.4xlarge|16|2|g6.4xlarge|4|S3 Standard|0.351|3907.38|3.166|
+25|512|Euler|100|4|0|g4dn.xlarge|8|1|g5.2xlarge|1|S3 Standard|0.381|5027.63|1.801|
+25|512|Euler|100|32|2|g6.8xlarge|8|3|g6e.2xlarge|1|S3 Standard|0.359|4103.57|3.260|
+25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|2|EFS bursting|0.408|1342.56|0.727|
+25|512|Euler|100|16|0|g4dn.4xlarge|16|1|g5.4xlarge|3|S3 Standard|0.381|3955.74|3.284|559.00
+25|512|Euler|100|16|1|g5.4xlarge|4|2|g6.xlarge|4|EFS bursting|0.408|1182.85|1.234|424.00
+25|512|Euler|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.361|2044.12|0.834|
+25|512|Euler|100|8|2|g6.2xlarge|16|2|g6.4xlarge|1|EBS io2|0.362|1713.65|1.201|
+25|512|Euler|100|16|0|g4dn.4xlarge|4|0|g4dn.xlarge|2|EFS bursting|0.361|2040.32|1.136|
+25|512|Euler|100|8|3|g6e.2xlarge|4|3|g6e.xlarge|1|S3 Standard|0.305|3686.27|2.636|
+25|512|Euler|100|4|1|g5.xlarge|16|1|g5.4xlarge|3|EFS bursting|0.342|1507.70|1.058|
+25|512|Euler|100|4|2|g6.xlarge|4|3|g6e.xlarge|2|EFS bursting|0.359|1483.56|0.898|
+25|512|Euler|100|16|1|g5.4xlarge|4|3|g6e.xlarge|2|S3 Standard|0.382|3571.47|2.777|
+25|512|Euler|100|4|1|g5.xlarge|8|2|g6.2xlarge|1|S3 Standard|0.408|3988.87|1.515|
+25|512|Euler|100|4|0|g4dn.xlarge|16|3|g6e.4xlarge|1|EBS gp3|0.378|2573.17|1.031|
+25|512|Euler|100|8|1|g5.2xlarge|32|0|g4dn.8xlarge|1|S3 Standard|0.326|4161.64|3.001|
+25|512|Euler|100|16|2|g6.4xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.356|1933.57|0.897|
+25|512|Euler|100|16|0|g4dn.4xlarge|4|2|g6.xlarge|2|EFS bursting|0.375|1755.02|1.121|
+25|512|Euler|100|8|1|g5.2xlarge|32|3|g6e.8xlarge|4|S3 Standard|0.382|3451.01|5.704|
+25|512|Euler|100|16|1|g5.4xlarge|32|2|g6.8xlarge|2|EFS bursting|0.408|1390.18|1.188|619.00
+25|512|Euler|100|16|3|g6e.4xlarge|8|2|g6.2xlarge|4|S3 Standard|0.351|3790.55|2.749|
+25|512|Euler|100|16|2|g6.4xlarge|8|1|g5.2xlarge|4|S3 Standard|0.320|3802.17|2.345|180.00
+25|512|Euler|100|4|3|g6e.xlarge|16|3|g6e.4xlarge|2|EFS bursting|0.305|1206.10|1.342|
+25|512|Euler|100|32|1|g5.8xlarge|4|2|g6.xlarge|1|EFS bursting|0.408|1652.08|1.026|299.00
+25|512|Euler|100|8|2|g6.2xlarge|4|0|g4dn.xlarge|1|EFS bursting|0.356|2027.33|0.557|
+25|512|Euler|100|4|2|g6.xlarge|32|0|g4dn.8xlarge|2|S3 Standard|0.326|3921.49|3.786|
 
 ### 4.2. Candidates
 Candidates are proposed through surrogate-model exploration and evaluated on the cloud provider to retrain the models.  

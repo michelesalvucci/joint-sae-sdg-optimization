@@ -180,7 +180,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         raise NotImplementedError("Subclasses must implement _write_pareto_front_to_csv()")
 
     def start(self, lhs_sampled_file: Path, FE: int, crossover_seed: int, mutation_seed: int, ranking_seed,
-              parent_sampler_seed, random_forest_state_seed, P_0: float = 0.45, bar_A: float = 0.37, bar_C: float = 1.5, bar_T: float = 3600):
+              parent_sampler_seed, random_forest_state_seed, P_0: float = 0.45, bar_A: float = 0.37, bar_C: float = 1.5, bar_T: float = 3600,
+              duplicates_reproducibility: bool = False):
         """
             P: population with the approximated objectives and constrints
             FE: maximum number of expensive exact evalautions allowed
@@ -253,7 +254,8 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
             "P_0": P_0,
             "bar_A": bar_A,
             "bar_C": bar_C,
-            "bar_T": bar_T
+            "bar_T": bar_T,
+            "duplicates_reproducibility": duplicates_reproducibility
         })
 
         # Algorithm 1 - 8:While fe < FE
@@ -360,7 +362,10 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         # Algorithm 1 - 19: Qr=CorrectError(Q)
         candidates: list[Individual] = self.__model_management(run_logger, population, surrogate_model=surrogate_models, pareto_front=pareto_front)
 
-        candidates = self.__handle_duplicate_candidates(candidates, archive)
+        if self.__duplicates_reproducibility(self.state["generation"], self.state["duplicates_reproducibility"]):
+            print(f"Duplicates are allowed in the population for generation {self.state['generation']} due to reproducibility requirements.")
+        else:
+            candidates = self.__handle_duplicate_candidates(candidates, archive)
 
         for candidate in candidates:
             print(f"Candidate for real evaluation: predicted accuracy={candidate.accuracy:.4f}, predicted runtime={candidate.runtime:.2f}s, predicted cost=${candidate.cost:.4f}, cost violation={candidate.cost_violation:.4f}, accuracy violation={candidate.accuracy_violation:.4f}, runtime violation={candidate.runtime_violation:.4f}")
@@ -458,3 +463,11 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
 
     def configuration_set_cls(self) -> type[D]:
         return D
+
+    def __duplicates_reproducibility(self, generation: int, duplicates_reproducibility: bool) -> bool:
+        """
+        Determine whether duplicates should be allowed in the population for the current generation.
+        If duplicates_reproducibility is True, duplicates are allowed in the population for the first 4 generations and the 6th generation.
+        After that, duplicates are not allowed.
+        """
+        return duplicates_reproducibility and (generation <= 4 or generation == 6)
