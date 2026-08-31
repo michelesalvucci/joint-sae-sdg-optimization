@@ -82,7 +82,10 @@ python3 src/sae/main.py main start --lhs-file results/R2/lhs_samples.csv --fe 95
     --bar-A 0.319 \
     --bar-C 1.5 \
     --bar-T 2276
+    --duplicates-reproducibility true
 ```
+
+`--duplicates-reproducibility` true allows duplicate candidates to remain in the early optimization generations so the run reported in the thesis can be reproduced faithfully. This requires additional manual intervention described in the "Reproducibility issues" section of [aws_sdg_outputs.md](aws_sdg_outputs.md).
 
 ### Model-only baseline
 

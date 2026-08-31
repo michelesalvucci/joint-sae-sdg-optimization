@@ -54,6 +54,11 @@ mirrors Algorithm 1 in Gu et al. (2022):
    the Pareto front and archive, and either loops back into `iteration` or terminates once the
    evaluation budget `FE` is exhausted.
 
+## Limitation
+The algorithm loop includes a manual step between candidate selection and `resume`: users run the selected configurations on the cloud and manually collect the resulting objective values before providing them to the optimizer for retraining. This workflow intentionally retains human oversight of the generated configurations and their executions; however, it can expose the process to transcription or output-association errors. One such error affected a record from the joint optimization, as documented in Section 2.2 of [aws_sdg_outputs.md](aws_sdg_outputs.md).
+
+Future work could automate this stage by directly executing the required cloud resources and collecting the resulting measurements programmatically, then updating the evaluated-candidate dataset consumed by `resume`. This would reduce manual handling while preserving the possibility of human review and validation. Any future automation should also account for cloud-instance availability waiting times by subtracting them from the calculated end-to-end pipeline runtime, as documented in [aws_sdg_outputs.md](aws_sdg_outputs.md), so that infrastructure provisioning delays do not bias the runtime objective.
+
 # Synthetic Data (AWS)
 See [synthetic_datset_images.md](synthetic_dataset_images.md)
 

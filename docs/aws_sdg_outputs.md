@@ -9,7 +9,6 @@ Samples were collected using LHS, for the initial iteration of data collection, 
 - Seed: 46
 - Feasible samples: 45
 - Measured samples: 31
-- Provider: AWS.
 
 Nr. inference steps|Res|Scheduler|Generated images|Generator instance|Evaluator instance|Pricing|Compute units|Storge|Feasible|Accuracy|Runtime|Cost|FID|Accuracy (validation set)|Runtime (m)|Storage cost|Root volume cost|Gen. runtime|Eval. runtime|Dataset size (GB)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -91,7 +90,6 @@ Samples are collected using LHS for the initial iteration of data collection, fo
 
 - Seed: 550284
 - Oversampling: 76 samples to obtain 45 feasible configurations, which are used to initially train the Random Forest surrogate model before starting the genetic algorithm optimization process.
-- Provider: AWS.
 
 Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Feasible|Accuracy (mAP)|Runtime (s)|Cost ($)|Cost Explorer est. ($)|FID|Accuracy (validation set)|Runtime (m)|Storage cost|Root volume cost|Gen. runtime|Eval. runtime|Dataset size (GB)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -183,8 +181,6 @@ Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen.
 ### 2.2. Candidates
 The candidate solutions identified through surrogate model exploration are evaluated on the cloud provider to inform model retraining. Pipeline execution outputs, containing the extracted objective values, are stored in `/results/R2/observations`.
 
-- Provider: AWS.
-
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 0|10|512|UNIPC|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1832.07|0.504|
@@ -193,7 +189,6 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 1|10|640|DPM|75|16|0|g4dn.4xlarge|16|3|g6e.4xlarge|1|EBS io2|0.383|1857.33|1.744|
 2|10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1887.26|0.429|
 2|10|512|UNIPC|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|2|EFS bursting|0.379|1561.80|0.503|
-3|10|512|UNIPC|100|8|0|g4dn.2xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1832.07|0.504|
 3|10|256|DPM|50|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.245|815.88|0.196|
 4|50|512|Euler|50|8|2|g6.2xlarge|8|1|g5.2xlarge|1|EBS io2|0.331|1484.80|1.017|
 4|10|512|DPM|50|8|0|g4dn.2xlarge|4|2|g6.xlarge|1|EBS io2|0.345|1047.76|0.628|
@@ -205,7 +200,7 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 10|10|512|DPM|50|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.338|1177.18|0.270|
 12|10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.361|1542.45|0.352|
 13|10|512|DPM|50|4|0|g4dn.xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.338|1167.89|0.231|
-13|10|512|DPM|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379|1887.26|0.429|
+13|10|512|DPM|100|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|1|EBS gp3|0.379[¹](#nota1)|1887.26[¹](#nota1)|0.429[¹](#nota1)|
 16|10|512|Euler|100|8|1|g5.2xlarge|4|0|g4dn.xlarge|1|EBS gp3|0.349|1415.34|0.438|
 17|10|512|DPM|75|4|0|g4dn.xlarge|8|0|g4dn.2xlarge|4|EFS bursting|0.361|1230.19|0.557|
 17|10|512|DPM|50|4|0|g4dn.xlarge|16|0|g4dn.4xlarge|1|EBS gp3|0.338|1213.02|0.354|
@@ -235,6 +230,10 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 54|10|512|DPM|75|8|2|g6.2xlarge|8|3|g6e.2xlarge|4|EFS bursting|0.338|949.67|0.997|
 55|10|512|Euler|75|16|2|g6.4xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.378|900.19|1.228|675.00
 56|10|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.399|1115.62|0.860|
+
+The reported candidate set consists of 47 configurations rather than 50 because erroneous duplicate executions were omitted from this summary; nevertheless, these duplicates were intentionally retained during the optimization process to preserve reproducibility, as discussed in Section 2.4.
+
+<a name="nota1">¹</a> The record flagged in generation 13 of the joint optimization contains inaccurate objective values because, during execution, the output from a different but similar configuration was mistakenly used. The discrepancy is minimal (the original values were accuracy 0.3645, runtime 1822.38, and cost 0.417), and the configuration is not part of the Pareto set; therefore, any resulting bias in the surrogate model is expected to be limited and absorbed. However, correcting the measurement, despite the small discrepancy, would alter the optimization trajectory, leading to different candidate configurations and consequently requiring new cloud measurements, which are not feasible given the available budget. Furthermore, retaining this value is necessary to reproduce the optimization process as originally executed. This type of manual error is a consequence of a limitation of the artifact and is also mentioned in [architecture_overview.md](architecture_overview.md).
 
 ### 2.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
@@ -269,7 +268,11 @@ The outputs of the pipeline executions, from which objective values are extracte
 10|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.386 ± 0.047|1103.083 ± 11.427|0.875 ± 0.033|0.399|1115.62|0.86|0.426|1100.380|0.852|0.334|1093.250|0.912||||0.943
 
 ## 2.4 Reproducibility issues
+Since the optimization process was developed, fixed, corrected, and adapted while optimization was already underway, minor errors occurred during measurement collection and optimization submission, which undermined the "clean" reproducibility of the joint optimization run with the current source code version. In particular, these problems arose from the implementation of the elimination of duplicate candidates - in order to avoid increasing the number of function evaluations with duplicate measurements - carried out during the process. However, once the error was discovered through the reproducibility tests, it was no longer possible to repeat the process perfectly because the available budget had been exhausted.
 
+The following instructions should be followed to ensure the reproducibility of the joint optimization process corresponding to the results reported above:
+- allow duplicates up to generation 4 by using the parameter `--duplicates-reproducibility` at startup (as already reported in the example command in [running_optimization_processes.md](running_optimization_processes.md))
+- at generation 6, manually add the duplicate at the second-to-last position in the candidate file `candidates_evaluated_6.csv`: `10,512,3,UNIPC,100,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.37105419,1535.126348,0.722652339,0.379,1832.07,0.504`
 
 ## 3. SAEA model-only optimization
 This refers to Section 6.3.1 of the thesis.
@@ -280,10 +283,9 @@ Samples are collected using LHS for the initial iteration of data collection, fo
 The outputs of the pipeline executions are available in `/results/B1/initial_observations`.
 
 - Seed: 49858
-- Provider: AWS.
 
 Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 100|640|Euler|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.341|2576.68|2.621|
 50|256|DDIM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.258|921.78|0.843|
 25|640|DPM|75|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.362|1579.82|1.429|2,711.00
@@ -308,8 +310,6 @@ Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen.
 ### 3.2. Candidates
 Candidates are proposed through surrogate-model exploration and evaluated on the cloud provider to retrain the models.  
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B1/candidates_observations`.
-
-- Provider: AWS.
 
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -347,10 +347,9 @@ Samples are collected using LHS for the initial iteration of data collection, fo
 The outputs of the pipeline executions are available in `/results/B2/initial_observations`.
 
 - Seed: 50204
-- Provider: AWS.
 
 Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 25|512|Euler|100|32|3|g6e.8xlarge|4|3|g6e.xlarge|1|EBS gp3|0.305|1239.69|2.394|563.00
 25|512|Euler|100|8|0|g4dn.2xlarge|32|3|g6e.8xlarge|3|EFS bursting|0.378|1554.75|1.791|
 25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|4|S3 Standard|0.326|3785.28|3.667|1,156.00
@@ -385,8 +384,6 @@ Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen.
 ### 4.2. Candidates
 Candidates are proposed through surrogate-model exploration and evaluated on the cloud provider to retrain the models.  
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B2/candidates_observations`.
-
-- Provider: AWS.
 
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
