@@ -16,6 +16,7 @@ def config_to_cluster(resources: dict, config: AwsSdgConfigurationSet,
     generator_seed: int,
     evaluator_seed: int,
     ecr_repository_arns: list[str],
+    classes: list[str]
 ) -> dict:
     cost_tags = get_cost_tags(config)
     iu_tags = get_iu_tags()
@@ -86,7 +87,7 @@ def config_to_cluster(resources: dict, config: AwsSdgConfigurationSet,
         "Image": {"Fn::Sub": "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${GeneratorImage}:${GeneratorImageVersion}"},
         "Essential": True,
         "Memory": 12288,
-        "Environment": _get_model_env(config, storage_type, parallelism, generator_seed),
+        "Environment": _get_model_env(config, storage_type, parallelism, generator_seed, classes),
         "ResourceRequirements": [{
             "Type": "GPU",
             "Value": str(parallelism["gpus_per_task"]),
@@ -113,6 +114,7 @@ def config_to_cluster(resources: dict, config: AwsSdgConfigurationSet,
         {"Name": "SPLIT_SEED",      "Value": evaluator_seed},
         {"Name": "TOTAL_IMAGES",    "Value": str(config.get_num_generated_images())},
         {"Name": "RESOLUTION",      "Value": str(config.get_resolution())},
+        {"Name": "CLASSES",         "Value": ",".join(classes)}
     ]
     if storage_type == "S3":
         evaluator_env.append({"Name": "DATA_BUCKET_NAME", "Value": {"Fn::Sub": "${DataBucket}"}})
@@ -295,7 +297,7 @@ def config_to_cluster(resources: dict, config: AwsSdgConfigurationSet,
     return resources
 
 
-def _get_model_env(config: AwsSdgConfigurationSet, storage_type: str, parallelism: dict[str, int], generator_seed: int) -> list[dict[str, str]]:
+def _get_model_env(config: AwsSdgConfigurationSet, storage_type: str, parallelism: dict[str, int], generator_seed: int, classes: list[str]) -> list[dict[str, str]]:
     model_env = [
         {"Name": "NUM_INFERENCE_STEPS",            "Value": str(config.get_num_inference_steps())},
         {"Name": "RESOLUTION",                     "Value": str(config.get_resolution())},
@@ -306,6 +308,7 @@ def _get_model_env(config: AwsSdgConfigurationSet, storage_type: str, parallelis
         {"Name": "STORAGE_TYPE",                   "Value": storage_type},
         {"Name": "CONFIG_ENCODED",                 "Value": config.encode()},
         {"Name": "BASE_SEED",                      "Value": generator_seed},
+        {"Name": "CLASSES",                        "Value": ",".join(classes)}
     ]
     if storage_type == "S3":
         model_env.append({"Name": "DATA_BUCKET_NAME", "Value": {"Fn::Sub": "${DataBucket}"}})

@@ -79,6 +79,7 @@ def test_model_environment_variables_are_forwarded_to_generator_task():
     assert env["STORAGE_TYPE"] == "S3"
     assert env["CONFIG_ENCODED"] == config.encode()
     assert env["BASE_SEED"] == 157
+    assert env["CLASSES"] == "airplane,bus,elephant"
 
 
 def test_multiple_compute_units_enable_sharding_env_vars():
@@ -210,3 +211,4 @@ def test_evaluator_instance_properties_are_forwarded_to_evaluator_task():
     assert evaluator_env["SPLIT_SEED"] == 42
     assert evaluator_env["TOTAL_IMAGES"] == "75"
     assert evaluator_env["RESOLUTION"] == "640"
+    assert evaluator_env["CLASSES"] == "airplane,bus,elephant"

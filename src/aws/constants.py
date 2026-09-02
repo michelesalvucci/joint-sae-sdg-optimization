@@ -11,6 +11,6 @@ ROOT_VOLUME_SIZE = 30
 
 # Account-agnostic repo+version – account and region are resolved at deploy time via AWS::AccountId / AWS::Region
 GENERATOR_IMAGE_REPO: str = "salvucci-102307084-synthetic-dataset-generator"
-GENERATOR_IMAGE_VERSION: str = "setup-1.1"
+GENERATOR_IMAGE_VERSION: str = "2026.09.01"
 EVALUATOR_IMAGE_REPO: str = "salvucci-102307084-synthetic-dataset-evaluator"
-EVALUATOR_IMAGE_VERSION: str = "setup-1.1"
+EVALUATOR_IMAGE_VERSION: str = "2026.09.01"

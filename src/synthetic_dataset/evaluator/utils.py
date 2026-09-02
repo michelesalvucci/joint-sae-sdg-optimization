@@ -7,7 +7,7 @@ import yaml
 
 
 _VAL_FRACTION: float = 0.2
-SPLIT_SEED: int = int(os.getenv("SPLIT_SEED"))
+SPLIT_SEED: int = int(os.getenv("SPLIT_SEED", "42"))
 
 _s3_client = None
 

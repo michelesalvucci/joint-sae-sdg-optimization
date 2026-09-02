@@ -1,1 +1,1 @@
-CATEGORIES = ["airplane", "bus", "horse"]
+AVAILABLE_COCO_CLASSES = ["airplane", "bus", "horse", "stop_sign", "elephant"]

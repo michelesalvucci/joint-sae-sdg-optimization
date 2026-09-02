@@ -12,6 +12,7 @@ injected by the ECS task definition / container override:
   COMPUTE_UNITS                  - GPU/compute units available to this task (int)
   STORAGE_TYPE                   - "S3" | "EBS" | "EFS"  (default: EBS)
   CONFIG_ENCODED                 - encoded config string written by the generator (for output path)
+  CLASSES                        - comma-separated list of COCO classes to evaluate
 
 Sharding: each replica generates ⌊TOTAL_IMAGES/TOTAL_TASKS⌋ images (the first
 *remainder* replicas take one extra image), and writes them at a global index
@@ -51,7 +52,7 @@ from .constants import (
     DATA_BUCKET_NAME,
     GUIDANCE_SCALE,
     OUTPUT_DIR,
-    PROMPT_BY_CATEGORY,
+    PROMPT_BY_CLASS,
     STORAGE_TYPE,
 )
 
@@ -135,6 +136,9 @@ def run_config() -> dict:
     task_index                    = _env_int("TASK_INDEX")
     base_seed                     = int(os.environ.get("BASE_SEED", "42"))
     config_encoded                = os.environ.get("CONFIG_ENCODED")
+    if os.getenv("CLASSES") is None:
+        raise RuntimeError("Required environment variable 'CLASSES' is not set")
+    classes = os.getenv("CLASSES").split(",")
 
     print(f"Running config: {config_encoded} (base_seed={base_seed})")
 
@@ -149,19 +153,20 @@ def run_config() -> dict:
     start = time.time()
     dataset_info: dict = {}
 
-    for category, prompt in PROMPT_BY_CATEGORY.items():
-        images_dir = GENERATOR_INPUT_DIR / category / "images"
-        source_labels_dir = GENERATOR_INPUT_DIR / category / "labels"
+    for _class in classes:
+        prompt = PROMPT_BY_CLASS[_class]
+        images_dir = GENERATOR_INPUT_DIR / _class / "images"
+        source_labels_dir = GENERATOR_INPUT_DIR / _class / "labels"
         paths = sorted(p for p in images_dir.iterdir())
         source_images = paths[this_task_offset : this_task_offset + this_task_count]
 
-        print(f"Generating {this_task_count} images for category '{category}'")
-        dataset_info[category] = {"nc": 1, "names": [category]}
+        print(f"Generating {this_task_count} images for category '{_class}'")
+        dataset_info[_class] = {"nc": 1, "names": [_class]}
 
         # ── EBS-only setup (S3 needs no local output dirs) ────────────────────
         if STORAGE_TYPE != "S3":
-            out_img_dir = Path(OUTPUT_DIR) / category / "train_images"
-            out_lbl_dir = Path(OUTPUT_DIR) / category / "labels"
+            out_img_dir = Path(OUTPUT_DIR) / _class / "train_images"
+            out_lbl_dir = Path(OUTPUT_DIR) / _class / "labels"
             out_img_dir.mkdir(parents=True, exist_ok=True)
             out_lbl_dir.mkdir(parents=True, exist_ok=True)
 
@@ -200,7 +205,7 @@ def run_config() -> dict:
                 synthetic.save(buf, format="PNG")
                 _get_s3().put_object(
                     Bucket=DATA_BUCKET_NAME,
-                    Key=f"{category}/train_images/{global_idx:04d}.png",
+                    Key=f"{_class}/train_images/{global_idx:04d}.png",
                     Body=buf.getvalue(),
                 )
             else:
@@ -209,7 +214,7 @@ def run_config() -> dict:
             # ── 5. Copy original COCO label ────────────────────────────────────
             if STORAGE_TYPE == "S3":
                 src_label = source_labels_dir / f"{img_source.stem}.txt"
-                dest_label_key = f"{category}/labels/{global_idx:04d}.txt"
+                dest_label_key = f"{_class}/labels/{global_idx:04d}.txt"
                 label_body = src_label.read_bytes() if src_label.exists() else b""
                 _get_s3().put_object(Bucket=DATA_BUCKET_NAME, Key=dest_label_key, Body=label_body)
             else:
