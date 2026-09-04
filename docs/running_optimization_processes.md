@@ -85,7 +85,8 @@ python3 src/sae/main.py main start --lhs-file results/R2/lhs_samples.csv --fe 95
     --duplicates-reproducibility true
 ```
 
-`--duplicates-reproducibility` true allows duplicate candidates to remain in the early optimization generations so the run reported in the thesis can be reproduced faithfully. This requires additional manual intervention described in the "Reproducibility issues" section of [aws_sdg_outputs.md](aws_sdg_outputs.md).
+`--duplicates-reproducibility` true allows duplicate candidates to remain in the early optimization generations so the run reported in the thesis can be reproduced faithfully. This requires additional manual intervention described in the "Reproducibility issues" section of [aws_sdg_outputs.md](aws_sdg_outputs.md) (Section 2.4).
+> Note: --duplicates-reproducibility true is not needed for offline SAEA executions.
 
 ### Model-only baseline
 

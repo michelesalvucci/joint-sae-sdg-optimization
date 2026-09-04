@@ -240,7 +240,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/R2/repeated_observations`.
 
@@ -329,7 +329,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B1/repeated_observations`.
 
@@ -396,7 +396,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/B2/repeated_observations`.
 
@@ -408,7 +408,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
-The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1. The class-specific prompts are reported in Table 26 of Appendix E.2.
+The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
