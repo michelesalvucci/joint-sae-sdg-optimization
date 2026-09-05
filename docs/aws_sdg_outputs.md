@@ -321,8 +321,10 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 3|50|512|DDIM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.385|1889.41|1.713|190.00
 4|50|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.340|1762.74|1.699|
 5|50|640|DDIM|50|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.300|1396.10|1.320|
-6|50|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.410|2430.52|2.322|
+6|25|640|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.402|1928.03|1.790|
+7|25|640|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.402|1960.96|1.765|
 7|50|640|DPM|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.401|2413.39|2.275|
+8|25|640|UNIPC|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.381|1977.68|1.782|
 
 ### 3.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.

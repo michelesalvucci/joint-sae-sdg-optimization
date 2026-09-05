@@ -1,0 +1,561 @@
+2026-09-05T07:29:16  [space_coverage fe=20] total_space=1  surrogate_evals=0 (0.0000%)  real_evals=20 (2000.000000%)
+2026-09-05T07:29:17  [surrogate_prediction gen=1 fe=20] batch=20  pred_acc={'min': 0.243791, 'mean': 0.322918, 'max': 0.369116}  pred_run={'min': 830.451372, 'mean': 1306.237121, 'max': 1958.324278}  pred_cost={'min': 0.772969, 'mean': 1.269799, 'max': 2.010117}
+2026-09-05T07:29:17  Surrogate RMSE (log1p space) - Accuracy: 0.0099, Runtime: 0.0770, Cost: 0.0368
+2026-09-05T07:29:17  Surrogate RMSE (original space) - Accuracy: 0.0099, Runtime: 150.83s, Cost: $0.1048
+2026-09-05T07:29:17  [generation_stats gen=1 fe=20] pop=40 arc=0  pop_acc={'min': 0.229, 'mean': 0.324484, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1345.858061, 'max': 2576.68}  pop_cost={'min': 0.743, 'mean': 1.3088, 'max': 2.621}  arc_acc={'min': None, 'mean': None, 'max': None}  arc_run={'min': None, 'mean': None, 'max': None}  arc_cost={'min': None, 'mean': None, 'max': None}  adaptive_P=0.0947
+2026-09-05T07:29:17  [no_candidate gen=1 fe=20] 
+2026-09-05T07:29:17  [surrogate_prediction gen=2 fe=20] batch=40  pred_acc={'min': 0.243791, 'mean': 0.329907, 'max': 0.4002}  pred_run={'min': 830.451372, 'mean': 1277.535668, 'max': 2129.536954}  pred_cost={'min': 0.772969, 'mean': 1.210705, 'max': 2.223916}
+2026-09-05T07:29:17  Surrogate RMSE (log1p space) - Accuracy: 0.0099, Runtime: 0.0770, Cost: 0.0368
+2026-09-05T07:29:17  Surrogate RMSE (original space) - Accuracy: 0.0099, Runtime: 150.83s, Cost: $0.1048
+2026-09-05T07:29:17  [generation_stats gen=2 fe=20] pop=80 arc=0  pop_acc={'min': 0.229, 'mean': 0.327196, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1311.696864, 'max': 2576.68}  pop_cost={'min': 0.743, 'mean': 1.259752, 'max': 2.621}  arc_acc={'min': None, 'mean': None, 'max': None}  arc_run={'min': None, 'mean': None, 'max': None}  arc_cost={'min': None, 'mean': None, 'max': None}  adaptive_P=0.0947
+2026-09-05T07:29:18  Generated 2 promising candidates, and 2 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T07:32:38  [surrogate_prediction gen=3 fe=22] batch=80  pred_acc={'min': 0.241764, 'mean': 0.33024, 'max': 0.41165}  pred_run={'min': 821.075134, 'mean': 1235.651359, 'max': 2235.582725}  pred_cost={'min': 0.7171, 'mean': 1.162605, 'max': 2.215922}
+2026-09-05T07:32:38  Surrogate RMSE (log1p space) - Accuracy: 0.0094, Runtime: 0.0726, Cost: 0.0344
+2026-09-05T07:32:38  Surrogate RMSE (original space) - Accuracy: 0.0094, Runtime: 143.38s, Cost: $0.0935
+2026-09-05T07:32:38  [generation_stats gen=3 fe=22] pop=100 arc=2  pop_acc={'min': 0.229, 'mean': 0.327359, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1149.059359, 'max': 2431.46}  pop_cost={'min': 0.7171, 'mean': 1.072796, 'max': 2.369}  arc_acc={'min': 0.261, 'mean': 0.327, 'max': 0.393}  arc_run={'min': 835.66, 'mean': 1390.735, 'max': 1945.81}  arc_cost={'min': 0.677, 'mean': 1.245, 'max': 1.813}  adaptive_P=0.1042
+2026-09-05T07:32:38  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T07:33:45  [surrogate_prediction gen=4 fe=23] batch=100  pred_acc={'min': 0.243391, 'mean': 0.320238, 'max': 0.412655}  pred_run={'min': 834.046648, 'mean': 1189.596978, 'max': 2247.449688}  pred_cost={'min': 0.713992, 'mean': 1.118304, 'max': 2.234371}
+2026-09-05T07:33:45  Surrogate RMSE (log1p space) - Accuracy: 0.0089, Runtime: 0.0622, Cost: 0.0350
+2026-09-05T07:33:45  Surrogate RMSE (original space) - Accuracy: 0.0089, Runtime: 122.37s, Cost: $0.0939
+2026-09-05T07:33:45  [generation_stats gen=4 fe=23] pop=100 arc=3  pop_acc={'min': 0.229, 'mean': 0.332599, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1153.7209, 'max': 2431.46}  pop_cost={'min': 0.713992, 'mean': 1.080248, 'max': 2.369}  arc_acc={'min': 0.261, 'mean': 0.343333, 'max': 0.393}  arc_run={'min': 835.66, 'mean': 1734.096667, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.626667, 'max': 2.39}  adaptive_P=0.1089
+2026-09-05T07:33:45  Generated 3 promising candidates, and 3 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T07:35:03  [surrogate_prediction gen=5 fe=26] batch=100  pred_acc={'min': 0.240594, 'mean': 0.319907, 'max': 0.375966}  pred_run={'min': 833.872916, 'mean': 1167.697411, 'max': 2302.844977}  pred_cost={'min': 0.710671, 'mean': 1.085981, 'max': 2.378117}
+2026-09-05T07:35:03  Surrogate RMSE (log1p space) - Accuracy: 0.0118, Runtime: 0.0549, Cost: 0.0287
+2026-09-05T07:35:03  Surrogate RMSE (original space) - Accuracy: 0.0118, Runtime: 108.06s, Cost: $0.0761
+2026-09-05T07:35:03  [generation_stats gen=5 fe=26] pop=100 arc=6  pop_acc={'min': 0.229, 'mean': 0.338351, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1175.735356, 'max': 2431.46}  pop_cost={'min': 0.710671, 'mean': 1.114056, 'max': 2.378117}  arc_acc={'min': 0.261, 'mean': 0.338, 'max': 0.393}  arc_run={'min': 835.66, 'mean': 1700.821667, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.552167, 'max': 2.39}  adaptive_P=0.1232
+2026-09-05T07:35:03  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T07:35:59  [surrogate_prediction gen=6 fe=27] batch=100  pred_acc={'min': 0.243416, 'mean': 0.325318, 'max': 0.40714}  pred_run={'min': 829.951016, 'mean': 1193.148244, 'max': 2428.222871}  pred_cost={'min': 0.712856, 'mean': 1.110666, 'max': 2.419032}
+2026-09-05T07:35:59  Surrogate RMSE (log1p space) - Accuracy: 0.0120, Runtime: 0.0549, Cost: 0.0295
+2026-09-05T07:35:59  Surrogate RMSE (original space) - Accuracy: 0.0120, Runtime: 108.74s, Cost: $0.0788
+2026-09-05T07:35:59  [generation_stats gen=6 fe=27] pop=100 arc=7  pop_acc={'min': 0.229, 'mean': 0.333106, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1139.596461, 'max': 2431.46}  pop_cost={'min': 0.710671, 'mean': 1.065791, 'max': 2.358417}  arc_acc={'min': 0.261, 'mean': 0.338286, 'max': 0.393}  arc_run={'min': 835.66, 'mean': 1709.667143, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.573143, 'max': 2.39}  adaptive_P=0.1279
+2026-09-05T07:35:59  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T07:36:31  [surrogate_prediction gen=7 fe=28] batch=100  pred_acc={'min': 0.240394, 'mean': 0.317456, 'max': 0.40759}  pred_run={'min': 834.642517, 'mean': 1116.233433, 'max': 2440.720684}  pred_cost={'min': 0.70983, 'mean': 1.011762, 'max': 2.353221}
+2026-09-05T07:36:31  Surrogate RMSE (log1p space) - Accuracy: 0.0132, Runtime: 0.0583, Cost: 0.0287
+2026-09-05T07:36:31  Surrogate RMSE (original space) - Accuracy: 0.0132, Runtime: 111.89s, Cost: $0.0766
+2026-09-05T07:36:31  [generation_stats gen=7 fe=28] pop=100 arc=8  pop_acc={'min': 0.229, 'mean': 0.333604, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1201.824683, 'max': 2440.720684}  pop_cost={'min': 0.70983, 'mean': 1.128117, 'max': 2.358417}  arc_acc={'min': 0.261, 'mean': 0.3335, 'max': 0.393}  arc_run={'min': 835.66, 'mean': 1670.47125, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.5415, 'max': 2.39}  adaptive_P=0.1326
+2026-09-05T07:36:31  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T08:31:29  [surrogate_prediction gen=8 fe=29] batch=100  pred_acc={'min': 0.24073, 'mean': 0.321088, 'max': 0.40772}  pred_run={'min': 832.805662, 'mean': 1206.099912, 'max': 2427.488295}  pred_cost={'min': 0.709832, 'mean': 1.116748, 'max': 2.358129}
+2026-09-05T08:31:29  Surrogate RMSE (log1p space) - Accuracy: 0.0124, Runtime: 0.0581, Cost: 0.0287
+2026-09-05T08:31:29  Surrogate RMSE (original space) - Accuracy: 0.0124, Runtime: 113.82s, Cost: $0.0776
+2026-09-05T08:31:29  [generation_stats gen=8 fe=29] pop=100 arc=9  pop_acc={'min': 0.229, 'mean': 0.339125, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1321.641799, 'max': 2440.720684}  pop_cost={'min': 0.70983, 'mean': 1.247662, 'max': 2.358417}  arc_acc={'min': 0.261, 'mean': 0.341111, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1699.088889, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.569111, 'max': 2.39}  adaptive_P=0.1374
+2026-09-05T08:31:29  Generated 2 promising candidates, and 2 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T16:23:14  [surrogate_prediction gen=9 fe=31] batch=100  pred_acc={'min': 0.2426, 'mean': 0.325213, 'max': 0.410733}  pred_run={'min': 833.000074, 'mean': 1268.387414, 'max': 2443.85798}  pred_cost={'min': 0.709795, 'mean': 1.181066, 'max': 2.386701}
+2026-09-05T16:23:14  Surrogate RMSE (log1p space) - Accuracy: 0.0114, Runtime: 0.0584, Cost: 0.0275
+2026-09-05T16:23:14  Surrogate RMSE (original space) - Accuracy: 0.0114, Runtime: 113.64s, Cost: $0.0742
+2026-09-05T16:23:14  [generation_stats gen=9 fe=31] pop=100 arc=11  pop_acc={'min': 0.229, 'mean': 0.338456, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1381.28478, 'max': 2443.85798}  pop_cost={'min': 0.709795, 'mean': 1.305342, 'max': 2.35481}  arc_acc={'min': 0.261, 'mean': 0.352091, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1787.831818, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.651091, 'max': 2.39}  adaptive_P=0.1468
+2026-09-05T16:23:14  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
+2026-09-05T17:20:37  [surrogate_prediction gen=10 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.316098, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1221.27806, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.138581, 'max': 2.320013}
+2026-09-05T17:20:37  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:37  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:37  [generation_stats gen=10 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.341124, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1518.587892, 'max': 2443.85798}  pop_cost={'min': 0.709795, 'mean': 1.433293, 'max': 2.35481}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:37  [no_candidate gen=10 fe=32] 
+2026-09-05T17:20:40  [surrogate_prediction gen=11 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.315259, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1422.020222, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.338116, 'max': 2.375788}
+2026-09-05T17:20:40  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:40  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:40  [generation_stats gen=11 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.349075, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1613.270461, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.537251, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:40  [no_candidate gen=11 fe=32] 
+2026-09-05T17:20:41  [surrogate_prediction gen=12 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.326715, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1479.282635, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.401098, 'max': 2.320013}
+2026-09-05T17:20:42  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:42  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:42  [generation_stats gen=12 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.344058, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1561.962706, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.481512, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:42  [no_candidate gen=12 fe=32] 
+2026-09-05T17:20:43  [surrogate_prediction gen=13 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.316241, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1418.043915, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.332208, 'max': 2.320013}
+2026-09-05T17:20:43  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:43  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:43  [generation_stats gen=13 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356429, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1660.312843, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.576606, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:43  [no_candidate gen=13 fe=32] 
+2026-09-05T17:20:44  [surrogate_prediction gen=14 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.331519, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1539.171839, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.464659, 'max': 2.397257}
+2026-09-05T17:20:44  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:44  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:45  [generation_stats gen=14 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355138, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1616.605854, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.501467, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:45  [no_candidate gen=14 fe=32] 
+2026-09-05T17:20:46  [surrogate_prediction gen=15 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.345607, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1624.329767, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.517992, 'max': 2.397257}
+2026-09-05T17:20:46  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:46  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:46  [generation_stats gen=15 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.350502, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1600.247295, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.501178, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:46  [no_candidate gen=15 fe=32] 
+2026-09-05T17:20:48  [surrogate_prediction gen=16 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.340985, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1580.858299, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.504468, 'max': 2.397257}
+2026-09-05T17:20:48  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:48  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:48  [generation_stats gen=16 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.348562, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1581.062354, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.492817, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:48  [no_candidate gen=16 fe=32] 
+2026-09-05T17:20:50  [surrogate_prediction gen=17 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.328362, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1468.752817, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.378231, 'max': 2.320013}
+2026-09-05T17:20:51  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:51  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:51  [generation_stats gen=17 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355975, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1633.780701, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.534674, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:51  [no_candidate gen=17 fe=32] 
+2026-09-05T17:20:53  [surrogate_prediction gen=18 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.338762, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1581.295722, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.496464, 'max': 2.40665}
+2026-09-05T17:20:53  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:53  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:53  [generation_stats gen=18 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35459, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1622.873428, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.518923, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:53  [no_candidate gen=18 fe=32] 
+2026-09-05T17:20:55  [surrogate_prediction gen=19 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.335283, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1518.030758, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.427085, 'max': 2.320013}
+2026-09-05T17:20:55  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:55  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:55  [generation_stats gen=19 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.352154, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1611.03847, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.511591, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:55  [no_candidate gen=19 fe=32] 
+2026-09-05T17:20:57  [surrogate_prediction gen=20 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330627, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1538.177942, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.44661, 'max': 2.355439}
+2026-09-05T17:20:57  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:57  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:57  [generation_stats gen=20 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356985, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1660.383051, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.574207, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:57  [no_candidate gen=20 fe=32] 
+2026-09-05T17:20:59  [surrogate_prediction gen=21 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.337627, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1608.220998, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.52279, 'max': 2.355439}
+2026-09-05T17:20:59  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:20:59  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:20:59  [generation_stats gen=21 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35492, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1608.490759, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.504211, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:20:59  [no_candidate gen=21 fe=32] 
+2026-09-05T17:21:01  [surrogate_prediction gen=22 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.335813, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1488.378946, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.388828, 'max': 2.355439}
+2026-09-05T17:21:01  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:01  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:01  [generation_stats gen=22 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.354009, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1622.643394, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.530238, 'max': 2.355439}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:01  [no_candidate gen=22 fe=32] 
+2026-09-05T17:21:03  [surrogate_prediction gen=23 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.343796, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1638.736338, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.549614, 'max': 2.355439}
+2026-09-05T17:21:03  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:03  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:03  [generation_stats gen=23 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35041, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1608.111877, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.535378, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:03  [no_candidate gen=23 fe=32] 
+2026-09-05T17:21:05  [surrogate_prediction gen=24 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330638, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1556.305205, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.490516, 'max': 2.372691}
+2026-09-05T17:21:05  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:05  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:05  [generation_stats gen=24 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35739, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1657.087229, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.558242, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:05  [no_candidate gen=24 fe=32] 
+2026-09-05T17:21:07  [surrogate_prediction gen=25 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329663, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1519.889661, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.420166, 'max': 2.354241}
+2026-09-05T17:21:07  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:07  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:07  [generation_stats gen=25 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355601, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1616.684398, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.502358, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:07  [no_candidate gen=25 fe=32] 
+2026-09-05T17:21:09  [surrogate_prediction gen=26 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329559, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1520.849053, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.428795, 'max': 2.320013}
+2026-09-05T17:21:09  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:09  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:09  [generation_stats gen=26 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356193, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1646.825739, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.549061, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:09  [no_candidate gen=26 fe=32] 
+2026-09-05T17:21:11  [surrogate_prediction gen=27 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.333396, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1574.193934, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.50624, 'max': 2.40665}
+2026-09-05T17:21:11  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:11  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:11  [generation_stats gen=27 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.352097, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1624.95894, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.544569, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:11  [no_candidate gen=27 fe=32] 
+2026-09-05T17:21:14  [surrogate_prediction gen=28 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.337012, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1540.591434, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.447713, 'max': 2.397257}
+2026-09-05T17:21:14  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:14  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:14  [generation_stats gen=28 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356122, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1648.285056, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.579771, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:14  [no_candidate gen=28 fe=32] 
+2026-09-05T17:21:16  [surrogate_prediction gen=29 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.328908, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1483.570073, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.425414, 'max': 2.40665}
+2026-09-05T17:21:16  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:16  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:16  [generation_stats gen=29 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.350164, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1606.808843, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.510192, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:16  [no_candidate gen=29 fe=32] 
+2026-09-05T17:21:18  [surrogate_prediction gen=30 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.326703, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1493.689858, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.407977, 'max': 2.375788}
+2026-09-05T17:21:19  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:19  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:19  [generation_stats gen=30 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355022, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1600.963055, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.484148, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:19  [no_candidate gen=30 fe=32] 
+2026-09-05T17:21:20  [surrogate_prediction gen=31 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.332605, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1486.979269, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.379931, 'max': 2.355439}
+2026-09-05T17:21:20  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:20  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:20  [generation_stats gen=31 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.348042, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1569.281699, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.465721, 'max': 2.355439}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:20  [no_candidate gen=31 fe=32] 
+2026-09-05T17:21:22  [surrogate_prediction gen=32 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.326766, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1507.217131, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.411304, 'max': 2.40665}
+2026-09-05T17:21:22  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:22  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:22  [generation_stats gen=32 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355886, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1628.579273, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.534, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:22  [no_candidate gen=32 fe=32] 
+2026-09-05T17:21:24  [surrogate_prediction gen=33 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.334505, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1517.211464, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.438483, 'max': 2.355439}
+2026-09-05T17:21:24  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:24  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:24  [generation_stats gen=33 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.349447, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1571.831519, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.460126, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:24  [no_candidate gen=33 fe=32] 
+2026-09-05T17:21:26  [surrogate_prediction gen=34 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330253, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1494.371787, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.387915, 'max': 2.320013}
+2026-09-05T17:21:26  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:26  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:26  [generation_stats gen=34 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353188, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1589.264855, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.486967, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:26  [no_candidate gen=34 fe=32] 
+2026-09-05T17:21:28  [surrogate_prediction gen=35 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330201, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1508.372136, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.417473, 'max': 2.375788}
+2026-09-05T17:21:28  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:28  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:28  [generation_stats gen=35 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356392, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1637.16207, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.533762, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:28  [no_candidate gen=35 fe=32] 
+2026-09-05T17:21:29  [surrogate_prediction gen=36 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.335635, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1544.779679, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.451949, 'max': 2.397257}
+2026-09-05T17:21:30  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:30  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:30  [generation_stats gen=36 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35626, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1648.721411, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.56049, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:30  [no_candidate gen=36 fe=32] 
+2026-09-05T17:21:31  [surrogate_prediction gen=37 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.338941, 'max': 0.402348}  pred_run={'min': 832.96549, 'mean': 1575.538245, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.476198, 'max': 2.320013}
+2026-09-05T17:21:31  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:31  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:31  [generation_stats gen=37 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.351325, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1632.170849, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.569526, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:31  [no_candidate gen=37 fe=32] 
+2026-09-05T17:21:33  [surrogate_prediction gen=38 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.328823, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1501.023377, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.414765, 'max': 2.397257}
+2026-09-05T17:21:33  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:33  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:33  [generation_stats gen=38 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35026, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1588.380287, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.480286, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:33  [no_candidate gen=38 fe=32] 
+2026-09-05T17:21:35  [surrogate_prediction gen=39 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.338422, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1557.81774, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.458842, 'max': 2.372691}
+2026-09-05T17:21:35  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:35  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:35  [generation_stats gen=39 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.344753, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1562.468452, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.469252, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:35  [no_candidate gen=39 fe=32] 
+2026-09-05T17:21:37  [surrogate_prediction gen=40 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.315889, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1428.559792, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.357679, 'max': 2.397257}
+2026-09-05T17:21:37  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:37  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:37  [generation_stats gen=40 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35659, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1644.482019, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.544294, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:37  [no_candidate gen=40 fe=32] 
+2026-09-05T17:21:39  [surrogate_prediction gen=41 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.33984, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1588.443671, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.498591, 'max': 2.397257}
+2026-09-05T17:21:39  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:39  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:39  [generation_stats gen=41 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.351328, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1631.169986, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.55959, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:39  [no_candidate gen=41 fe=32] 
+2026-09-05T17:21:40  [surrogate_prediction gen=42 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.331395, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1522.639189, 'max': 2376.649103}  pred_cost={'min': 0.711392, 'mean': 1.44346, 'max': 2.40665}
+2026-09-05T17:21:41  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:41  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:41  [generation_stats gen=42 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.357663, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1663.435054, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.568289, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:41  [no_candidate gen=42 fe=32] 
+2026-09-05T17:21:42  [surrogate_prediction gen=43 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.33048, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1531.58033, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.450278, 'max': 2.355439}
+2026-09-05T17:21:42  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:42  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:42  [generation_stats gen=43 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355557, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1620.921607, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.513226, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:42  [no_candidate gen=43 fe=32] 
+2026-09-05T17:21:47  [surrogate_prediction gen=44 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.345786, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1634.403316, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.530343, 'max': 2.375788}
+2026-09-05T17:21:47  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:47  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:47  [generation_stats gen=44 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.352736, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1618.187407, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.52518, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:47  [no_candidate gen=44 fe=32] 
+2026-09-05T17:21:49  [surrogate_prediction gen=45 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329007, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1488.872745, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.405199, 'max': 2.397257}
+2026-09-05T17:21:49  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:49  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:49  [generation_stats gen=45 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356011, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1650.195376, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.578558, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:49  [no_candidate gen=45 fe=32] 
+2026-09-05T17:21:52  [surrogate_prediction gen=46 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329443, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1523.86617, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.438195, 'max': 2.354241}
+2026-09-05T17:21:53  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:53  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:53  [generation_stats gen=46 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353032, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1632.047471, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.542271, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:53  [no_candidate gen=46 fe=32] 
+2026-09-05T17:21:58  [surrogate_prediction gen=47 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.319487, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1439.848207, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.350246, 'max': 2.375788}
+2026-09-05T17:21:59  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:21:59  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:21:59  [generation_stats gen=47 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35665, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1643.715432, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.543558, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:21:59  [no_candidate gen=47 fe=32] 
+2026-09-05T17:22:06  [surrogate_prediction gen=48 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.335069, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1511.134524, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.406012, 'max': 2.320013}
+2026-09-05T17:22:06  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:06  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:06  [generation_stats gen=48 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353974, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1637.33196, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.554801, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:06  [no_candidate gen=48 fe=32] 
+2026-09-05T17:22:07  [surrogate_prediction gen=49 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.327589, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1465.623565, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.374921, 'max': 2.397257}
+2026-09-05T17:22:08  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:08  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:08  [generation_stats gen=49 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.349748, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1589.506128, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.492961, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:08  [no_candidate gen=49 fe=32] 
+2026-09-05T17:22:09  [surrogate_prediction gen=50 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.337688, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1570.141382, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.472664, 'max': 2.375714}
+2026-09-05T17:22:10  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:10  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:10  [generation_stats gen=50 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.346714, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1582.465151, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.511789, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:10  [no_candidate gen=50 fe=32] 
+2026-09-05T17:22:11  [surrogate_prediction gen=51 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.313973, 'max': 0.402348}  pred_run={'min': 832.96549, 'mean': 1378.939266, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.288438, 'max': 2.375788}
+2026-09-05T17:22:11  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:11  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:11  [generation_stats gen=51 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35422, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1595.247982, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.493472, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:11  [no_candidate gen=51 fe=32] 
+2026-09-05T17:22:13  [surrogate_prediction gen=52 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.352899, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1692.447447, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.611558, 'max': 2.397257}
+2026-09-05T17:22:13  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:13  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:14  [generation_stats gen=52 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.352771, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1601.016356, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.491944, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:14  [no_candidate gen=52 fe=32] 
+2026-09-05T17:22:16  [surrogate_prediction gen=53 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.328584, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1501.568379, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.397126, 'max': 2.397257}
+2026-09-05T17:22:16  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:16  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:16  [generation_stats gen=53 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.351135, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1574.893082, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.477347, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:16  [no_candidate gen=53 fe=32] 
+2026-09-05T17:22:18  [surrogate_prediction gen=54 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.342108, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1586.375272, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.491636, 'max': 2.375788}
+2026-09-05T17:22:18  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:18  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:18  [generation_stats gen=54 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.346971, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1563.155534, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.478541, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:18  [no_candidate gen=54 fe=32] 
+2026-09-05T17:22:22  [surrogate_prediction gen=55 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330391, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1493.741267, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.429006, 'max': 2.397257}
+2026-09-05T17:22:22  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:22  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:22  [generation_stats gen=55 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356837, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1652.342247, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.559941, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:22  [no_candidate gen=55 fe=32] 
+2026-09-05T17:22:24  [surrogate_prediction gen=56 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.334906, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1537.476043, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.471241, 'max': 2.355439}
+2026-09-05T17:22:24  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:24  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:24  [generation_stats gen=56 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.347918, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1585.072197, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.48987, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:24  [no_candidate gen=56 fe=32] 
+2026-09-05T17:22:26  [surrogate_prediction gen=57 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329826, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1501.885124, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.43027, 'max': 2.397257}
+2026-09-05T17:22:26  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:26  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:26  [generation_stats gen=57 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356672, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1641.518164, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.537899, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:26  [no_candidate gen=57 fe=32] 
+2026-09-05T17:22:28  [surrogate_prediction gen=58 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.337781, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1559.119448, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.465556, 'max': 2.354241}
+2026-09-05T17:22:28  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:28  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:28  [generation_stats gen=58 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.347696, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1587.152442, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.513254, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:28  [no_candidate gen=58 fe=32] 
+2026-09-05T17:22:29  [surrogate_prediction gen=59 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.32824, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1512.112076, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.446545, 'max': 2.354241}
+2026-09-05T17:22:30  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:30  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:30  [generation_stats gen=59 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.344337, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1515.448117, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.425558, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:30  [no_candidate gen=59 fe=32] 
+2026-09-05T17:22:31  [surrogate_prediction gen=60 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.326244, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1447.439593, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.346533, 'max': 2.320013}
+2026-09-05T17:22:31  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:31  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:31  [generation_stats gen=60 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356503, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1660.708945, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.576346, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:31  [no_candidate gen=60 fe=32] 
+2026-09-05T17:22:33  [surrogate_prediction gen=61 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.340282, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1601.114559, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.518258, 'max': 2.320013}
+2026-09-05T17:22:33  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:33  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:33  [generation_stats gen=61 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356029, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1645.798742, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.561751, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:33  [no_candidate gen=61 fe=32] 
+2026-09-05T17:22:35  [surrogate_prediction gen=62 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.338463, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1570.107037, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.490006, 'max': 2.320013}
+2026-09-05T17:22:35  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:35  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:35  [generation_stats gen=62 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355711, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1622.273478, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.511055, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:35  [no_candidate gen=62 fe=32] 
+2026-09-05T17:22:37  [surrogate_prediction gen=63 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.345952, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1604.686094, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.519901, 'max': 2.320013}
+2026-09-05T17:22:37  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:37  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:37  [generation_stats gen=63 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.348013, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1568.375277, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.465548, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:37  [no_candidate gen=63 fe=32] 
+2026-09-05T17:22:39  [surrogate_prediction gen=64 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.328853, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1485.339229, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.418852, 'max': 2.397257}
+2026-09-05T17:22:39  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:39  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:39  [generation_stats gen=64 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35466, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1616.197641, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.5358, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:39  [no_candidate gen=64 fe=32] 
+2026-09-05T17:22:41  [surrogate_prediction gen=65 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.345462, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1609.608682, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.516335, 'max': 2.320013}
+2026-09-05T17:22:41  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:41  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:41  [generation_stats gen=65 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356396, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1680.123293, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.617664, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:41  [no_candidate gen=65 fe=32] 
+2026-09-05T17:22:42  [surrogate_prediction gen=66 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.337725, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1571.571879, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.493498, 'max': 2.375788}
+2026-09-05T17:22:43  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:43  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:43  [generation_stats gen=66 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.346027, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1538.601293, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.430004, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:43  [no_candidate gen=66 fe=32] 
+2026-09-05T17:22:44  [surrogate_prediction gen=67 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.33379, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1504.775604, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.421433, 'max': 2.354241}
+2026-09-05T17:22:44  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:44  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:44  [generation_stats gen=67 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.357444, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1657.541878, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.553344, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:44  [no_candidate gen=67 fe=32] 
+2026-09-05T17:22:46  [surrogate_prediction gen=68 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.346839, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1594.81896, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.491284, 'max': 2.397257}
+2026-09-05T17:22:46  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:46  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:46  [generation_stats gen=68 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.348715, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1556.639715, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.448365, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:46  [no_candidate gen=68 fe=32] 
+2026-09-05T17:22:48  [surrogate_prediction gen=69 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.323179, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1451.696877, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.367952, 'max': 2.375788}
+2026-09-05T17:22:48  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:48  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:48  [generation_stats gen=69 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35675, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1644.435041, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.543051, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:48  [no_candidate gen=69 fe=32] 
+2026-09-05T17:22:50  [surrogate_prediction gen=70 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.341846, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1612.067595, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.522479, 'max': 2.355439}
+2026-09-05T17:22:50  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:50  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:50  [generation_stats gen=70 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.350109, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1603.060608, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.523011, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:50  [no_candidate gen=70 fe=32] 
+2026-09-05T17:22:52  [surrogate_prediction gen=71 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.33174, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1488.771693, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.404917, 'max': 2.354241}
+2026-09-05T17:22:52  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:52  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:52  [generation_stats gen=71 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355613, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1626.506402, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.53058, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:52  [no_candidate gen=71 fe=32] 
+2026-09-05T17:22:55  [surrogate_prediction gen=72 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.344713, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1608.917804, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.512723, 'max': 2.320013}
+2026-09-05T17:22:55  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:55  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:56  [generation_stats gen=72 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.354462, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1658.351839, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.58027, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:56  [no_candidate gen=72 fe=32] 
+2026-09-05T17:22:57  [surrogate_prediction gen=73 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.337715, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1551.425243, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.454395, 'max': 2.40665}
+2026-09-05T17:22:57  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:57  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:57  [generation_stats gen=73 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.348553, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1597.585095, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.538076, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:57  [no_candidate gen=73 fe=32] 
+2026-09-05T17:22:59  [surrogate_prediction gen=74 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.334924, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1544.417397, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.464364, 'max': 2.320013}
+2026-09-05T17:22:59  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:22:59  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:22:59  [generation_stats gen=74 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356875, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1652.333296, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.554103, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:22:59  [no_candidate gen=74 fe=32] 
+2026-09-05T17:23:01  [surrogate_prediction gen=75 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.342277, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1598.519656, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.518824, 'max': 2.354241}
+2026-09-05T17:23:01  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:01  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:01  [generation_stats gen=75 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.34964, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1552.423895, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.443245, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:01  [no_candidate gen=75 fe=32] 
+2026-09-05T17:23:03  [surrogate_prediction gen=76 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.336211, 'max': 0.399995}  pred_run={'min': 832.96549, 'mean': 1471.321522, 'max': 2233.927639}  pred_cost={'min': 0.711392, 'mean': 1.385308, 'max': 2.320013}
+2026-09-05T17:23:03  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:03  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:03  [generation_stats gen=76 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.345174, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1545.772384, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.4391, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:03  [no_candidate gen=76 fe=32] 
+2026-09-05T17:23:05  [surrogate_prediction gen=77 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.340991, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1581.518717, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.494973, 'max': 2.397257}
+2026-09-05T17:23:05  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:05  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:05  [generation_stats gen=77 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.354931, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1617.094083, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.531841, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:05  [no_candidate gen=77 fe=32] 
+2026-09-05T17:23:06  [surrogate_prediction gen=78 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.337161, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1519.931853, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.438888, 'max': 2.372691}
+2026-09-05T17:23:07  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:07  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:07  [generation_stats gen=78 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.343845, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1534.41381, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.465982, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:07  [no_candidate gen=78 fe=32] 
+2026-09-05T17:23:08  [surrogate_prediction gen=79 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.319693, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1396.236498, 'max': 2376.649103}  pred_cost={'min': 0.711392, 'mean': 1.325167, 'max': 2.40665}
+2026-09-05T17:23:08  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:08  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:08  [generation_stats gen=79 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35772, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1683.356511, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.61259, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:08  [no_candidate gen=79 fe=32] 
+2026-09-05T17:23:10  [surrogate_prediction gen=80 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.344308, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1614.870191, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.529454, 'max': 2.397257}
+2026-09-05T17:23:10  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:10  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:10  [generation_stats gen=80 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353665, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1623.024034, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.534704, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:10  [no_candidate gen=80 fe=32] 
+2026-09-05T17:23:12  [surrogate_prediction gen=81 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.336523, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1580.284712, 'max': 2321.127593}  pred_cost={'min': 0.711392, 'mean': 1.501237, 'max': 2.375788}
+2026-09-05T17:23:12  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:12  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:12  [generation_stats gen=81 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35444, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1620.284451, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.518693, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:12  [no_candidate gen=81 fe=32] 
+2026-09-05T17:23:14  [surrogate_prediction gen=82 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.343438, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1579.045496, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.478548, 'max': 2.355439}
+2026-09-05T17:23:14  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:14  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:14  [generation_stats gen=82 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.350327, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1611.481317, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.534627, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:14  [no_candidate gen=82 fe=32] 
+2026-09-05T17:23:15  [surrogate_prediction gen=83 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329659, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1541.913556, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.44888, 'max': 2.397257}
+2026-09-05T17:23:16  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:16  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:16  [generation_stats gen=83 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356861, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1643.083755, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.537566, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:16  [no_candidate gen=83 fe=32] 
+2026-09-05T17:23:17  [surrogate_prediction gen=84 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.335778, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1552.664317, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.46407, 'max': 2.372691}
+2026-09-05T17:23:17  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:17  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:17  [generation_stats gen=84 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.346518, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1575.110064, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.482757, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:17  [no_candidate gen=84 fe=32] 
+2026-09-05T17:23:19  [surrogate_prediction gen=85 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.338362, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1561.988528, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.478626, 'max': 2.355439}
+2026-09-05T17:23:19  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:19  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:19  [generation_stats gen=85 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.342242, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1524.842779, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.417997, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:19  [no_candidate gen=85 fe=32] 
+2026-09-05T17:23:21  [surrogate_prediction gen=86 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.326405, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1469.254578, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.367269, 'max': 2.364032}
+2026-09-05T17:23:21  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:21  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:21  [generation_stats gen=86 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355684, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1637.748768, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.54635, 'max': 2.355439}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:21  [no_candidate gen=86 fe=32] 
+2026-09-05T17:23:23  [surrogate_prediction gen=87 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.348408, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1631.244416, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.546688, 'max': 2.364032}
+2026-09-05T17:23:23  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:23  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:23  [generation_stats gen=87 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.352971, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1641.055775, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.564891, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:23  [no_candidate gen=87 fe=32] 
+2026-09-05T17:23:28  [surrogate_prediction gen=88 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.327426, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1501.650104, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.414248, 'max': 2.397257}
+2026-09-05T17:23:29  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:29  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:29  [generation_stats gen=88 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356591, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1634.767803, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.522416, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:29  [no_candidate gen=88 fe=32] 
+2026-09-05T17:23:32  [surrogate_prediction gen=89 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.338276, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1581.754689, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.490331, 'max': 2.397257}
+2026-09-05T17:23:32  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:32  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:32  [generation_stats gen=89 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.346213, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1574.874313, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.485278, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:32  [no_candidate gen=89 fe=32] 
+2026-09-05T17:23:37  [surrogate_prediction gen=90 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.327628, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1507.578315, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.429893, 'max': 2.355439}
+2026-09-05T17:23:37  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:37  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:37  [generation_stats gen=90 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355836, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1632.496251, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.534529, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:37  [no_candidate gen=90 fe=32] 
+2026-09-05T17:23:44  [surrogate_prediction gen=91 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.329807, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1480.228634, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.379842, 'max': 2.320013}
+2026-09-05T17:23:44  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:44  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:44  [generation_stats gen=91 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.34825, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1586.237166, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.505184, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:44  [no_candidate gen=91 fe=32] 
+2026-09-05T17:23:47  [surrogate_prediction gen=92 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.340825, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1593.548276, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.512614, 'max': 2.375788}
+2026-09-05T17:23:48  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:48  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:48  [generation_stats gen=92 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.337004, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1496.313317, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.395035, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:48  [no_candidate gen=92 fe=32] 
+2026-09-05T17:23:49  [surrogate_prediction gen=93 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.315601, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1423.40731, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.334283, 'max': 2.40665}
+2026-09-05T17:23:51  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:51  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:51  [generation_stats gen=93 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356356, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1629.850659, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.517292, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:51  [no_candidate gen=93 fe=32] 
+2026-09-05T17:23:53  [surrogate_prediction gen=94 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.335841, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1539.239409, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.447878, 'max': 2.355439}
+2026-09-05T17:23:53  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:53  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:53  [generation_stats gen=94 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353263, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1614.061173, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.512001, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:53  [no_candidate gen=94 fe=32] 
+2026-09-05T17:23:55  [surrogate_prediction gen=95 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.326399, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1477.471483, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.381935, 'max': 2.397257}
+2026-09-05T17:23:55  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:55  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:55  [generation_stats gen=95 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.341382, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1536.114883, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.450004, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:55  [no_candidate gen=95 fe=32] 
+2026-09-05T17:23:56  [surrogate_prediction gen=96 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.323911, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1465.105277, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.383797, 'max': 2.354241}
+2026-09-05T17:23:57  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:57  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:57  [generation_stats gen=96 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.355671, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1628.437094, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.535638, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:57  [no_candidate gen=96 fe=32] 
+2026-09-05T17:23:58  [surrogate_prediction gen=97 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.33855, 'max': 0.41135}  pred_run={'min': 835.619125, 'mean': 1512.388043, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.4361, 'max': 2.375788}
+2026-09-05T17:23:58  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:23:58  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:23:58  [generation_stats gen=97 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.357804, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1674.039903, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.590345, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:23:58  [no_candidate gen=97 fe=32] 
+2026-09-05T17:24:00  [surrogate_prediction gen=98 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.336663, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1574.566525, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.500974, 'max': 2.397257}
+2026-09-05T17:24:00  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:00  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:00  [generation_stats gen=98 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.35625, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1638.578542, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.541152, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:00  [no_candidate gen=98 fe=32] 
+2026-09-05T17:24:04  [surrogate_prediction gen=99 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.350713, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1677.268332, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.586421, 'max': 2.40665}
+2026-09-05T17:24:04  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:04  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:04  [generation_stats gen=99 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.352698, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1612.279014, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.511383, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:04  [no_candidate gen=99 fe=32] 
+2026-09-05T17:24:06  [surrogate_prediction gen=100 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.334441, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1547.472327, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.460073, 'max': 2.397257}
+2026-09-05T17:24:06  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:06  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:06  [generation_stats gen=100 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.349857, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1580.853579, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.490431, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:06  [no_candidate gen=100 fe=32] 
+2026-09-05T17:24:08  [surrogate_prediction gen=101 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.323085, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1388.362015, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.308473, 'max': 2.320013}
+2026-09-05T17:24:08  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:08  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:08  [generation_stats gen=101 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.357971, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1673.285132, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.586042, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:08  [no_candidate gen=101 fe=32] 
+2026-09-05T17:24:10  [surrogate_prediction gen=102 fe=32] batch=100  pred_acc={'min': 0.243924, 'mean': 0.332303, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1526.91108, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.441183, 'max': 2.397257}
+2026-09-05T17:24:10  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:10  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:10  [generation_stats gen=102 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.354582, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1619.310447, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.514404, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:10  [no_candidate gen=102 fe=32] 
+2026-09-05T17:24:11  [surrogate_prediction gen=103 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330406, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1493.821324, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.40673, 'max': 2.397257}
+2026-09-05T17:24:11  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:11  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:11  [generation_stats gen=103 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.348396, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1578.72573, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.482809, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:11  [no_candidate gen=103 fe=32] 
+2026-09-05T17:24:13  [surrogate_prediction gen=104 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330614, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1500.225774, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.409346, 'max': 2.355439}
+2026-09-05T17:24:13  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:13  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:13  [generation_stats gen=104 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356642, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1650.90375, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.561716, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:13  [no_candidate gen=104 fe=32] 
+2026-09-05T17:24:15  [surrogate_prediction gen=105 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.331549, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1502.222601, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.410568, 'max': 2.397257}
+2026-09-05T17:24:15  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:15  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:15  [generation_stats gen=105 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356234, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1621.794426, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.508792, 'max': 2.314}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:15  [no_candidate gen=105 fe=32] 
+2026-09-05T17:24:17  [surrogate_prediction gen=106 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.336711, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1546.652508, 'max': 2323.754103}  pred_cost={'min': 0.711392, 'mean': 1.450216, 'max': 2.320013}
+2026-09-05T17:24:17  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:17  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:17  [generation_stats gen=106 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353298, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1606.678072, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.510971, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:17  [no_candidate gen=106 fe=32] 
+2026-09-05T17:24:18  [surrogate_prediction gen=107 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.330458, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1495.07075, 'max': 2381.932528}  pred_cost={'min': 0.711392, 'mean': 1.417069, 'max': 2.40665}
+2026-09-05T17:24:18  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:18  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:18  [generation_stats gen=107 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.356767, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1677.107978, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.601659, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:18  [no_candidate gen=107 fe=32] 
+2026-09-05T17:24:20  [surrogate_prediction gen=108 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.342892, 'max': 0.41135}  pred_run={'min': 835.619125, 'mean': 1608.768016, 'max': 2418.414217}  pred_cost={'min': 0.711392, 'mean': 1.525551, 'max': 2.397257}
+2026-09-05T17:24:20  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:20  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:20  [generation_stats gen=108 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.353723, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1606.789181, 'max': 2431.46}  pop_cost={'min': 0.709795, 'mean': 1.510631, 'max': 2.320013}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:20  [no_candidate gen=108 fe=32] 
+2026-09-05T17:24:22  [surrogate_prediction gen=109 fe=32] batch=100  pred_acc={'min': 0.24298, 'mean': 0.327373, 'max': 0.41135}  pred_run={'min': 832.96549, 'mean': 1434.129642, 'max': 2442.979806}  pred_cost={'min': 0.711392, 'mean': 1.338116, 'max': 2.375788}
+2026-09-05T17:24:22  Surrogate RMSE (log1p space) - Accuracy: 0.0111, Runtime: 0.0571, Cost: 0.0276
+2026-09-05T17:24:22  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
+2026-09-05T17:24:22  [generation_stats gen=109 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.343032, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1551.370851, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.461759, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
+2026-09-05T17:24:22  [no_candidate gen=109 fe=32] 
+2026-09-05T17:24:24  [space_coverage fe=32] total_space=1  surrogate_evals=10,740 (1074000.0000%)  real_evals=32 (3200.000000%)
+2026-09-05T17:24:24  [top_individuals #01] ACC=0.3730  RUN=866.24s  COST=$0.7520
+2026-09-05T17:24:24  [top_individuals #02] ACC=0.2650  RUN=863.10s  COST=$0.7500
+2026-09-05T17:24:24  [top_individuals #03] ACC=0.3400  RUN=816.81s  COST=$1.0960
+2026-09-05T17:24:24  [top_individuals #04] ACC=0.2290  RUN=778.17s  COST=$0.7430
+2026-09-05T17:24:24  [top_individuals #05] ACC=0.4220  RUN=2431.46s  COST=$2.3140
+2026-09-05T17:24:24  [top_individuals #06] ACC=0.2650  RUN=863.10s  COST=$0.7500
+2026-09-05T17:24:24  [top_individuals #07] ACC=0.2610  RUN=835.66s  COST=$0.6770
+2026-09-05T17:24:24  [top_individuals #08] ACC=0.3850  RUN=1889.41s  COST=$1.7130
+2026-09-05T17:24:24  [top_individuals #09] ACC=0.4020  RUN=1928.03s  COST=$1.7900
+2026-09-05T17:24:24  [top_individuals #10] ACC=0.4020  RUN=1960.96s  COST=$1.7650
+2026-09-05T17:24:24  Worst accuracy 0.2290, worst runtime 2576.68s, worst cost $2.6210
+2026-09-05T17:24:24  Ideal accuracy 0.4220, ideal runtime 778.17s, ideal cost $0.7098
+2026-09-05T17:24:24  [run_complete] fe=32  gens=109  archive=12  best_acc=0.4020  best_run=835.66s  best_cost=$0.6770
+2026-09-05T17:24:24  Logger closed.
