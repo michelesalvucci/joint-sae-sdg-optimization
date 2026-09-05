@@ -323,7 +323,7 @@ def config_to_teardown_function(resources: dict, config: AwsSdgConfigurationSet,
     return resources
 
 
-def config_to_storage_orchestrator_function(resources: dict, config: AwsSdgConfigurationSet, storage_type: str) -> dict:
+def config_to_storage_orchestrator_function(resources: dict, config: AwsSdgConfigurationSet, storage_type: str, classes: list[str]) -> dict:
     
     storage_orchestrator_code = (_LAMBDA_SRC_DIR / "storage_orchestrator_handler.py").read_text()
     storage_orchestrator_policy_statements: list[dict[str, Any]] = []
@@ -455,6 +455,7 @@ def config_to_storage_orchestrator_function(resources: dict, config: AwsSdgConfi
                     "DATA_DEVICE_NAME": "/dev/xvdf",
                     "DATA_MOUNT_PATH": "/mnt/data",
                     "MERGE_MOUNT_PATH": "/mnt/merge-src",
+                    "CATEGORIES": ",".join(classes),
                     **({"DATA_BUCKET_NAME": {"Ref": "DataBucket"}} if storage_type == "S3" else {})
                 },
             },

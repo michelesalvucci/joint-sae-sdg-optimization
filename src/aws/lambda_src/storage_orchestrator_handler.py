@@ -5,7 +5,7 @@ import time
 import boto3
 
 
-CATEGORIES = ["airplane", "bus", "elephant"]
+DEFAULT_CATEGORIES = ["airplane", "elephant", "bus"]
 
 ec2 = boto3.client("ec2")
 ssm = boto3.client("ssm")
@@ -213,20 +213,22 @@ def _ensure_volume_attached_to_instance(
 
 def handler(event, context):
     action = event.get("action")
+    categories = os.environ.get("CATEGORIES", "").split(",") if os.environ.get("CATEGORIES") else DEFAULT_CATEGORIES
+
     if action == "measure_s3_dataset":
         bucket_name = event.get("bucket_name") or os.environ.get("DATA_BUCKET_NAME", "")
         if not bucket_name:
             raise RuntimeError("DATA_BUCKET_NAME is required for measure_s3_dataset action")
 
         per_category: dict[str, int] = {}
-        for category in CATEGORIES:
+        for category in categories:
             per_category[category] = _measure_s3_dataset_size_bytes(bucket_name, prefix=f"{category}/")
 
         result = {
             "status": "measured",
             "storage_type": "S3",
             "bucket": bucket_name,
-            "categories": CATEGORIES,
+            "categories": categories,
             "dataset_size_bytes_per_category": per_category,
             "dataset_size_bytes": sum(per_category.values()),
         }
@@ -247,7 +249,7 @@ def handler(event, context):
 
         per_category: dict[str, dict] = {}
         totals = {"dataset_size_bytes": 0, "efs_write_bytes": 0, "efs_read_bytes": 0}
-        for category in CATEGORIES:
+        for category in categories:
             measured = _measure_filesystem_dataset_bytes(
                 instance_id=evaluator_instance_id,
                 category=category,
@@ -260,7 +262,7 @@ def handler(event, context):
         result = {
             "status": "measured",
             "storage_type": "EFS",
-            "categories": CATEGORIES,
+            "categories": categories,
             "instance_id": evaluator_instance_id,
             "per_category": per_category,
             **totals,
@@ -271,7 +273,7 @@ def handler(event, context):
     if action != "merge_ebs_volumes":
         raise ValueError(f"Unsupported action: {action}")
 
-    tag_key = os.environ.get("TAG_KEY", "102307084sConfigEncoded")
+    tag_key = os.environ.get("TAG_KEY", "102307084ConfigEncoded")
     tag_value = os.environ["TAG_VALUE"]
     generator_node_role = os.environ.get("GENERATOR_NODE_ROLE", "generator")
     evaluator_node_role = os.environ.get("EVALUATOR_NODE_ROLE", "evaluator")
@@ -317,7 +319,7 @@ def handler(event, context):
 
     result = {
         "status": "handed_off",
-        "categories": CATEGORIES,
+        "categories": categories,
         "generator_instances": [generator_instance_id],
         "evaluator_instance": evaluator_instance_id,
         "handoff_volume_id": volume_id,

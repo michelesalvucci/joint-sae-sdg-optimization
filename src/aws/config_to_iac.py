@@ -22,9 +22,9 @@ def _ecr_repo_arn(repo_name: str) -> dict:
     return {"Fn::Sub": f"arn:aws:ecr:${{AWS::Region}}:${{AWS::AccountId}}:repository/{repo_name}"}
 
 
-def config_to_cloudformation(config: AwsSdgConfigurationSet, generator_seed: int = 157, evaluator_seed: int = 42, classes: list[str] = ["airplane", "bus", "elephant"]) -> dict[str, Any]:
+def config_to_cloudformation(config: AwsSdgConfigurationSet, generator_seed: int = 157, evaluator_seed: int = 42, classes: list[str] = ["airplane", "elephant", "bus"]) -> dict[str, Any]:
     """
-        classes: ["airplane", "bus", "elephant"] are the default classes used in the optimization process (run 1)
+        classes: ["airplane", "elephant", "bus"] are the default classes used in the optimization process (run 1)
     """
 
     storage_tier     = config.get_storage_type()
@@ -128,7 +128,7 @@ def config_to_cloudformation(config: AwsSdgConfigurationSet, generator_seed: int
 
     resources = config_to_teardown_function(resources, config, storage_type)
 
-    resources = config_to_storage_orchestrator_function(resources, config, storage_type)
+    resources = config_to_storage_orchestrator_function(resources, config, storage_type, classes)
 
     # ================================================================ #
     #  Step Functions
@@ -171,19 +171,19 @@ def config_to_cloudformation(config: AwsSdgConfigurationSet, generator_seed: int
 if __name__ == "__main__":
     # Example: generate template for a sample configuration
     sample = AwsSdgConfigurationSet(
-        num_inference_steps=10,
-        resolution=512,
-        scheduler=3,
+        num_inference_steps=25,
+        resolution=640,
+        scheduler=0,
         num_generated_images=100,
-        generator_vcpus=8,
-        generator_gpu_type=0,
-        evaluator_vcpus=8,
+        generator_vcpus=16,
+        generator_gpu_type=1,
+        evaluator_vcpus=32,
         evaluator_gpu_type=0,
-        compute_units=1,
-        storage_type=1
+        compute_units=2,
+        storage_type=3
     )
 
-    template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42, classes=["airplane", "bus", "elephant"])
+    template = config_to_cloudformation(sample, generator_seed=157, evaluator_seed=42, classes=["airplane", "elephant", "bus"])
     config_encoded = sample.encode()
     output_dir = Path(__file__).parent.parent.parent / "configurations" / "aws"
     output_dir.mkdir(parents=True, exist_ok=True)
