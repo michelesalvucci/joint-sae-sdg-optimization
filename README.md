@@ -123,3 +123,31 @@ For a standard local setup, follow the steps described in the docs:
 4. Start the optimization with the chosen `main`, `model-only`, or `cloud-only` workflow
 5. Evaluate the generated candidates on the real cloud infrastructure
 6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
+
+## References
+COCO (n.d.). Terms of Use. https://cocodataset.org/#termsofuse
+
+Hugging Face - EulerDiscreteScheduler (30.05.2026). https://huggingface.co/docs/diffusers/api/schedulers/euler
+
+Hugging Face - stable-diffusion-v1-5 (20.04.2026). https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5
+
+Ultralytics Documentation (11.04.2026). https://docs.ultralytics.com/models/yolov8/#performance-metrics
+
+Gu, Q., Wang, Q., Xiong, N. N., Jiang, S., & Chen, L. (2022). Surrogate-assisted evolutionary algorithm for expensive constrained multi-objective discrete optimization problems. _Complex & In-telligent Systems, 8_(4), 2699–2718. https://doi.org/10.1007/s40747-020-00249-x
+
+Hanawa, Y., Harada, T., & Miura, Y. (2025). Impact of surrogate model accuracy on performance and model management strategy in surrogate-assisted evolutionary algorithms. _Array, 27_, 100461. https://doi.org/10.1016/j.array.2025.100461
+
+Liu, L., Ouyang, W., Wang, X., Fieguth, P., Chen, J., Liu, X., & Pietikäinen, M. (2019). Deep Learning for Generic Object Detection: A Survey. _Int J Comput Vis 128_, 261–318. https://doi.org/10.1007/s11263-019-01247-4
+
+Lu, C., Zhou, Y., Bao, F., Chen, J., Li, C., & Zhu, J. (2022). DPM-solver: a fast ODE solver for diffusion probabilistic model sampling in around 10 steps. In _Proceedings of the 36th International Conference on Neural Information Processing Systems (NIPS '22)_. Curran Associates Inc., Red Hook, NY, USA, Article 418, 5775–5787. https://dl.acm.org/doi/10.5555/3600270.3600688. [Online]. Available: arXiv:2206.00927.
+
+MLCommons (2024, August 28). SDXL: An MLPerf Inference benchmark for text-to-image generation. https://mlcommons.org/2024/08/sdxl-mlperf-text-to-image-generation-benchmark/
+
+Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). You Only Look Once: Unified, Real-Time Object Detection. _2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)_, Las Vegas, NV, USA, 2016, pp. 779-788. https://doi.org/10.1109/CVPR.2016.91
+
+Rombach, R., Blattmann, A., Lorenz, D., Esser, P., & Ommer, B. (2022). High-Resolution Image Synthesis with Latent Diffusion Models. _2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)_, 10674–10685. https://doi.org/10.1109/CVPR52688.2022.01042
+
+Zhao, W., Bai, L., Rao, Y., Zhou, J., & Lu, J. (2023). UniPC: A Unified Predictor-Corrector Framework for Fast Sampling of Diffusion Models. In _Proceedings of the 37th International Conference on Neural Information Processing Systems (NIPS '23)_. Curran Associates Inc., Red Hook, NY, USA, Article 2170, 49842–49869. https://dl.acm.org/doi/10.5555/3666122.3668292. [Online]. Available: arXiv: 2302.04867.
+
+Zitzler, E., Thiele, L., Laumanns, M., Fonseca, C. M., & Da Fonseca, V. G. (2003). Performance assessment of multiobjective optimizers: An analysis and review. _IEEE Transactions on Evolutionary Computation, 7_(2), 117–132. https://doi.org/10.1109/TEVC.2003.810758
+

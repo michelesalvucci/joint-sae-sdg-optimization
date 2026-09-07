@@ -13,6 +13,11 @@ Both tasks are **stateless** and read all configuration from environment variabl
 injected by the ECS task definition / Step Functions container override. The generator
 supports sharding across multiple parallel task replicas.
 
+The module is extensible with respect to image classes:
+new classes can be added to the supported-class mappings and selected through
+`CLASSES`, provided that the corresponding annotated inputs are available for both
+the generator and the evaluator.
+
 ## Generator (`generator/`)
 
 For every requested class, loads real images, extracts Canny edges as
