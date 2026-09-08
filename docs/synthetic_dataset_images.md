@@ -13,6 +13,41 @@ Both tasks are **stateless** and read all configuration from environment variabl
 injected by the ECS task definition / Step Functions container override. The generator
 supports sharding across multiple parallel task replicas.
 
+## Dataset images and Docker images
+
+The source and test images are copied into the generator and evaluator Docker images
+at build time. Keeping them in the images avoids downloading the datasets when an ECS
+task starts, which removes download latency from the pipeline and keeps each task
+self-contained at runtime.
+
+The image files are intentionally not committed to this repository. Including third-party dataset images in the repository would increase its size and may violate their distribution terms. Only the download and annotation scripts are versioned; the generated image and label files must be downloaded locally before building the Docker images.
+
+Use [`data/coco_downloader.py`](../data/coco_downloader.py) to prepare the required
+COCO inputs, for **reproducibility**. First, download the `instances_train2017.json`
+annotation file from the [COCO dataset downloads page](https://cocodataset.org/#download)
+and place it under `data/annotations/`. Then set the script's configuration
+constants and run it twice (generator images and evaluator images) for each class needed:
+
+- `CLASS_NAME` — the COCO class to download (e.g. `CLASS_NAME = 'stop sign'`).
+- **Generator images** (used as ControlNet/Canny-edge input): `START_INDEX = 0`,
+  `NUM_IMAGES = 100`.
+- **Evaluator test images** (held-out real images for `test()`/FID): `START_INDEX = 100`,
+  `NUM_IMAGES = 50`.
+
+The script downloads images plus YOLO-format labels into `data/<class>/images`
+and `data/<class>/labels`. Move (or re-run with adjusted output paths) these
+files into the layout expected by each Docker build:
+
+- Generator inputs under `src/synthetic_dataset/generator/input/<class>/images`
+  and `src/synthetic_dataset/generator/input/<class>/labels`.
+- Evaluator test inputs under `src/synthetic_dataset/evaluator/input/<class>/test_images`
+  and `src/synthetic_dataset/evaluator/input/<class>/test_labels`.
+
+Additional download scripts can be added to support other datasets in the future.
+Then build the images as described below.
+
+The downloaded datasets are under Git ignore and are build-time assets only.
+
 The module is extensible with respect to image classes:
 new classes can be added to the supported-class mappings and selected through
 `CLASSES`, provided that the corresponding annotated inputs are available for both
@@ -52,7 +87,7 @@ seed `BASE_SEED + global_idx`.
 | `STORAGE_TYPE` | `S3` \| `EBS` \| `EFS` (default `EBS`) |
 | `DATA_BUCKET_NAME` | S3 bucket name (required when `STORAGE_TYPE=S3`) |
 | `CONFIG_ENCODED` | Encoded config string used for output/result paths |
-| `CLASSES` | Comma-separated COCO classes to generate; each must be supported by [`src/synthetic_dataset/generator/constants.py`](../src/synthetic_dataset/evaluator/constants.py) |
+| `CLASSES` | Comma-separated COCO classes to generate; each must be supported by [`src/synthetic_dataset/generator/constants.py`](../src/synthetic_dataset/generator/constants.py) |
 
 Sharding: each replica generates `⌊TOTAL_IMAGES/TOTAL_TASKS⌋` images (the
 first *remainder* replicas take one extra image) and writes them at a global
@@ -148,3 +183,18 @@ sudo docker tag "$(sudo docker images -q synthetic-dataset-evaluator:<version>)"
 
 sudo docker push <account>.dkr.ecr.<region>.amazonaws.com/synthetic-dataset-evaluator:<version>
 ```
+
+### Register the published image versions
+
+After both images have been pushed, update
+[`src/aws/constants.py`](../src/aws/constants.py) with the exact ECR repository
+names and tags that were published:
+
+```python
+GENERATOR_IMAGE_REPO: str = "<generator-repository-name>"
+GENERATOR_IMAGE_VERSION: str = "<generator-image-tag>"
+EVALUATOR_IMAGE_REPO: str = "<evaluator-repository-name>"
+EVALUATOR_IMAGE_VERSION: str = "<evaluator-image-tag>"
+```
+
+The repository values must contain only the ECR repository name, without the AWS account, region, registry hostname, or image tag. The version values must match the image tags exactly. `src/aws/config_to_iac.py` imports these constants when it generates the CloudFormation template, so keeping them in sync with the pushed images is required for automatically generated stacks to start the intended containers.

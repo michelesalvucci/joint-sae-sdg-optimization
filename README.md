@@ -89,9 +89,9 @@ The documentation set in `docs/` provides the project context, operational guida
 ### Core project documentation
 
 - `docs/architecture_overview.md` — high-level description of the SAEA architecture, module responsibilities, optimization cycle, provider abstraction, extendability, and testing strategy
-- `docs/development_environment_setup.md` — Python 3.12 setup, virtual environment creation, dependency installation, and verification steps
+- `docs/development_environment_setup.md` — Python 3.12 setup, virtual environment creation, dependency installation, and verification steps; also covers the AWS deployment prerequisites (creating the out-of-band S3 results bucket with a globally unique name, and configuring `src/aws/constants.py` with the bucket/stack names, Docker image constants, and the `AZ_SUBNETS`/pricing constants needed when deploying to a region other than `eu-central-1`)
 - `docs/running_optimization_processes.md` — how to generate LHS samples, launch new optimization runs, and resume interrupted runs for the joint and baseline algorithms
-- `docs/synthetic_dataset_images.md` — explanation of the synthetic dataset pipeline, generated image artifacts, and their role in the optimization loop
+- `docs/synthetic_dataset_images.md` — explanation of the synthetic dataset pipeline, generated image artifacts, and their role in the optimization loop; also documents how to reproduce the thesis experiment images and how to register the published generator/evaluator image versions in `src/aws/constants.py` for automatic CloudFormation stack generation
 - `docs/aws_sdg_outputs.md` — AWS-specific outputs, generated artifacts, and deployment-oriented results produced during SDG optimization
 
 ### Architecture and design diagrams
@@ -123,6 +123,18 @@ For a standard local setup, follow the steps described in the docs:
 4. Start the optimization with the chosen `main`, `model-only`, or `cloud-only` workflow
 5. Evaluate the generated candidates on the real cloud infrastructure
 6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
+
+## Third-party data
+Third-party datasets are not distributed with this repository or through a public container registry. The repository provides scripts that allow users to download the required data from their original sources and prepare them locally for inclusion in the experimental Docker images.
+
+### COCO
+The experiments use selected images and annotations from the COCO 2017 dataset. These data are downloaded from the official source through `data/COCO_downloader.py` and are not committed to the repository.
+
+See the [synthetic dataset documentation](/docs/synthetic_dataset_images.md) for reproducibility details on downloading the images used in the thesis experiments.
+
+COCO annotations are licensed under Creative Commons Attribution 4.0. Copyright in the original images remains with the respective Flickr contributors. Users downloading and using the dataset are responsible for complying with the applicable COCO Terms of Use and image licences.
+
+The repository's MIT License does not apply to the downloaded COCO images or annotations.
 
 ## References
 COCO (n.d.). Terms of Use. https://cocodataset.org/#termsofuse
