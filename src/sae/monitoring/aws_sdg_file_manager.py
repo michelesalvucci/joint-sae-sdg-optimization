@@ -9,7 +9,7 @@ from sae.generation_manager.generation_manager import Individual
 from parameters import CANDIDATES_DATA_DIR, PARETO_FRONT_DIR
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.config_to_iac import config_to_cloudformation
-from sae.parameters import CLOUD_PROVIDER_OUTPUT_ABSOLUTE_DIR
+from sae.parameters import CLOUD_PROVIDER_OUTPUT_ABSOLUTE_DIR, CLASSES
 
 
 def write_candidates_to_csv(candidates: list[Individual], generation: int) -> Path:
@@ -87,7 +87,7 @@ def generate_templates(measurable_candidates: list[Individual], generator_seed: 
             storage_type=candidate.config._storage_type
         )
 
-        template = config_to_cloudformation(sample, generator_seed=generator_seed, evaluator_seed=evaluator_seed)
+        template = config_to_cloudformation(sample, generator_seed=generator_seed, evaluator_seed=evaluator_seed, classes=CLASSES)
         config_encoded = sample.encode()
         output_dir = CLOUD_PROVIDER_OUTPUT_ABSOLUTE_DIR / "aws" / f"pipeline_template_{config_encoded}"
         output_dir.mkdir(parents=True, exist_ok=True)

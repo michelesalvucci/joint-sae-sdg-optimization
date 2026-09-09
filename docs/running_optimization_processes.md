@@ -144,8 +144,8 @@ python3 src/sae/main.py main resume --provider AWS \
 
 ```bash
 python3 src/sae/main.py model-only resume --provider AWS \
-    --checkpoint results/B1/checkpoints/checkpoint_fe29_gen25.pkl \
-    --candidates results/B1/candidates/candidates_evaluated_25.csv
+    --checkpoint results/B1/checkpoints/checkpoint_fe22_gen2.pkl \
+    --candidates results/B1/candidates/candidates_evaluated_2.csv
 ```
 
 ### Cloud-only baseline
@@ -158,7 +158,21 @@ python3 src/sae/main.py cloud-only resume --provider AWS \
 
 Resume/measure cycles are repeated (updating `--checkpoint` and `--candidates` to the latest generation files) until the function evaluation budget (`--fe`) set at `start` time is reached.
 
-## 5. Typical end-to-end workflow
+## 5. Repeated validations on the final Pareto set
+
+Once a final Pareto front has been collected, its configurations can be re-validated multiple times to check the stability of the results, independently of the SAE optimization loop. This is done by regenerating the IaC templates directly via [src/aws/config_to_iac.py](../src/aws/config_to_iac.py).
+
+The `__main__` block of `config_to_iac.py` builds a single sample `AwsSdgConfigurationSet` and calls `config_to_cloudformation(config, generator_seed, evaluator_seed, classes)` on it. To replicate a validation experiment for a given Pareto-front candidate:
+
+1. Replace the hardcoded `sample = AwsSdgConfigurationSet(...)` in the `__main__` block of `config_to_iac.py` using the configuration values.
+2. Vary the `generator_seed` argument passed to `config_to_cloudformation(...)` between repetitions, so each validation run generates a synthetic dataset with a different random seed while keeping the rest of the configuration fixed.
+3. Vary the `classes` argument (e.g. alternating between subsets of `["airplane", "elephant", "bus", "horse", "stop_sign"]`), rather than overfitting to the classes used during optimization (`CLASSES` in [src/sae/parameters.py](../src/sae/parameters.py)).
+4. Re-run `python3 src/aws/config_to_iac.py` for each `(generator_seed, classes)` combination; every invocation writes a new `pipeline_template_<config_encoded>.json` file under `configurations/aws/`.
+5. Deploy/run each generated template on the cloud provider as usual and collect its evaluation metrics for comparison against the original optimization result.
+
+> **Note:** `evaluator_seed` can be varied the same way if the validation in the evaluation stage also needs to be re-randomized between repetitions.
+
+## 6. Typical end-to-end workflow
 
 ```mermaid
 flowchart TD
@@ -167,7 +181,9 @@ flowchart TD
     C --> D["main / model-only / cloud-only resume"]
     D --> E{"FE budget reached?"}
     E -- No --> C
-    E -- Yes --> F["Final Pareto front (pareto_front.csv, per PARETO_FRONT_DIR)"]
+    E -- Yes --> F["Final Pareto front CSV"]
+    F --> G["Repeated validations: config_to_iac.py with varied generator_seed / classes"]
+    G --> H["Compare validation metrics against optimization result"]
 ```
 
 1. Run the appropriate `*-lhs-sampler` command to produce the initial population CSV.
@@ -175,3 +191,6 @@ flowchart TD
 3. Evaluate the candidates (e.g. run the generated Infrastructure as a Code file(s) on the cloud provider).
 4. Run `resume` pointing to the latest checkpoint and evaluated-candidates CSV.
 5. Repeat steps 3–4 until the `--fe` budget is exhausted, then collect the final Pareto front.
+6. Re-validate selected Pareto-front configurations by regenerating their templates with `config_to_iac.py`, varying `generator_seed` and `classes` across repetitions, and comparing the resulting metrics against the original optimization run.
+
+Alternatively, to perform a full repeated run rather than validating only the final Pareto set, repeat the complete workflow in Sections 1–4. Use different seed values and a different classes selection (`CLASSES` constant in [src/sae/parameters.py](../src/sae/parameters.py)) for each repetition, then compare the resulting Pareto fronts and evaluation metrics across runs.

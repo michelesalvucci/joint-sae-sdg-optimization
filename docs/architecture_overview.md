@@ -24,7 +24,7 @@ problem-agnostic.
 | [generation_manager/generation_manager.py](../src/sae/generation_manager/generation_manager.py) | `GenerationManager[T]` and `Individual`: offspring generation (crossover/mutation over the encoded chromosome), SPEA2-based fitness computation (`calculate_fitness_objectives`), constraint-violation scoring (`calculate_fitness_constraints`), the improved stochastic ranking (`ranking`) and Pareto dominance checks (`assess_pareto_dominance`). |
 | [surrogate_models/surrogate_models.py](../src/sae/surrogate_models/surrogate_models.py) | `SurrogateModel[T]`: three Random Forest regressors (accuracy, runtime, cost) used to cheaply estimate the objectives of a configuration, plus `get_rmse` for error estimation used by model management. [aws_joint_sdg_linear_surrogate_model.py](../src/sae/surrogate_models/aws_joint_sdg_linear_surrogate_model.py) swaps in `LinearRegression` estimators, illustrating that the ML model class behind each objective is itself a pluggable detail. |
 | [lhs/lhs.py](../src/sae/lhs/lhs.py) | `Lhs[T]`: Latin Hypercube Sampling of the initial training set used to bootstrap the surrogate models before the evolutionary loop starts. |
-| [parameters.py](../src/sae/parameters.py) | Algorithm constants (checkpoint/log paths, `RMSE_REDUCTION`, `MAX_CONSECUTIVE_NO_CANDIDATES`) and the practitioner-baseline defaults used for comparison runs. |
+| [parameters.py](../src/sae/parameters.py) | Algorithm constants (checkpoint/log paths, `RMSE_REDUCTION`, `MAX_CONSECUTIVE_NO_CANDIDATES`), benchmark parameters (`GENERATOR_SEED`, `CLASSES`) and the practitioner-baseline defaults used for comparison runs. |
 | [monitoring/](../src/sae/monitoring) | `RunLogger`, `ChartTracker` and CSV writers used to persist run logs, plots, candidates and the Pareto front. |
 | [main.py](../src/sae/main.py) | CLI entry point (`start`/`resume` subcommands) used to drive the algorithm across the offline expensive-evaluation cycle. |
 | [entity/configuration_set.py](../src/entity/configuration_set.py), [entity/sdg_configuration_set.py](../src/entity/sdg_configuration_set.py), [entity/aws_sdg_configuration_set.py](../src/entity/aws_sdg_configuration_set.py) | `ConfigurationSet` (generic optimization-problem base, feasibility/constraint-violation contract), `SdgConfigurationSet` (adds the SDG model/pipeline dimensions) and `AwsSdgConfigurationSet` (adds the AWS cloud dimensions). See [Extendability](#extendability). |
@@ -61,6 +61,28 @@ Future work could automate this stage by directly executing the required cloud r
 
 # Synthetic Data (AWS)
 See [synthetic_datset_images.md](synthetic_dataset_images.md)
+
+# Analysis
+[src/analysis](../src/analysis) hosts the evaluation scripts used to compare optimization strategies
+and to validate the surrogate models and cost model, independently of the SAEA main loop. It is
+organized into four logical areas:
+
+- **Set-level metrics evaluation on final Pareto sets of the compared strategies**
+  ([analysis/set-level-metrics](../src/analysis/set-level-metrics)): hypervolume, epsilon indicator and
+  inverted generational distance computations (`hypervolume.py`, `epsilon_indicator.py`,
+  `inverted_generational_distance.py`) over the normalized objective space, sharing common front-loading
+  and normalization utilities in `common.py`.
+- **Pareto dominance criterion on final Pareto sets of the compared strategies**
+  ([dominance_criterion.py](../src/analysis/dominance_criterion.py)): checks, for pairs of strategies,
+  whether every individual in one strategy's Pareto set is dominated by at least one individual of the
+  other, reusing `GenerationManager.assess_pareto_dominance`.
+- **Ablation on the surrogate model** ([analysis/surrogate_model](../src/analysis/surrogate_model)):
+  compares the default Random Forest surrogate against the linear-regression variant
+  (`evaluate_random_forest_surrogate.py`, `evaluate_linear_model_surrogate.py`) by measuring rank
+  correlation between surrogate and real evaluations on held-out data (`_surrogate_evaluation.py`).
+- **Sensitivity analysis on cost** ([analysis/cost_sensitivity_analysis](../src/analysis/cost_sensitivity_analysis)):
+  validates the cost estimator against ground-truth cloud costs (`cost_estimate.csv`) using MAPE and
+  rank-correlation metrics (Spearman, Kendall) in `cost_sensitivity_analysis.py`.
 
 # AWS
 [aws/config_to_iac.py](../src/aws/config_to_iac.py) converts an `AwsSdgConfigurationSet` (an
@@ -140,8 +162,6 @@ Run the test suite from the project root with the project environment activated:
 source .venv/bin/activate
 python -m pytest
 ```
-
----
 
 Automated tests live under [test/](../test) and are run with `pytest` (see [pytest.ini](../pytest.ini),
 `testpaths = test`). The suite is organized around two main areas: end-to-end SAEA regression tests
