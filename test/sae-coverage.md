@@ -1,0 +1,22 @@
+| Name                                                                |    Stmts |     Miss |   Cover |
+|-------------------------------------------------------------------- | -------: | -------: | ------: |
+| src/sae/\_\_init\_\_.py                                             |        0 |        0 |    100% |
+| src/sae/aws\_co\_sdg\_sae\_algorithm.py                             |       36 |        4 |     89% |
+| src/sae/aws\_joint\_sdg\_sae\_algorithm.py                          |       35 |        1 |     97% |
+| src/sae/aws\_mo\_sdg\_sae\_algorithm.py                             |       36 |        4 |     89% |
+| src/sae/generation\_manager/aws\_co\_sdg\_generation\_manager.py    |       20 |        0 |    100% |
+| src/sae/generation\_manager/aws\_joint\_sdg\_generation\_manager.py |       25 |        1 |     96% |
+| src/sae/generation\_manager/aws\_mo\_sdg\_generation\_manager.py    |       27 |        1 |     96% |
+| src/sae/generation\_manager/generation\_manager.py                  |      169 |       20 |     88% |
+| src/sae/main.py                                                     |       70 |       70 |      0% |
+| src/sae/monitoring/aws\_sdg\_file\_manager.py                       |       37 |       16 |     57% |
+| src/sae/monitoring/chart\_tracker.py                                |       59 |       46 |     22% |
+| src/sae/monitoring/plot\_results.py                                 |      214 |      194 |      9% |
+| src/sae/monitoring/run\_logger.py                                   |      101 |       73 |     28% |
+| src/sae/parameters.py                                               |       18 |        0 |    100% |
+| src/sae/sae\_algorithm.py                                           |      255 |       18 |     93% |
+| src/sae/surrogate\_models/aws\_co\_sdg\_surrogate\_models.py        |       20 |       11 |     45% |
+| src/sae/surrogate\_models/aws\_joint\_sdg\_surrogate\_models.py     |       25 |       16 |     36% |
+| src/sae/surrogate\_models/aws\_mo\_sdg\_surrogate\_models.py        |       16 |        7 |     56% |
+| src/sae/surrogate\_models/surrogate\_models.py                      |      133 |      106 |     20% |
+| **TOTAL**                                                           | **1296** |  **588** | **55%** |

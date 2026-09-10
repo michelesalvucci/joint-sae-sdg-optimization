@@ -41,3 +41,4 @@ results/R2OFF1/**
 results/R2_95/**
 docs/**.bkp
 docs/**.dtmp
+.coverage
