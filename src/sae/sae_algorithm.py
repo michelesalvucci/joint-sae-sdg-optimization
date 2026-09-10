@@ -453,16 +453,18 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         if self.state.get("best_cost") is None or best_cost < self.state["best_cost"]:
             self.state["best_cost"] = best_cost
 
+    @abstractmethod
     def surrogate_model(self, random_state: int) -> U:
-        return U(random_state=random_state)
-    
+        raise NotImplementedError("Subclasses must implement surrogate_model()")
+
+    @abstractmethod
     def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
                    parent_sampler_seed: int) -> T:
-        return T(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
-                                 parent_sampler_seed=parent_sampler_seed)
+        raise NotImplementedError("Subclasses must implement generation_manager()")
 
+    @abstractmethod
     def configuration_set_cls(self) -> type[D]:
-        return D
+        raise NotImplementedError("Subclasses must implement configuration_set_cls()")
 
     def __duplicates_reproducibility(self, generation: int, duplicates_reproducibility: bool) -> bool:
         """

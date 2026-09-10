@@ -167,7 +167,7 @@ Automated tests live under [test/](../test) and are run with `pytest` (see [pyte
 `testpaths = test`). The suite is organized around two main areas: end-to-end SAEA regression tests
 and focused unit tests for the optimizer and AWS IaC generation.
 
-## Integration tests — SAEA process
+## Integration tests - SAEA process
 
 [test/sae/test_sae_algorithm.py](../test/sae/test_sae_algorithm.py) exercises the full `SaeAlgorithm`
 workflow (`start`, `resume`, `iteration`) with a deterministic surrogate stub and CSV fixtures in
