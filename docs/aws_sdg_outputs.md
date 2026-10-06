@@ -274,6 +274,15 @@ The following instructions should be followed to ensure the reproducibility of t
 - allow duplicates up to generation 4 by using the parameter `--duplicates-reproducibility` at startup (as already reported in the example command in [running_optimization_processes.md](running_optimization_processes.md))
 - at generation 6, manually add the duplicate at the second-to-last position in the candidate file `candidates_evaluated_6.csv`: `10,512,3,UNIPC,100,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.37105419,1535.126348,0.722652339,0.379,1832.07,0.504`
 
+## 2.5 Platform-dependent surrogate predictions
+With identical scikit-learn version, training data and seeds, the cost surrogate (`RandomForestRegressor`) trained on native Windows can predict slightly different costs than on Ubuntu (up to ~1-2%), occasionally changing the candidate ranking.
+
+The likely cause is floating-point rounding during tree construction. Discrete, redundant features create theoretically equal-gain splits, but platform-dependent float64 rounding can break ties differently, changing thresholds and routing unseen configurations to different leaves.
+
+To reproduce the reported results, run on **Ubuntu**, or within **WSL2 (Ubuntu)** on Windows, or in a **Linux Docker container**. Native Windows runs may reduce reproducibility; bit-exact agreement is not guaranteed even on Linux when using a different CPU (Intel64 Family 6 Model 154 Stepping 3 GenuineIntel ~2000 Mhz).
+
+To remove this dependency at its root, the surrogate in `src/sae/surrogate_models/surrogate_models.py` rounds the (log-transformed) training targets to integers (`TARGET_SCALE = 1e5`) before fitting the forests, and computes the splitting tolerance with the exactly rounded `math.fsum`. Sums of integer-valued targets are exact in float64, so tie-breaks no longer depend on summation order, SIMD kernels or CPU. This slightly changes the surrogate (predictions differ by a few percent from the unquantized model, Kendall's tau ≈ 0.99), so runs made with it are not bit-identical to the thesis results reported above, which were obtained without quantization.
+
 ## 3. SAEA model-only optimization
 This refers to Section 6.3.1 of the thesis.
 

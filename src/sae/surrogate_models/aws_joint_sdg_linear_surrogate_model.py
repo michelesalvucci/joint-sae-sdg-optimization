@@ -7,6 +7,7 @@ from .aws_joint_sdg_surrogate_models import AwsJointSdgSurrogateModel
 
 
 class AwsJointSdgLinearModelSurrogate(AwsJointSdgSurrogateModel):
+    _target_scale = None
 
     def __init__(self, random_state=None) -> None:
         super().__init__(random_state)

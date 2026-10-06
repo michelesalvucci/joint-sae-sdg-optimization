@@ -124,6 +124,8 @@ For a standard local setup, follow the steps described in the docs:
 5. Evaluate the generated candidates on the real cloud infrastructure
 6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
 
+> **Note on reproducibility:** run on Ubuntu or, on Windows, inside WSL2 or a Linux Docker container. On native Windows the Random Forest surrogate may predict slightly different values than on Ubuntu even with identical seeds and data, compromising reproducibility. See [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#25-platform-dependent-surrogate-predictions).
+
 ## Third-party data
 Third-party datasets are not distributed with this repository or through a public container registry. The repository provides scripts that allow users to download the required data from their original sources and prepare them locally for inclusion in the experimental Docker images.
 
