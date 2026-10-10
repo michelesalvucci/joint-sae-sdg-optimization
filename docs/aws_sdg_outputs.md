@@ -267,21 +267,13 @@ The outputs of the pipeline executions, from which objective values are extracte
 10|512|Euler|75|16|2|g6.4xlarge|16|3|g6e.4xlarge|4|EFS bursting|0.355 ± 0.048|931.85 ± 30.002|1.263 ± 0.056|0.378|900.19|1.228|0.387|935.500|1.327|0.301|959.860|1.233||424|655|1.280
 10|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.386 ± 0.047|1103.083 ± 11.427|0.875 ± 0.033|0.399|1115.62|0.86|0.426|1100.380|0.852|0.334|1093.250|0.912||||0.943
 
-## 2.4 Reproducibility issues
+## 2.4. Reproducibility issues
 Since the optimization process was developed, fixed, corrected, and adapted while optimization was already underway, minor errors occurred during measurement collection and optimization submission, which undermined the "clean" reproducibility of the joint optimization run with the current source code version. In particular, these problems arose from the implementation of the elimination of duplicate candidates - in order to avoid increasing the number of function evaluations with duplicate measurements - carried out during the process. However, once the error was discovered through the reproducibility tests, it was no longer possible to repeat the process perfectly because the available budget had been exhausted.
 
 The following instructions should be followed to ensure the reproducibility of the joint optimization process corresponding to the results reported above:
 - allow duplicates up to generation 4 by using the parameter `--duplicates-reproducibility` at startup (as already reported in the example command in [running_optimization_processes.md](running_optimization_processes.md))
 - at generation 6, manually add the duplicate at the second-to-last position in the candidate file `candidates_evaluated_6.csv`: `10,512,3,UNIPC,100,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.37105419,1535.126348,0.722652339,0.379,1832.07,0.504`
 
-## 2.5 Platform-dependent surrogate predictions
-With identical scikit-learn version, training data and seeds, the cost surrogate (`RandomForestRegressor`) trained on native Windows can predict slightly different costs than on Ubuntu (up to ~1-2%), occasionally changing the candidate ranking.
-
-The likely cause is floating-point rounding during tree construction. Discrete, redundant features create theoretically equal-gain splits, but platform-dependent float64 rounding can break ties differently, changing thresholds and routing unseen configurations to different leaves.
-
-To reproduce the reported results, run on **Ubuntu**, or within **WSL2 (Ubuntu)** on Windows, or in a **Linux Docker container**. Native Windows runs may reduce reproducibility; bit-exact agreement is not guaranteed even on Linux when using a different CPU (Intel64 Family 6 Model 154 Stepping 3 GenuineIntel ~2000 Mhz).
-
-To remove this dependency at its root, the surrogate in `src/sae/surrogate_models/surrogate_models.py` rounds the (log-transformed) training targets to integers (`TARGET_SCALE = 1e5`) before fitting the forests, and computes the splitting tolerance with the exactly rounded `math.fsum`. Sums of integer-valued targets are exact in float64, so tie-breaks no longer depend on summation order, SIMD kernels or CPU. This slightly changes the surrogate (predictions differ by a few percent from the unquantized model, Kendall's tau ≈ 0.99), so runs made with it are not bit-identical to the thesis results reported above, which were obtained without quantization.
 
 ## 3. SAEA model-only optimization
 This refers to Section 6.3.1 of the thesis.
@@ -398,7 +390,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 
 Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|Accuracy (mAP)|Runtime (s)|Cost ($)|Instance availability waiting time
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-1|25|512|Euler|100|4|1|g5.xlarge|8|2|g6.2xlarge|4|EFS bursting|0.408|1289.17|1.035|
+0|25|512|Euler|100|4|1|g5.xlarge|8|2|g6.2xlarge|4|EFS bursting|0.408|1289.17|1.035|
 4|25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.408|1196.03|1.001|
 5|25|512|Euler|100|8|1|g5.2xlarge|4|1|g5.xlarge|4|EFS bursting|0.342|1220.39|1.080|
 
@@ -426,3 +418,15 @@ The outputs of the pipeline executions, from which objective values are extracte
 |Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.357 ± 0.039|1504.022 ± 52.252|1.381 ± 0.022|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359
+
+## 6. Platform-dependent surrogate predictions
+The thesis results and the outputs in this document were generated on the following reference environment:
+
+- **OS:** Ubuntu 24.04.1 LTS
+- **CPU:** Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz
+
+With identical scikit-learn version, training data, and random seeds, the cost predictions produced by the `RandomForestRegressor` can differ slightly on another CPU or operating system. The observed discrepancy is a floating-point rounding effect in the scikit-learn surrogate prediction path. It was observed both on Windows 11, even when using the same CPU model, and on Amazon Linux 2023.12.20260930 with an Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz.
+
+The prediction differences are small and generally lead to approximately the same candidate configurations. However, the surrogate predictions are used for ranking and selection at every optimization step, so a small cost difference can change a tie or a ranking decision and consequently alter later generations, measurements, and checkpoints. The optimization process therefore cannot be reproduced perfectly across these environments, even when the seeds, input data, and package versions match.
+
+For an exact reproduction of the reported experimental process, use the reference Ubuntu/CPU combination above, together with the same Python and dependency versions and the documented seeds. WSL2 or a Linux container can provide a compatible Linux userspace, but they do not guarantee the reference CPU or bit-identical floating-point behavior. Reproducing on another CPU or OS should be understood as an approximate replication: compare candidate sets and Pareto fronts rather than expecting identical intermediate predictions, generations, or logs.

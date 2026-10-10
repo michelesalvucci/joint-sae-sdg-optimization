@@ -19,8 +19,6 @@ The general invocation shape is:
 python3 src/sae/main.py <algorithm> <mode> [options...]
 ```
 
-> **Reproducibility — execution platform.** Run on **Ubuntu** or, on Windows, inside **WSL2** or a **Linux Docker container**. On native Windows the Random Forest surrogate can predict slightly different values (up to ~1-2% on cost) even with identical seeds and data, which can alter the optimization trajectory. See [Platform-dependent surrogate predictions](aws_sdg_outputs.md#25-platform-dependent-surrogate-predictions).
-
 ## 2. Step 1 — Generate the initial LHS sample
 
 Before starting any optimization run, an initial population must be sampled via Latin Hypercube Sampling. Each algorithm variant has its own sampler command, all sharing the same options:

@@ -124,7 +124,7 @@ For a standard local setup, follow the steps described in the docs:
 5. Evaluate the generated candidates on the real cloud infrastructure
 6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
 
-> **Note on reproducibility:** run on Ubuntu or, on Windows, inside WSL2 or a Linux Docker container. On native Windows the Random Forest surrogate may predict slightly different values than on Ubuntu even with identical seeds and data, compromising reproducibility. See [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#25-platform-dependent-surrogate-predictions).
+> **Note on reproducibility:** the reported thesis results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#6-platform-dependent-surrogate-predictions).
 
 ## Third-party data
 Third-party datasets are not distributed with this repository or through a public container registry. The repository provides scripts that allow users to download the required data from their original sources and prepare them locally for inclusion in the experimental Docker images.
@@ -164,4 +164,3 @@ Rombach, R., Blattmann, A., Lorenz, D., Esser, P., & Ommer, B. (2022). High-Reso
 Zhao, W., Bai, L., Rao, Y., Zhou, J., & Lu, J. (2023). UniPC: A Unified Predictor-Corrector Framework for Fast Sampling of Diffusion Models. In _Proceedings of the 37th International Conference on Neural Information Processing Systems (NIPS '23)_. Curran Associates Inc., Red Hook, NY, USA, Article 2170, 49842–49869. https://dl.acm.org/doi/10.5555/3666122.3668292. [Online]. Available: arXiv: 2302.04867.
 
 Zitzler, E., Thiele, L., Laumanns, M., Fonseca, C. M., & Da Fonseca, V. G. (2003). Performance assessment of multiobjective optimizers: An analysis and review. _IEEE Transactions on Evolutionary Computation, 7_(2), 117–132. https://doi.org/10.1109/TEVC.2003.810758
-
