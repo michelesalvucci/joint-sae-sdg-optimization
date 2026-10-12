@@ -19,6 +19,42 @@ The general invocation shape is:
 python3 src/sae/main.py <algorithm> <mode> [options...]
 ```
 
+### Environment variables
+
+The root `.env` file is local and git-ignored. For example:
+
+```dotenv
+PYTHONPATH=C:\path\to\mlops-sdg-aws-benchmark\src
+```
+
+In VS Code, add these settings to `.vscode/settings.json`:
+
+```jsonc
+{
+    "python.envFile": "${workspaceFolder}/.env",
+    "python.terminal.useEnvFile": true
+}
+```
+
+For terminals outside VS Code, set the same variable before running the command:
+
+```powershell
+# Windows PowerShell
+$env:PYTHONPATH = "$PWD\src"
+python src\sae\main.py <algorithm> <mode> [options...]
+
+# Windows Command Prompt
+set PYTHONPATH=%CD%\src
+python src\sae\main.py <algorithm> <mode> [options...]
+
+# Ubuntu
+export PYTHONPATH="$PWD/src"
+python3 src/sae/main.py <algorithm> <mode> [options...]
+```
+
+The variable applies only to the current terminal session. Use `;` on Windows and `:` on
+Ubuntu when appending to an existing `PYTHONPATH`.
+
 ## 2. Step 1 — Generate the initial LHS sample
 
 Before starting any optimization run, an initial population must be sampled via Latin Hypercube Sampling. Each algorithm variant has its own sampler command, all sharing the same options:

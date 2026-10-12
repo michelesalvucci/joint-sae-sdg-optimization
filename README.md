@@ -119,10 +119,15 @@ For a standard local setup, follow the steps described in the docs:
 
 1. Create and activate a Python 3.12 virtual environment
 2. Install dependencies from `requirements.txt`
-3. Generate an initial LHS sample for the target algorithm variant
-4. Start the optimization with the chosen `main`, `model-only`, or `cloud-only` workflow
-5. Evaluate the generated candidates on the real cloud infrastructure
-6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
+3. Configure the local `.env` file and `PYTHONPATH` as described in [Running the optimization processes](docs/running_optimization_processes.md#environment-variables)
+4. Generate an initial LHS sample for the target algorithm variant
+5. Start the optimization with the chosen `main`, `model-only`, or `cloud-only` workflow
+6. Evaluate the generated candidates on the real cloud infrastructure
+7. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
+
+### Environment variables
+
+The root `.env` file is local and git-ignored. In VS Code, configure the Python extension to load it with `"python.envFile": "${workspaceFolder}/.env"` and `"python.terminal.useEnvFile": true`. When running from a terminal, set the same variables in that terminal before launching the program; see the [full instructions](docs/running_optimization_processes.md#environment-variables).
 
 > **Note on reproducibility:** the reported thesis results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#6-platform-dependent-surrogate-predictions).
 
