@@ -1,4 +1,4 @@
-2026-09-05T07:29:16  [space_coverage fe=20] total_space=1  surrogate_evals=0 (0.0000%)  real_evals=20 (2000.000000%)
+2026-09-05T07:29:16  [space_coverage fe=20] total_space=180  surrogate_evals=0 (0.0000%)  real_evals=20 (11.111111%)
 2026-09-05T07:29:17  [surrogate_prediction gen=1 fe=20] batch=20  pred_acc={'min': 0.243791, 'mean': 0.322918, 'max': 0.369116}  pred_run={'min': 830.451372, 'mean': 1306.237121, 'max': 1958.324278}  pred_cost={'min': 0.772969, 'mean': 1.269799, 'max': 2.010117}
 2026-09-05T07:29:17  Surrogate RMSE (log1p space) - Accuracy: 0.0099, Runtime: 0.0770, Cost: 0.0368
 2026-09-05T07:29:17  Surrogate RMSE (original space) - Accuracy: 0.0099, Runtime: 150.83s, Cost: $0.1048
@@ -544,7 +544,7 @@
 2026-09-05T17:24:22  Surrogate RMSE (original space) - Accuracy: 0.0111, Runtime: 110.65s, Cost: $0.0741
 2026-09-05T17:24:22  [generation_stats gen=109 fe=32] pop=100 arc=12  pop_acc={'min': 0.229, 'mean': 0.343032, 'max': 0.422}  pop_run={'min': 778.17, 'mean': 1551.370851, 'max': 2442.979806}  pop_cost={'min': 0.709795, 'mean': 1.461759, 'max': 2.354241}  arc_acc={'min': 0.261, 'mean': 0.3545, 'max': 0.402}  arc_run={'min': 835.66, 'mean': 1803.6525, 'max': 2420.82}  arc_cost={'min': 0.677, 'mean': 1.662, 'max': 2.39}  adaptive_P=0.1516
 2026-09-05T17:24:22  [no_candidate gen=109 fe=32] 
-2026-09-05T17:24:24  [space_coverage fe=32] total_space=1  surrogate_evals=10,740 (1074000.0000%)  real_evals=32 (3200.000000%)
+2026-09-05T17:24:24  [space_coverage fe=32] total_space=180  surrogate_evals=10,740 (596.6667%)  real_evals=32 (17.7778%)
 2026-09-05T17:24:24  [top_individuals #01] ACC=0.3730  RUN=866.24s  COST=$0.7520
 2026-09-05T17:24:24  [top_individuals #02] ACC=0.2650  RUN=863.10s  COST=$0.7500
 2026-09-05T17:24:24  [top_individuals #03] ACC=0.3400  RUN=816.81s  COST=$1.0960
