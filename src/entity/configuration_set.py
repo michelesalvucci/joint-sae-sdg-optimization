@@ -41,16 +41,12 @@ class ConfigurationSet:
     """
         Utilities
     """
-    @staticmethod
-    def total_combinations() -> int:
+    @classmethod
+    def total_combinations(cls) -> int:
         total = 1
-        for dim_values in ConfigurationSet.get_dimensions().values():
+        for dim_values in cls.get_dimensions().values():
             total *= len(dim_values)
         return total
-
-    @abstractmethod
-    def encode(self):
-        raise NotImplementedError
 
     @staticmethod
     def decode(encoded_str):
@@ -59,3 +55,8 @@ class ConfigurationSet:
     @staticmethod
     def parameters_distribution() -> list[tuple[str, list, callable]]:
         return []
+
+    @abstractmethod
+    def encode(self):
+        raise NotImplementedError
+

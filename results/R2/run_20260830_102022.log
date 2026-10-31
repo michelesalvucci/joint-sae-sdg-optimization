@@ -1,4 +1,4 @@
-2026-08-30T10:20:23  [space_coverage fe=45] total_space=1  surrogate_evals=0 (0.0000%)  real_evals=45 (4500.000000%)
+2026-08-30T10:20:23  [space_coverage fe=45] total_space=737,280  surrogate_evals=0 (0.0000%)  real_evals=45 (0.006104%)
 2026-08-30T10:20:23  [surrogate_prediction gen=1 fe=45] batch=45  pred_acc={'min': 0.227005, 'mean': 0.311491, 'max': 0.379584}  pred_run={'min': 818.618314, 'mean': 1881.150348, 'max': 3659.364454}  pred_cost={'min': 0.5231, 'mean': 1.477279, 'max': 4.157659}
 2026-08-30T10:20:23  Surrogate RMSE (log1p space) - Accuracy: 0.0120, Runtime: 0.1734, Cost: 0.1057
 2026-08-30T10:20:23  Surrogate RMSE (original space) - Accuracy: 0.0120, Runtime: 668.81s, Cost: $0.4967
@@ -284,7 +284,7 @@
 2026-08-30T11:10:07  Surrogate RMSE (original space) - Accuracy: 0.0105, Runtime: 459.78s, Cost: $0.3783
 2026-08-30T11:10:07  [generation_stats gen=57 fe=94] pop=100 arc=49  pop_acc={'min': 0.321, 'mean': 0.370296, 'max': 0.401318}  pop_run={'min': 798.46, 'mean': 1344.290763, 'max': 2307.624842}  pop_cost={'min': 0.363604, 'mean': 0.758744, 'max': 1.508413}  arc_acc={'min': 0.245, 'mean': 0.360592, 'max': 0.408}  arc_run={'min': 815.88, 'mean': 1438.549184, 'max': 2609.28}  arc_cost={'min': 0.196, 'mean': 0.661388, 'max': 1.744}  adaptive_P=0.4453
 2026-08-30T11:10:07  Generated 1 promising candidates, and 1 feasible candidates for real evaluation. Checkpoint saved. Please, perform actual measurement of the selected candidates and then resume with the new checkpoint and the candidates evaluation file.
-2026-08-30T11:11:00  [space_coverage fe=95] total_space=1  surrogate_evals=5,635 (563500.0000%)  real_evals=95 (9500.000000%)
+2026-08-30T11:11:00  [space_coverage fe=95] total_space=737,280  surrogate_evals=5,635 (0.7643%)  real_evals=95 (0,01298%)
 2026-08-30T11:11:00  [top_individuals #01] ACC=0.3210  RUN=798.46s  COST=$1.3000
 2026-08-30T11:11:00  [top_individuals #02] ACC=0.2110  RUN=801.86s  COST=$0.5000
 2026-08-30T11:11:00  [top_individuals #03] ACC=0.2420  RUN=808.41s  COST=$0.4780
