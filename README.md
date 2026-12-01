@@ -1,5 +1,12 @@
 # SAE-based optimization of model and cloud parameters for Synthetic Dataset Generation
 
+> [!IMPORTANT]
+> **Preliminary version: the work behind this repository is currently under review for publication.**
+> The complete, updated version of the repository will be released on a different GitHub account once the review is complete. It will include:
+> - complete documentation
+> - scripts for full reproducibility of the experiments
+> - automation of the cloud measurements through `CloudRunner`
+
 This repository implements a surrogate-assisted evolutionary optimization framework for jointly tuning a synthetic-data-generation (SDG) pipeline and the cloud infrastructure used to run it. The project searches for configurations that balance three competing objectives: predictive accuracy, runtime, and deployment cost.
 
 The optimization is built around a Surrogate-Assisted Evolutionary Algorithm (SAEA), extended to the AWS-backed SDG setting and designed to support later extension to other cloud providers and optimization problems without rewriting the core evolutionary loop.
